@@ -151,9 +151,6 @@
                             <vaadin.devmode.vite.options>
                                 ${vaadin.devmode.vite.options}
                             </vaadin.devmode.vite.options>
-                            <vaadin.experimental.react19>
-                                ${vaadin.experimental.react19}
-                            </vaadin.experimental.react19>
                             <vaadin.reuseDevServer>
                                 ${vaadin.reuseDevServer}
                             </vaadin.reuseDevServer>
@@ -168,9 +165,6 @@
                             <vaadin.devmode.vite.options>
                                 ${vaadin.devmode.vite.options}
                             </vaadin.devmode.vite.options>
-                            <vaadin.experimental.react19>
-                                ${vaadin.experimental.react19}
-                            </vaadin.experimental.react19>
                         </systemPropertyVariables>
                     </configuration>
                 </plugin>
@@ -276,19 +270,6 @@ TODO: Re-enable when postinstall script to copy Vite isn't needed
                 <module>endpoints</module>
                 <module>endpoints discovery</module>
                 <module>react-grid-test</module>
-                <module>react-signals</module>
-            </modules>
-        </profile>
-
-        <profile>
-            <id>react-18</id>
-            <modules>
-<!--
-TODO: Re-enable when postinstall script to copy Vite isn't needed
-                <module>no-endpoints</module>
--->
-                <module>react-grid-test</module>
-                <module>react-i18n</module>
                 <module>react-signals</module>
             </modules>
         </profile>
