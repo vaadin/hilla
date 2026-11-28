@@ -6,6 +6,14 @@
 // management and dependency resolution management), in the build scripts'
 // classpath repositories and in the projects' own.
 //
+// The Gradle Plugin Portal needs extra care: for artifacts that live on
+// Central it answers with a redirect to repo.maven.apache.org, which no
+// repository URL rewrite can catch. Builds that resolve plugins from the
+// portal, including the ones that declare no plugin repositories and so get
+// it by default, therefore get the mirror added in front of it. Gradle stops
+// at a 429 instead of trying the next repository, but it does move on after
+// a 404, so plugins that only the portal hosts still resolve.
+//
 // The setup action copies it into ~/.gradle/init.d, which covers every Gradle
 // build a job starts, including the one Maven forks for the gradle-plugin
 // module. The Gradle steps in validation.yml also pass it with --init-script:
@@ -15,6 +23,7 @@
 
 def centralHost = 'repo.maven.apache.org'
 def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def pluginPortalHost = 'plugins.gradle.org'
 
 def redirectCentral = { RepositoryHandler repositories ->
     repositories.withType(MavenArtifactRepository).configureEach { repository ->
@@ -24,13 +33,39 @@ def redirectCentral = { RepositoryHandler repositories ->
     }
 }
 
+def mirrorBeforePluginPortal = { RepositoryHandler repositories ->
+    def mavenRepositories = repositories.withType(MavenArtifactRepository).toList()
+    def portalIndex = mavenRepositories.findIndexOf { it.url?.host == pluginPortalHost }
+    def mirrorHost = new URI(centralMirror).host
+    if (portalIndex < 0 || mavenRepositories.take(portalIndex).any { it.url?.host == mirrorHost }) {
+        return
+    }
+    def mirror = repositories.maven {
+        name = 'CentralMirror'
+        url = centralMirror
+    }
+    repositories.remove(mirror)
+    repositories.addFirst(mirror)
+}
+
 beforeSettings { settings ->
     redirectCentral(settings.pluginManagement.repositories)
     redirectCentral(settings.buildscript.repositories)
     redirectCentral(settings.dependencyResolutionManagement.repositories)
 }
 
+settingsEvaluated { settings ->
+    def pluginRepositories = settings.pluginManagement.repositories
+    if (pluginRepositories.isEmpty()) {
+        pluginRepositories.gradlePluginPortal()
+    }
+    mirrorBeforePluginPortal(pluginRepositories)
+}
+
 allprojects {
     redirectCentral(buildscript.repositories)
     redirectCentral(repositories)
+    afterEvaluate {
+        mirrorBeforePluginPortal(repositories)
+    }
 }
