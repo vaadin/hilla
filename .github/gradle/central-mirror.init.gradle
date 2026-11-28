@@ -8,9 +8,12 @@
 //
 // The Gradle Plugin Portal needs extra care: for artifacts that live on
 // Central it answers with a redirect to repo.maven.apache.org, which no
-// repository URL rewrite can catch. Builds that resolve plugins from the
-// portal, including the ones that declare no plugin repositories and so get
-// it by default, therefore get the mirror added in front of it. Gradle stops
+// repository URL rewrite can catch. Where the portal is listed in plugin
+// management (also when a build declares no plugin repositories and so gets
+// it by default), in dependency resolution management or in a project's
+// repositories, the mirror is therefore added right in front of it. Classpath
+// repositories are left out: they are resolved before this script could
+// reorder them, and no build here lists the portal there. Gradle stops
 // at a 429 instead of trying the next repository, but it does move on after
 // a 404, so plugins that only the portal hosts still resolve.
 //
@@ -34,10 +37,10 @@ def redirectCentral = { RepositoryHandler repositories ->
 }
 
 def mirrorBeforePluginPortal = { RepositoryHandler repositories ->
-    def mavenRepositories = repositories.withType(MavenArtifactRepository).toList()
-    def portalIndex = mavenRepositories.findIndexOf { it.url?.host == pluginPortalHost }
     def mirrorHost = new URI(centralMirror).host
-    if (portalIndex < 0 || mavenRepositories.take(portalIndex).any { it.url?.host == mirrorHost }) {
+    def hostOf = { it instanceof MavenArtifactRepository ? it.url?.host : null }
+    def portalIndex = repositories.findIndexOf { hostOf(it) == pluginPortalHost }
+    if (portalIndex < 0 || repositories.take(portalIndex).any { hostOf(it) == mirrorHost }) {
         return
     }
     def mirror = repositories.maven {
@@ -45,7 +48,7 @@ def mirrorBeforePluginPortal = { RepositoryHandler repositories ->
         url = centralMirror
     }
     repositories.remove(mirror)
-    repositories.addFirst(mirror)
+    repositories.add(portalIndex, mirror)
 }
 
 beforeSettings { settings ->
@@ -60,6 +63,7 @@ settingsEvaluated { settings ->
         pluginRepositories.gradlePluginPortal()
     }
     mirrorBeforePluginPortal(pluginRepositories)
+    mirrorBeforePluginPortal(settings.dependencyResolutionManagement.repositories)
 }
 
 allprojects {
