@@ -227,8 +227,8 @@ it before anything else is sent:
   headers from `csrfInfoSource`, which `login` has updated, and with the
   result's `token`, if any, as the Vaadin CSRF token. The `token` wins over
   a current header of the same name, such as Spring's default
-  `X-CSRF-TOKEN`, so a custom callback that logs in without `login` and
-  leaves `csrfInfoSource` stale still works as before. It does not retry
+  `X-CSRF-TOKEN`, so a custom callback that logs in without `login`, leaving
+  `csrfInfoSource` stale, still gets its `token` sent. It does not retry
   when the callback made `login` or `logout` reload the page with their
   default navigation, that is, without a `navigate` option.
 
