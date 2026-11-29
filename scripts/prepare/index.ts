@@ -75,7 +75,8 @@ function updateDependencyVersion(json: PackageJson, npmName: string, versionSpec
 
 async function getPackageJsonWithUpdates(file: string): Promise<PackageJson> {
   const fileUrl = new URL(file, root);
-  const originalContents = (await readFile(fileUrl, 'utf-8')).trim();
+  const rawContents = await readFile(fileUrl, 'utf-8');
+  const originalContents = rawContents.trim();
   const json = JSON.parse(originalContents) as PackageJson;
   for (const packages of Object.values(versions)) {
     for (const { npmName, jsVersion } of Object.values(
@@ -109,7 +110,9 @@ async function getPackageJsonWithUpdates(file: string): Promise<PackageJson> {
   const contents = JSON.stringify(json, undefined, 2).trim();
   if (contents !== originalContents) {
     console.log(`Updating ${file}.`);
-    await writeFile(fileUrl, contents, 'utf-8');
+    // Keep the final newline as it was: npm and Flow do not agree on it, and
+    // changing it makes a diff of its own.
+    await writeFile(fileUrl, rawContents.endsWith('\n') ? `${contents}\n` : contents, 'utf-8');
   } else {
     console.log(`Nothing to update in ${file}, skipping.`);
   }
