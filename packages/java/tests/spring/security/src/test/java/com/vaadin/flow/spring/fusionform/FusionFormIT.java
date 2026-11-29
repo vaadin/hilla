@@ -10,6 +10,9 @@ import org.junit.Assert;
 import org.junit.Test;
 
 public class FusionFormIT extends ChromeBrowserTest {
+    // Chrome 158 and newer block unload handlers registered by the client
+    // bundle, and log an error for it
+    private static final String UNLOAD_POLICY_VIOLATION = "Permissions policy violation: unload is not allowed";
 
     private static final int SERVER_PORT = 9999;
 
@@ -36,7 +39,8 @@ public class FusionFormIT extends ChromeBrowserTest {
             checkLogsForErrors(msg -> {
                 // form validation errors
                 return msg.contains(
-                        "the server responded with a status of 400 ()");
+                        "the server responded with a status of 400 ()")
+                        || msg.contains(UNLOAD_POLICY_VIOLATION);
             });
         }
     }
