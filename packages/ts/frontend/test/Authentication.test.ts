@@ -345,6 +345,9 @@ describe('@vaadin/hilla-frontend', () => {
 
     describe('InvalidSessionMiddleWare', () => {
       it('should invoke the onInvalidSession callback on 401 response', async () => {
+        // Spring's default header name differs from the Vaadin one only in case
+        document.head.querySelector<HTMLMetaElement>('meta[name="_csrf_header"]')!.content = 'X-CSRF-TOKEN';
+        csrfInfoSource.reset();
         fetchMock.post(`${base}/connect/FooEndpoint/fooMethod`, 401);
 
         const invalidSessionCallback = sinon.spy(() => {
