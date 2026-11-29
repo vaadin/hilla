@@ -253,8 +253,9 @@ export class I18n {
       }
     });
 
+    // A load without chunks returns all translations, so only a chunked load
+    // can miss the chunks registered while it was loading
     if (chunks && !partialLoad) {
-      // Chunks registered while loading are missing from the result
       const missingChunks = [...this.#chunks].filter((chunk) => !chunks.includes(chunk));
       await Promise.all(missingChunks.map(async (chunk) => this.updateLanguage({ chunkName: chunk })));
     }
