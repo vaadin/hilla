@@ -56,10 +56,11 @@ public class SecurityIT extends ChromeBrowserTest {
 
     private void checkForBrowserErrors() {
         checkLogsForErrors(msg -> {
-            return msg.contains(UNLOAD_POLICY_VIOLATION) || msg
-                    .contains("/admin-only/secret.nocache.txt - Failed to load "
-                            + "resource: the "
-                            + "server responded with a status of 403")
+            return msg.contains(UNLOAD_POLICY_VIOLATION)
+                    || msg.contains(
+                            "/admin-only/secret.nocache.txt - Failed to load "
+                                    + "resource: the "
+                                    + "server responded with a status of 403")
                     || msg.contains(
                             "/admin-only/secret.nocache.txt?continue - Failed"
                                     + " to "

@@ -41,11 +41,12 @@ public class CsrfCookieIT extends ChromeBrowserTest {
                         + "console.clear();\n"
                         + "fetch('logout', {method: 'POST'}).then(resolve);");
 
-        checkLogsForErrors(msg -> Stream
-                .of("favicon.ico", "sockjs-node", "[WDS] Disconnected!",
-                        "WebSocket connection to 'ws://",
-                        UNLOAD_POLICY_VIOLATION)
-                .anyMatch(msg::contains));
+        checkLogsForErrors(
+                msg -> Stream
+                        .of("favicon.ico", "sockjs-node", "[WDS] Disconnected!",
+                                "WebSocket connection to 'ws://",
+                                UNLOAD_POLICY_VIOLATION)
+                        .anyMatch(msg::contains));
 
         executeScript("window.location.reload();");
 
