@@ -5,6 +5,7 @@ import {
   findNpmVersion,
   parseNpmPackages,
   parseReactComponents,
+  updatedPackageJsonContents,
   withNpmPackages,
   withReactComponents,
 } from './npmPackages.js';
@@ -139,5 +140,23 @@ describe('withReactComponents', () => {
     const versions = withReactComponents(versionsWith({}, declared), parseReactComponents(TRANSITIVE));
 
     assert.equal(versions.react['react-components'].jsVersion, '25.3.0');
+  });
+});
+
+describe('updatedPackageJsonContents', () => {
+  const json = { dependencies: { lit: '3.3.3' } };
+  const written = JSON.stringify(json, undefined, 2);
+
+  it('should keep the final newline of a file that has one', () => {
+    assert.equal(updatedPackageJsonContents('{ "dependencies": { "lit": "3.3.0" } }\n', json), `${written}\n`);
+  });
+
+  it('should not add a final newline to a file without one', () => {
+    assert.equal(updatedPackageJsonContents('{ "dependencies": { "lit": "3.3.0" } }', json), written);
+  });
+
+  it('should leave a file with the same JSON alone whatever its final newline', () => {
+    assert.equal(updatedPackageJsonContents(written, json), undefined);
+    assert.equal(updatedPackageJsonContents(`${written}\n`, json), undefined);
   });
 });
