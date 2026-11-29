@@ -56,12 +56,39 @@ async function updateFilesWithPR(paths){
       await exec(`git push --force origin HEAD:${branchName}`);
     } else {
       await exec(`git push origin HEAD:${branchName}`);
+    }
+    // The branch outlives a PR closed without merging, so its existence does
+    // not tell whether a PR is open for it.
+    if (await hasOpenPR(branchName)) {
+      console.log(`A PR from ${branchName} is open, it has been updated.`);
+    } else {
       await createPR(titleForPR, branchName, originalBranchName);
     }
   } finally {
     await exec(`git checkout ${originalBranchName}`);
     await exec(`git branch -D ${branchName}`);
   }
+}
+
+/**
+ * Checks if a PR from the given branch is open.
+ *
+ * @param head {string} the branch name
+ * @return {Promise<boolean>}
+ */
+async function hasOpenPR(head) {
+  const owner = repo.split('/')[0];
+  const query = new URLSearchParams({ head: `${owner}:${head}`, state: 'open' });
+  const res = await fetch(`https://api.github.com/repos/${repo}/pulls?${query}`, {
+    headers: {
+      'Authorization': `token ${token}`,
+      'User-Agent': 'Vaadin Cherry Pick',
+    },
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to list the PRs from ${head}: ${res.status} ${await res.text()}`);
+  }
+  return (await res.json()).length > 0;
 }
 
 async function createPR(title, head, base){
