@@ -45,13 +45,13 @@
     "transform-ast": "2.4.4",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.3.8",
-    "vite-plugin-checker": "1.0.0"
+    "vite-plugin-checker": "1.1.0"
   },
   "vaadin": {
     "dependencies": {
       "@vaadin/common-frontend": "0.0.25",
-      "@vaadin/hilla-frontend": "25.3.6",
-      "@vaadin/hilla-lit-form": "25.3.6",
+      "@vaadin/hilla-frontend": "25.3.7",
+      "@vaadin/hilla-lit-form": "25.3.7",
       "@vaadin/icon": "25.3.7",
       "@vaadin/icons": "25.3.7",
       "@vaadin/router": "2.0.1",
@@ -72,17 +72,17 @@
       "@rollup/pluginutils": "5.5.1",
       "@types/node": "26.6.6",
       "@typescript/native": "npm:typescript@7.0.2",
-      "@vaadin/hilla-generator-cli": "25.3.6",
-      "@vaadin/hilla-generator-core": "25.3.6",
-      "@vaadin/hilla-generator-plugin-backbone": "25.3.6",
-      "@vaadin/hilla-generator-plugin-barrel": "25.3.6",
-      "@vaadin/hilla-generator-plugin-client": "25.3.6",
-      "@vaadin/hilla-generator-plugin-model": "25.3.6",
-      "@vaadin/hilla-generator-plugin-push": "25.3.6",
-      "@vaadin/hilla-generator-plugin-signals": "25.3.6",
-      "@vaadin/hilla-generator-plugin-subtypes": "25.3.6",
-      "@vaadin/hilla-generator-plugin-transfertypes": "25.3.6",
-      "@vaadin/hilla-generator-utils": "25.3.6",
+      "@vaadin/hilla-generator-cli": "25.3.7",
+      "@vaadin/hilla-generator-core": "25.3.7",
+      "@vaadin/hilla-generator-plugin-backbone": "25.3.7",
+      "@vaadin/hilla-generator-plugin-barrel": "25.3.7",
+      "@vaadin/hilla-generator-plugin-client": "25.3.7",
+      "@vaadin/hilla-generator-plugin-model": "25.3.7",
+      "@vaadin/hilla-generator-plugin-push": "25.3.7",
+      "@vaadin/hilla-generator-plugin-signals": "25.3.7",
+      "@vaadin/hilla-generator-plugin-subtypes": "25.3.7",
+      "@vaadin/hilla-generator-plugin-transfertypes": "25.3.7",
+      "@vaadin/hilla-generator-utils": "25.3.7",
       "@vitejs/plugin-react": "6.3.0",
       "magic-string": "1.4.5",
       "rollup-plugin-brotli": "3.1.0",
@@ -91,9 +91,9 @@
       "transform-ast": "2.4.4",
       "typescript": "npm:@typescript/typescript6@6.0.2",
       "vite": "8.3.8",
-      "vite-plugin-checker": "1.0.0"
+      "vite-plugin-checker": "1.1.0"
     },
-    "hash": "d9d55ea501eee01c1c9ff8311325332103faf53aac917d6dab7d220191f07a43"
+    "hash": "6dd4aba9b30e471be3d45aada1f6cd7fa2f4206fd715beaca89a2f06197056cf"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",
