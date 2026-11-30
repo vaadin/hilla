@@ -479,6 +479,23 @@ public class ExplicitNullableTypeCheckerTest {
     }
 
     @Test
+    public void should_AllowNullProperty_When_NullableOnlyOnGetterOrSetter() {
+        NullMarkedEntity nullMarkedEntity = new NullMarkedEntity();
+        nullMarkedEntity.setValue("value");
+        nullMarkedEntity.setGetterNullableValue(null);
+        Assert.assertNull("Nullable getter should allow null value",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
+
+        nullMarkedEntity = new NullMarkedEntity();
+        nullMarkedEntity.setValue("value");
+        nullMarkedEntity.setSetterNullableValue(null);
+        Assert.assertNull("Nullable setter parameter should allow null value",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
+    }
+
+    @Test
     public void should_FollowNestedNullability_When_RequiredByNullMarkedPackage() {
         NullMarkedEntity nullMarkedEntity = new NullMarkedEntity();
         nullMarkedEntity.setValue("value");
