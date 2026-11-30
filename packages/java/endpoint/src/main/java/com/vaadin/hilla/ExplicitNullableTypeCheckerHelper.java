@@ -188,11 +188,6 @@ class ExplicitNullableTypeCheckerHelper {
             return null;
         }
 
-        if (annotatedTypes.stream()
-                .anyMatch(ExplicitNullableTypeChecker::isNullable)) {
-            return null;
-        }
-
         if (Optional.class.isAssignableFrom(clazz)) {
             return String.format(
                     "Got null value for type '%s', consider Optional.empty",

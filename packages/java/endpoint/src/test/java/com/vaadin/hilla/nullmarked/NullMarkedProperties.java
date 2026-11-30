@@ -26,26 +26,8 @@ import org.jspecify.annotations.Nullable;
  * field.
  */
 public class NullMarkedProperties {
-    private String nullableGetter = "";
-    private String nullableSetter = "";
     private String nullableGetterNonnullSetter = "";
     private ArrayList<@Nullable String> nullableFieldOfOtherTypeItems = new ArrayList<>();
-
-    public @Nullable String getNullableGetter() {
-        return nullableGetter;
-    }
-
-    public void setNullableGetter(String nullableGetter) {
-        this.nullableGetter = nullableGetter;
-    }
-
-    public String getNullableSetter() {
-        return nullableSetter;
-    }
-
-    public void setNullableSetter(@Nullable String nullableSetter) {
-        this.nullableSetter = nullableSetter;
-    }
 
     public @Nullable String getNullableGetterNonnullSetter() {
         return nullableGetterNonnullSetter;

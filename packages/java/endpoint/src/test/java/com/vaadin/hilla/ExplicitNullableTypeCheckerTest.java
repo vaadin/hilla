@@ -542,19 +542,6 @@ public class ExplicitNullableTypeCheckerTest {
     }
 
     @Test
-    public void should_FollowGetterAndSetterAnnotations_When_RequiredByNullMarkedPackage() {
-        NullMarkedProperties properties = new NullMarkedProperties();
-        properties.setNullableGetter(null);
-        Assert.assertNull("Nullable getter should allow null value",
-                checkNullMarkedProperties(properties));
-
-        properties = new NullMarkedProperties();
-        properties.setNullableSetter(null);
-        Assert.assertNull("Nullable setter parameter should allow null value",
-                checkNullMarkedProperties(properties));
-    }
-
-    @Test
     public void should_ReturnError_When_GetterOrSetterAnnotationsDoNotAllowNull() {
         NullMarkedProperties properties = new NullMarkedProperties();
         properties.setNullableGetterNonnullSetter(null);
