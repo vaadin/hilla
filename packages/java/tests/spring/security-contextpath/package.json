@@ -28,23 +28,23 @@
     "mobx": "6.3.3"
   },
   "devDependencies": {
-    "@babel/core": "7.29.13",
+    "@babel/core": "7.29.16",
     "@babel/plugin-transform-react-jsx-development": "7.29.7",
     "@babel/types": "7.29.15",
     "@preact/signals-react": "3.12.0",
     "@preact/signals-react-transform": "0.8.3",
-    "@rolldown/plugin-babel": "0.3.1",
-    "@types/node": "26.6.6",
+    "@rolldown/plugin-babel": "0.3.2",
+    "@types/node": "26.6.11",
     "@typescript/native": "npm:typescript@7.0.2",
     "@vaadin/hilla-generator-utils": "file:../../../../ts/generator-utils",
     "@vitejs/plugin-react": "6.3.0",
     "magic-string": "1.4.5",
     "rollup-plugin-brotli": "3.1.0",
-    "rollup-plugin-visualizer": "7.1.3",
+    "rollup-plugin-visualizer": "7.3.0",
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.3.8",
+    "vite": "8.4.0",
     "vite-plugin-checker": "1.1.0"
   },
   "vaadin": {
@@ -69,26 +69,26 @@
       "mobx": "6.3.3"
     },
     "devDependencies": {
-      "@babel/core": "7.29.13",
+      "@babel/core": "7.29.16",
       "@babel/plugin-transform-react-jsx-development": "7.29.7",
       "@babel/types": "7.29.15",
       "@preact/signals-react": "3.12.0",
       "@preact/signals-react-transform": "0.8.3",
-      "@rolldown/plugin-babel": "0.3.1",
-      "@types/node": "26.6.6",
+      "@rolldown/plugin-babel": "0.3.2",
+      "@types/node": "26.6.11",
       "@typescript/native": "npm:typescript@7.0.2",
       "@vaadin/hilla-generator-utils": "25.4.0-beta1",
       "@vitejs/plugin-react": "6.3.0",
       "magic-string": "1.4.5",
       "rollup-plugin-brotli": "3.1.0",
-      "rollup-plugin-visualizer": "7.1.3",
+      "rollup-plugin-visualizer": "7.3.0",
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "npm:@typescript/typescript6@6.0.2",
-      "vite": "8.3.8",
+      "vite": "8.4.0",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "a81af0c6d01e1b10e7134f0e8404b69e771790de64a7faed9800be65222780a1"
+    "hash": "f85ae4c649ca8c2d0787a73e9fcec90c685a1f1551aeb5f7fb7649781b9d1a39"
   },
   "overrides": {
     "@adobe/lit-mobx": "$@adobe/lit-mobx",
