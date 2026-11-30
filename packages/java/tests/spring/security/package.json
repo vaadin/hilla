@@ -17,16 +17,16 @@
     "mobx": "6.3.3"
   },
   "devDependencies": {
-    "@babel/core": "7.29.13",
+    "@babel/core": "7.29.16",
     "@babel/plugin-transform-react-jsx-development": "7.29.7",
     "@babel/preset-react": "7.29.7",
     "@babel/types": "7.29.15",
     "@preact/signals-react": "3.12.0",
     "@preact/signals-react-transform": "0.8.3",
-    "@rolldown/plugin-babel": "0.3.1",
+    "@rolldown/plugin-babel": "0.3.2",
     "@rollup/plugin-replace": "6.0.3",
     "@rollup/pluginutils": "5.5.1",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@typescript/native": "npm:typescript@7.0.2",
     "@vaadin/hilla-generator-cli": "file:../../../../ts/generator-cli",
     "@vaadin/hilla-generator-core": "file:../../../../ts/generator-core",
@@ -42,11 +42,11 @@
     "@vitejs/plugin-react": "6.3.0",
     "magic-string": "1.4.5",
     "rollup-plugin-brotli": "3.1.0",
-    "rollup-plugin-visualizer": "7.1.3",
+    "rollup-plugin-visualizer": "7.3.0",
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.3.8",
+    "vite": "8.4.0",
     "vite-plugin-checker": "1.1.0"
   },
   "vaadin": {
@@ -65,16 +65,16 @@
       "mobx": "6.3.3"
     },
     "devDependencies": {
-      "@babel/core": "7.29.13",
+      "@babel/core": "7.29.16",
       "@babel/plugin-transform-react-jsx-development": "7.29.7",
       "@babel/preset-react": "7.29.7",
       "@babel/types": "7.29.15",
       "@preact/signals-react": "3.12.0",
       "@preact/signals-react-transform": "0.8.3",
-      "@rolldown/plugin-babel": "0.3.1",
+      "@rolldown/plugin-babel": "0.3.2",
       "@rollup/plugin-replace": "6.0.3",
       "@rollup/pluginutils": "5.5.1",
-      "@types/node": "26.6.6",
+      "@types/node": "26.6.11",
       "@typescript/native": "npm:typescript@7.0.2",
       "@vaadin/hilla-generator-cli": "25.3.7",
       "@vaadin/hilla-generator-core": "25.3.7",
@@ -90,14 +90,14 @@
       "@vitejs/plugin-react": "6.3.0",
       "magic-string": "1.4.5",
       "rollup-plugin-brotli": "3.1.0",
-      "rollup-plugin-visualizer": "7.1.3",
+      "rollup-plugin-visualizer": "7.3.0",
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "npm:@typescript/typescript6@6.0.2",
-      "vite": "8.3.8",
+      "vite": "8.4.0",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "b21baac82bf3db22a364106abd4cb4d7b78e48dd715b3ab6889e4753e35eefe2"
+    "hash": "981baae203b22bfd99ea9e01172671bc04fd69975d589b5cab6ac7ed011c3875"
   },
   "overrides": {
     "@adobe/lit-mobx": "$@adobe/lit-mobx",
