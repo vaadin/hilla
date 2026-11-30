@@ -605,30 +605,27 @@ public class ExplicitNullableTypeCheckerTest {
     public void should_CheckProperty_When_JsonPropertyOverridesJsonIgnore() {
         NullMarkedProperties properties = new NullMarkedProperties();
         properties.setIgnoredOnFieldIncludedOnGetter(null);
-        Assert.assertNotNull(
-                "Property ignored on the field but included on the getter "
-                        + "should be checked",
-                checkNullMarkedProperties(properties));
+        assertPropertyChecked(properties, "ignoredOnFieldIncludedOnGetter");
 
         properties = new NullMarkedProperties();
         properties.setIgnoredOnSetterIncludedOnGetter(null);
-        Assert.assertNotNull(
-                "Property ignored on the setter but included on the getter "
-                        + "should be checked",
-                checkNullMarkedProperties(properties));
+        assertPropertyChecked(properties, "ignoredOnSetterIncludedOnGetter");
 
         properties = new NullMarkedProperties();
         properties.setIgnoredOnGetterIncludedOnField(null);
-        Assert.assertNotNull(
-                "Property ignored on the getter but included on the field "
-                        + "should be checked",
-                checkNullMarkedProperties(properties));
+        assertPropertyChecked(properties, "ignoredOnGetterIncludedOnField");
 
         properties = new NullMarkedProperties();
         properties.setNotIgnoredOnGetter(null);
-        Assert.assertNotNull(
-                "Property with JsonIgnore(false) should be checked",
-                checkNullMarkedProperties(properties));
+        assertPropertyChecked(properties, "notIgnoredOnGetter");
+    }
+
+    private void assertPropertyChecked(NullMarkedProperties properties,
+            String propertyName) {
+        String error = checkNullMarkedProperties(properties);
+        Assert.assertNotNull(propertyName + " should be checked", error);
+        Assert.assertTrue(error,
+                error.contains("property '" + propertyName + "'"));
     }
 
     @Test
