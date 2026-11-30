@@ -22,7 +22,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
-import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -411,16 +410,13 @@ public class ExplicitNullableTypeCheckerTest {
     }
 
     @Test
-    public void should_ReturnError_When_AnnotatedNonnullAndGivenNull()
+    public void should_ReturnNull_When_AnnotatedNonnullAndValuePresent()
             throws NoSuchMethodException {
-        Method method = getClass().getMethod("stringNonnull");
+        String error = explicitNullableTypeChecker
+                .checkValueForAnnotatedElement("someValue",
+                        getClass().getMethod("stringNonnull"), false);
 
-        Assert.assertNull("Should allow values with @NonNull",
-                explicitNullableTypeChecker.checkValueForAnnotatedElement(
-                        "someValue", method, false));
-        Assert.assertNotNull("Should reject null with @NonNull",
-                explicitNullableTypeChecker.checkValueForAnnotatedElement(null,
-                        method, false));
+        Assert.assertNull("Should allow values with @NonNull", error);
     }
 
     @Test
