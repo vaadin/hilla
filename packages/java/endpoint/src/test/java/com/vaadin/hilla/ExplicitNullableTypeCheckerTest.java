@@ -484,6 +484,14 @@ public class ExplicitNullableTypeCheckerTest {
         Assert.assertNull("Nullable property should allow null value",
                 explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
                         NullMarkedEntity.class));
+        nullMarkedEntity.setGetterNullableValue(null);
+        Assert.assertNull("Nullable getter should allow null value",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
+        nullMarkedEntity.setSetterNullableValue(null);
+        Assert.assertNull("Nullable setter parameter should allow null value",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
 
         nullMarkedEntity.setNullableItems(Arrays.asList("item", null));
         Assert.assertNull("Nullable item type should allow null item",
