@@ -535,7 +535,6 @@ public class ExplicitNullableTypeCheckerTest {
         properties.setNullableSetter(null);
         Assert.assertNull("Nullable setter parameter should allow null value",
                 checkNullMarkedProperties(properties));
-
     }
 
     @Test
