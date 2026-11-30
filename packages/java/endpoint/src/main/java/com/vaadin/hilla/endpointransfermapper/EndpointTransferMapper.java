@@ -104,9 +104,8 @@ public class EndpointTransferMapper {
          *            the value used in the endpoint
          * @return the value used in communication with the client
          * @throws RuntimeException
-         *             if the endpoint value cannot be converted; the call then
-         *             fails with an internal error that names the endpoint
-         *             method
+         *             if the endpoint value cannot be converted; serializing
+         *             the value then fails with a Jackson error
          */
         TRANSFERTYPE toTransferType(ENDPOINTTYPE endpointType);
 

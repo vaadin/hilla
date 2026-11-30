@@ -68,6 +68,7 @@ import org.springframework.cglib.proxy.Enhancer;
 import org.springframework.cglib.proxy.NoOp;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -159,6 +160,10 @@ public class EndpointControllerTest {
 
         public String testUuidMethod(UUID id) {
             return id.toString();
+        }
+
+        public int testPageableMethod(Pageable pageable) {
+            return pageable.getPageSize();
         }
 
         public Page<String> testUnconvertiblePageMethod() {
@@ -1146,10 +1151,23 @@ public class EndpointControllerTest {
     @Test
     public void should_ReturnValidationError_When_TransferMapperConversionFails()
             throws IOException {
-        ResponseEntity<String> response = createVaadinController(TEST_ENDPOINT)
-                .serveEndpoint(TEST_ENDPOINT_NAME, "testUuidMethod",
-                        createRequestParameters("{\"id\": \"NotAUuid\"}"),
-                        requestMock);
+        EndpointController controller = createVaadinController(TEST_ENDPOINT);
+        // UUIDMapper fails with an IllegalArgumentException
+        assertTransferMapperValidationError(controller, "testUuidMethod",
+                "{\"id\": \"NotAUuid\"}", "id", "java.util.UUID");
+        // SortMapper fails with a NullPointerException for a null order
+        assertTransferMapperValidationError(controller, "testPageableMethod",
+                "{\"pageable\": {\"pageNumber\": 0, \"pageSize\": 10, "
+                        + "\"sort\": {\"orders\": [null]}}}",
+                "pageable", "org.springframework.data.domain.Pageable");
+    }
+
+    private void assertTransferMapperValidationError(
+            EndpointController controller, String methodName, String body,
+            String parameterName, String typeName) throws IOException {
+        ResponseEntity<String> response = controller.serveEndpoint(
+                TEST_ENDPOINT_NAME, methodName, createRequestParameters(body),
+                requestMock);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         ObjectNode jsonNodes = new ObjectMapper().readValue(response.getBody(),
@@ -1158,9 +1176,10 @@ public class EndpointControllerTest {
                 jsonNodes.get("type").asText());
         JsonNode validationErrorData = jsonNodes.get("validationErrorData")
                 .get(0);
-        assertEquals("id", validationErrorData.get("parameterName").asText());
+        assertEquals(parameterName,
+                validationErrorData.get("parameterName").asText());
         assertTrue(validationErrorData.get("message").asText()
-                .contains("'java.util.UUID'"));
+                .contains("'" + typeName + "'"));
     }
 
     @Test
