@@ -102,7 +102,10 @@ the workspaces: it installs on its own, from its own `package.json`.
 Flow still edits the `package.json` of a test application when it runs, so
 those files change in CI. [`updateLockFiles.cjs`](updateLockFiles.cjs)
 commits such changes and opens the "chore: update package[-lock].json" pull
-requests.
+requests. It does not commit the `package-lock.json` the build leaves: it
+regenerates it from the committed one, so the pull request changes only what
+the new `package.json` versions require, and the indirect dependencies stay
+where they are. Updating those is a deliberate `npm update`.
 
 ## Building the TypeScript packages
 
