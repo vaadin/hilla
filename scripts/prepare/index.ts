@@ -18,6 +18,7 @@ import {
   findNpmVersion,
   npmPackagesIn,
   reactComponentsIn,
+  updatedPackageJsonContents,
   withNpmPackages,
   withReactComponents,
 } from './npmPackages.js';
@@ -106,7 +107,7 @@ await Promise.all(
 // The root aliases "typescript" to "@typescript/typescript6" for the tooling
 // that asks for that name, so that the native TypeScript 7, installed as
 // "@typescript/native", owns the "tsc" binary. The test projects model real
-// applications and follow Flow's plain "typescript" instead, which is safe
+// applications and follow Flow's "typescript", whatever it is, which is safe
 // because the packages depend on "@typescript/typescript6" by name.
 const NOT_PROPAGATED = new Set(['typescript']);
 
@@ -123,7 +124,7 @@ function updateDependencyVersion(json: PackageJson, npmName: string, versionSpec
 
 async function getPackageJsonWithUpdates(file: string): Promise<PackageJson> {
   const fileUrl = new URL(file, root);
-  const originalContents = (await readFile(fileUrl, 'utf-8')).trim();
+  const originalContents = await readFile(fileUrl, 'utf-8');
   const json = JSON.parse(originalContents) as PackageJson;
   for (const packages of Object.values(versions)) {
     for (const { npmName, jsVersion } of Object.values(
@@ -147,8 +148,8 @@ async function getPackageJsonWithUpdates(file: string): Promise<PackageJson> {
     }
   }
 
-  const contents = JSON.stringify(json, undefined, 2).trim();
-  if (contents !== originalContents) {
+  const contents = updatedPackageJsonContents(originalContents, json);
+  if (contents !== undefined) {
     console.log(`Updating ${file}.`);
     await writeFile(fileUrl, contents, 'utf-8');
   } else {

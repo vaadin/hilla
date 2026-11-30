@@ -25,8 +25,12 @@ import org.jspecify.annotations.Nullable;
 public class NullMarkedEntity {
     private String value;
     private @Nullable String nullableValue;
-    private List<String> items = new ArrayList<>();
+    private String getterNullableValue = "";
+    private String setterNullableValue = "";
     private List<@Nullable String> nullableItems = new ArrayList<>();
+    private List<String> getterNullableItems = new ArrayList<>();
+    private List<String> setterNullableItems = new ArrayList<>();
+    private List<String> items = new ArrayList<>();
     private Map<String, String> values = new HashMap<>();
     private Map<String, @Nullable String> nullableValues = new HashMap<>();
 
@@ -46,12 +50,58 @@ public class NullMarkedEntity {
         this.nullableValue = nullableValue;
     }
 
+    // Only the getter declares the value nullable
+    public @Nullable String getGetterNullableValue() {
+        return getterNullableValue;
+    }
+
+    public void setGetterNullableValue(String getterNullableValue) {
+        this.getterNullableValue = getterNullableValue;
+    }
+
+    // Only the setter declares the value nullable
+    public String getSetterNullableValue() {
+        return setterNullableValue;
+    }
+
+    public void setSetterNullableValue(@Nullable String setterNullableValue) {
+        this.setterNullableValue = setterNullableValue;
+    }
+
+    // Only the field declares the items nullable
+    public List<String> getNullableItems() {
+        return nullableItems;
+    }
+
+    public void setNullableItems(List<String> nullableItems) {
+        this.nullableItems = nullableItems;
+    }
+
+    // Only the getter declares the items nullable
+    public List<@Nullable String> getGetterNullableItems() {
+        return getterNullableItems;
+    }
+
+    public void setGetterNullableItems(List<String> getterNullableItems) {
+        this.getterNullableItems = getterNullableItems;
+    }
+
+    // Only the setter declares the items nullable
+    public List<String> getSetterNullableItems() {
+        return setterNullableItems;
+    }
+
+    public void setSetterNullableItems(
+            List<@Nullable String> setterNullableItems) {
+        this.setterNullableItems = setterNullableItems;
+    }
+
     public List<String> getItems() {
         return items;
     }
 
-    public List<@Nullable String> getNullableItems() {
-        return nullableItems;
+    public void setItems(List<String> items) {
+        this.items = items;
     }
 
     public Map<String, String> getValues() {
