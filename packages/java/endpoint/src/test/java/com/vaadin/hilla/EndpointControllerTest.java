@@ -158,8 +158,8 @@ public class EndpointControllerTest {
             // no op
         }
 
-        public String testUuidMethod(UUID id) {
-            return id.toString();
+        public UUID testUuidMethod(UUID id) {
+            return id;
         }
 
         public int testPageableMethod(Pageable pageable) {

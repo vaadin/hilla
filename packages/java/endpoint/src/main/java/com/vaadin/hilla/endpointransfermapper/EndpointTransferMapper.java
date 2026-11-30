@@ -22,7 +22,6 @@ import java.util.Map.Entry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.multipart.MultipartFile;
-import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.DeserializationContext;
@@ -159,8 +158,6 @@ public class EndpointTransferMapper {
                             ENDPOINTTYPE value) {
                         try {
                             return convert(value);
-                        } catch (JacksonException e) {
-                            throw e;
                         } catch (RuntimeException e) {
                             // Fail through Jackson so that the endpoint
                             // reports a serialization error for the method
@@ -192,8 +189,6 @@ public class EndpointTransferMapper {
                     TRANSFERTYPE value) {
                 try {
                     return convert(value);
-                } catch (JacksonException e) {
-                    throw e;
                 } catch (RuntimeException e) {
                     // Report an unconvertible client value as invalid input,
                     // like Jackson does for its own types, instead of letting
