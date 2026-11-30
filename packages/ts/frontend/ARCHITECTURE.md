@@ -189,10 +189,11 @@ same access check and parameter handling as a call. It then subscribes to the
 - On completion, `complete` is sent; on an error, `error` with the message
   `Exception in Flux`, and the exception is logged. Both remove the
   subscription first.
-- A missing endpoint or method, a failed access check, parameters that can't
-  be read or fail validation, or another `EndpointException` thrown while
-  subscribing is an `error` with the exception message and no `Flux`
-  subscribed.
+- A missing endpoint or method, or one that doesn't return a `Flux` or an
+  `EndpointSubscription`, is an `error` with a fixed message. A failed access
+  check, parameters that can't be read or fail validation, or another
+  `EndpointException` thrown while subscribing is an `error` with the
+  exception message. In both cases no `Flux` is subscribed.
 - Any other exception thrown while subscribing, such as a `@Nullable` method
   returning `null`, is logged and sent as an `error` with the message
   `Exception in endpoint`, without the details.
