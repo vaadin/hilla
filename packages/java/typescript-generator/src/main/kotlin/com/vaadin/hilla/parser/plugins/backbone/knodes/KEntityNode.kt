@@ -15,14 +15,13 @@
  */
 package com.vaadin.hilla.parser.plugins.backbone.knodes
 
-import com.vaadin.hilla.parser.models.ClassInfoModel
+import com.vaadin.hilla.generator.model.EntityModel
 import com.vaadin.hilla.parser.plugins.backbone.nodes.EntityNode
-import com.vaadin.hilla.parser.plugins.backbone.EntityFacts
 import kotlin.reflect.KClass
 
 class KEntityNode(
-    source: ClassInfoModel,
-    target: EntityFacts,
+    source: Class<*>,
+    target: EntityModel.Builder,
     val kClass: KClass<*>
 ): EntityNode(
     source,

@@ -35,11 +35,7 @@ public class NullMarkedProperties {
     private Long version = 0L;
     @Id
     private String nonnullId = "";
-    private String nullableGetter = "";
-    private String nullableSetter = "";
     private String nullableGetterNonnullSetter = "";
-    private List<String> nullableGetterItems = new ArrayList<>();
-    private List<String> nullableSetterItems = new ArrayList<>();
     private ArrayList<@Nullable String> nullableFieldOfOtherTypeItems = new ArrayList<>();
 
     public String getId() {
@@ -66,22 +62,6 @@ public class NullMarkedProperties {
         this.nonnullId = nonnullId;
     }
 
-    public @Nullable String getNullableGetter() {
-        return nullableGetter;
-    }
-
-    public void setNullableGetter(String nullableGetter) {
-        this.nullableGetter = nullableGetter;
-    }
-
-    public String getNullableSetter() {
-        return nullableSetter;
-    }
-
-    public void setNullableSetter(@Nullable String nullableSetter) {
-        this.nullableSetter = nullableSetter;
-    }
-
     public @Nullable String getNullableGetterNonnullSetter() {
         return nullableGetterNonnullSetter;
     }
@@ -89,19 +69,6 @@ public class NullMarkedProperties {
     public void setNullableGetterNonnullSetter(
             @NonNull String nullableGetterNonnullSetter) {
         this.nullableGetterNonnullSetter = nullableGetterNonnullSetter;
-    }
-
-    public List<@Nullable String> getNullableGetterItems() {
-        return nullableGetterItems;
-    }
-
-    public List<String> getNullableSetterItems() {
-        return nullableSetterItems;
-    }
-
-    public void setNullableSetterItems(
-            List<@Nullable String> nullableSetterItems) {
-        this.nullableSetterItems = nullableSetterItems;
     }
 
     public List<String> getNullableFieldOfOtherTypeItems() {

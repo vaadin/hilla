@@ -7,7 +7,7 @@
   <parent>
     <groupId>com.vaadin</groupId>
     <artifactId>hilla-project</artifactId>
-    <version>25.4-SNAPSHOT</version>
+    <version>25.5-SNAPSHOT</version>
     <relativePath>../../../pom.xml</relativePath>
   </parent>
 
@@ -17,6 +17,7 @@
 
   <properties>
     <formatter.basedir>${project.parent.basedir}</formatter.basedir>
+    <jpms.module.name>com.vaadin.hilla.runtime.transfertypes</jpms.module.name>
   </properties>
 
   <dependencies>

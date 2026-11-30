@@ -45,7 +45,6 @@ import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.lang.NonNullApi;
@@ -101,7 +100,7 @@ class ExplicitNullableTypeCheckerHelper {
      *         not explicitly allow null, or null meaning the value is OK.
      */
     String checkValueForType(Object value, Type expectedType) {
-        return checkValueForType(value, expectedType, null, true);
+        return checkValueForType(value, expectedType, List.of(), true);
     }
 
     /**
@@ -109,7 +108,9 @@ class ExplicitNullableTypeCheckerHelper {
      * value itself is required, while the nullability of nested values, such as
      * collection items, array elements and map values, follows their type-use
      * annotations and the given context, the same way as in the generated
-     * TypeScript.
+     * TypeScript. For example, a {@code null} item is allowed in a
+     * {@code List<@Nullable String>}, and also in a {@code List<String>} when
+     * the context does not require it.
      *
      * @param value
      *            the value to validate
@@ -128,13 +129,28 @@ class ExplicitNullableTypeCheckerHelper {
     }
 
     /**
-     * Validates the given value for the given expected type, declared by the
-     * given annotated types. When the annotated types are unknown, nested
-     * values are always required.
+     * Validates the given value for the given expected type. The nullability of
+     * nested values, such as collection items, follows the annotations of the
+     * given annotated types and the given context. The annotations of all the
+     * annotated types are combined, like the generator does for the field,
+     * getter and setter of a property.
+     *
+     * @param value
+     *            the value to validate
+     * @param expectedType
+     *            the declared type expected for the value
+     * @param annotatedTypes
+     *            the annotated forms of {@code expectedType} from all its
+     *            declarations, or an empty list when no annotations are
+     *            available
+     * @param requiredByContext
+     *            {@code true} if the context defines that the nested values are
+     *            required
+     * @return error message when the value is null while the expected type does
+     *         not explicitly allow null, or null meaning the value is OK.
      */
     String checkValueForType(Object value, Type expectedType,
-            @Nullable List<AnnotatedType> annotatedTypes,
-            boolean requiredByContext) {
+            List<AnnotatedType> annotatedTypes, boolean requiredByContext) {
         Class<?> clazz;
         if (expectedType instanceof TypeVariable) {
             return null;
@@ -184,9 +200,30 @@ class ExplicitNullableTypeCheckerHelper {
                 expectedType.getTypeName());
     }
 
-    private String checkIterable(Iterable<?> value, Type expectedType,
-            @Nullable List<AnnotatedType> annotatedTypes,
+    private static List<AnnotatedType> getAnnotatedTypeArguments(
+            List<AnnotatedType> annotatedTypes, int index) {
+        return annotatedTypes.stream()
+                .filter(AnnotatedParameterizedType.class::isInstance)
+                .map(type -> ((AnnotatedParameterizedType) type)
+                        .getAnnotatedActualTypeArguments()[index])
+                .toList();
+    }
+
+    /**
+     * Checks if a nested value, such as a collection item, is required by the
+     * combined annotations of the annotated types that declare it.
+     */
+    private static boolean isNestedValueRequired(
+            List<AnnotatedType> annotatedNestedTypes,
             boolean requiredByContext) {
+        return isRequired(
+                annotatedNestedTypes.stream()
+                        .flatMap(type -> Stream.of(type.getAnnotations())),
+                requiredByContext);
+    }
+
+    private String checkIterable(Iterable<?> value, Type expectedType,
+            List<AnnotatedType> annotatedTypes, boolean requiredByContext) {
         Type itemType = Object.class;
         List<AnnotatedType> annotatedItemTypes = List.of();
         String iterableDescription = "iterable";
@@ -205,14 +242,18 @@ class ExplicitNullableTypeCheckerHelper {
                 iterableDescription = "collection";
             } else {
                 itemType = expectedClass.getComponentType();
-                annotatedItemTypes = getAnnotatedComponentTypes(annotatedTypes);
+                annotatedItemTypes = annotatedTypes.stream()
+                        .filter(AnnotatedArrayType.class::isInstance)
+                        .map(type -> ((AnnotatedArrayType) type)
+                                .getAnnotatedGenericComponentType())
+                        .toList();
                 iterableDescription = "array";
             }
         }
 
         for (Object item : value) {
-            if (item == null && !isNestedValueRequired(annotatedTypes,
-                    annotatedItemTypes, requiredByContext)) {
+            if (item == null && !isNestedValueRequired(annotatedItemTypes,
+                    requiredByContext)) {
                 continue;
             }
             String error = checkValueForType(item, itemType, annotatedItemTypes,
@@ -227,8 +268,7 @@ class ExplicitNullableTypeCheckerHelper {
     }
 
     private String checkMapValues(Map<?, ?> value, Type expectedType,
-            @Nullable List<AnnotatedType> annotatedTypes,
-            boolean requiredByContext) {
+            List<AnnotatedType> annotatedTypes, boolean requiredByContext) {
         Type valueType = Object.class;
         List<AnnotatedType> annotatedValueTypes = List.of();
 
@@ -239,8 +279,9 @@ class ExplicitNullableTypeCheckerHelper {
         }
 
         for (Map.Entry<?, ?> e : value.entrySet()) {
-            if (e.getValue() == null && !isNestedValueRequired(annotatedTypes,
-                    annotatedValueTypes, requiredByContext)) {
+            if (e.getValue() == null
+                    && !isNestedValueRequired(annotatedValueTypes,
+                            requiredByContext)) {
                 continue;
             }
             String error = checkValueForType(e.getValue(), valueType,
@@ -254,47 +295,6 @@ class ExplicitNullableTypeCheckerHelper {
         }
 
         return null;
-    }
-
-    private static List<AnnotatedType> getAnnotatedTypeArguments(
-            @Nullable List<AnnotatedType> annotatedTypes, int index) {
-        if (annotatedTypes == null) {
-            return List.of();
-        }
-        return annotatedTypes.stream()
-                .filter(AnnotatedParameterizedType.class::isInstance)
-                .map(type -> ((AnnotatedParameterizedType) type)
-                        .getAnnotatedActualTypeArguments()[index])
-                .toList();
-    }
-
-    private static List<AnnotatedType> getAnnotatedComponentTypes(
-            @Nullable List<AnnotatedType> annotatedTypes) {
-        if (annotatedTypes == null) {
-            return List.of();
-        }
-        return annotatedTypes.stream()
-                .filter(AnnotatedArrayType.class::isInstance)
-                .map(type -> ((AnnotatedArrayType) type)
-                        .getAnnotatedGenericComponentType())
-                .toList();
-    }
-
-    /**
-     * Checks if a nested value, such as a collection item, is required. Without
-     * the annotated types of the container, nested values are always required.
-     */
-    private static boolean isNestedValueRequired(
-            @Nullable List<AnnotatedType> annotatedTypes,
-            List<AnnotatedType> annotatedNestedTypes,
-            boolean requiredByContext) {
-        if (annotatedTypes == null) {
-            return true;
-        }
-        return isRequired(
-                annotatedNestedTypes.stream()
-                        .flatMap(type -> Stream.of(type.getAnnotations())),
-                requiredByContext);
     }
 
     private String checkBeanFields(Object value, Type expectedType) {
@@ -316,11 +316,12 @@ class ExplicitNullableTypeCheckerHelper {
                 }
 
                 Method readMethod = propertyDescriptor.getReadMethod();
-                Type propertyType = readMethod.getGenericReturnType();
                 Object propertyValue = readMethod.invoke(value);
 
+                Type propertyType = readMethod.getGenericReturnType();
                 String error = checkValueForType(propertyValue, propertyType,
-                        getAnnotatedPropertyTypes(propertyDescriptor),
+                        getAnnotatedPropertyTypes(propertyDescriptor,
+                                propertyType),
                         requiredByContext);
                 if (error != null) {
                     return String.format(
@@ -338,6 +339,36 @@ class ExplicitNullableTypeCheckerHelper {
         }
 
         return null;
+    }
+
+    /**
+     * Returns the annotated types of the getter, the setter parameter and the
+     * field of the property that declare the given type, as the generator
+     * combines their nullability annotations too.
+     */
+    private static List<AnnotatedType> getAnnotatedPropertyTypes(
+            PropertyDescriptor propertyDescriptor, Type propertyType) {
+        Method readMethod = propertyDescriptor.getReadMethod();
+        List<AnnotatedType> annotatedTypes = new ArrayList<>();
+        annotatedTypes.add(readMethod.getAnnotatedReturnType());
+
+        Method writeMethod = propertyDescriptor.getWriteMethod();
+        if (writeMethod != null) {
+            annotatedTypes
+                    .add(writeMethod.getParameters()[0].getAnnotatedType());
+        }
+
+        try {
+            annotatedTypes.add(readMethod.getDeclaringClass()
+                    .getDeclaredField(propertyDescriptor.getName())
+                    .getAnnotatedType());
+        } catch (NoSuchFieldException e) {
+            // The property has no field of the same name
+        }
+
+        annotatedTypes.removeIf(
+                annotatedType -> !propertyType.equals(annotatedType.getType()));
+        return annotatedTypes;
     }
 
     private boolean isPropertySubjectForChecking(
@@ -389,37 +420,6 @@ class ExplicitNullableTypeCheckerHelper {
                 .filter(Objects::nonNull).flatMap(
                         ExplicitNullableTypeChecker::getNullabilityAnnotations),
                 requiredByContext);
-    }
-
-    /**
-     * Gets the annotated types which declare the nested values of a property:
-     * the getter return type, and the field and setter parameter types when
-     * they are the same type as the getter return type.
-     */
-    private List<AnnotatedType> getAnnotatedPropertyTypes(
-            PropertyDescriptor propertyDescriptor) {
-        Method readMethod = propertyDescriptor.getReadMethod();
-        Type propertyType = readMethod.getGenericReturnType();
-        List<AnnotatedType> annotatedTypes = new ArrayList<>();
-        annotatedTypes.add(readMethod.getAnnotatedReturnType());
-
-        try {
-            Field field = readMethod.getDeclaringClass()
-                    .getDeclaredField(propertyDescriptor.getName());
-            if (field.getGenericType().equals(propertyType)) {
-                annotatedTypes.add(field.getAnnotatedType());
-            }
-        } catch (NoSuchFieldException e) {
-            // a property without a field has no field annotations
-        }
-
-        Method writeMethod = propertyDescriptor.getWriteMethod();
-        if (writeMethod != null && writeMethod.getGenericParameterTypes()[0]
-                .equals(propertyType)) {
-            annotatedTypes.add(writeMethod.getAnnotatedParameterTypes()[0]);
-        }
-
-        return annotatedTypes;
     }
 
 }
