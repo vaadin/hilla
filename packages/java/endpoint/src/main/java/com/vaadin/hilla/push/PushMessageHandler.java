@@ -212,6 +212,15 @@ public class PushMessageHandler {
             // Atmosphere and the subscription would never end on the client
             sender.accept(new ClientMessageError(fluxId, e.getMessage()));
             return;
+        } catch (RuntimeException e) {
+            // E.g. a @Nullable method returning null; without this the
+            // exception would propagate to Atmosphere and the subscription
+            // would never end on the client. The details are only logged, as
+            // for exceptions in the Flux.
+            sender.accept(
+                    new ClientMessageError(fluxId, "Exception in endpoint"));
+            getLogger().error("Exception in endpoint", e);
+            return;
         }
 
     }

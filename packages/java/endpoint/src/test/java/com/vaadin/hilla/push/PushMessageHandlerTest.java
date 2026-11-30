@@ -78,6 +78,7 @@ public class PushMessageHandlerTest {
     private static final String ENDPOINT_SUBSCRIPTION_WITH_EXCEPTION_METHOD = "testEndpointSubscriptionWithException";
     private static final String FLUX_WITH_INVALID_PARAMS_METHOD = "testFluxWithInvalidParams";
     private static final String VALIDATION_ERROR_MESSAGE = "Validation error in endpoint 'TestEndpoint' method 'testFluxWithInvalidParams'";
+    private static final String FLUX_RETURNING_NULL_METHOD = "testFluxReturningNull";
 
     @Autowired
     private PushMessageHandler pushMessageHandler;
@@ -107,7 +108,8 @@ public class PushMessageHandlerTest {
                             || methodName.equals(FLUX_WITH_EXCEPTION_METHOD)
                             || methodName.equals(INFINITE_FLUX_METHOD)
                             || methodName
-                                    .equals(FLUX_WITH_INVALID_PARAMS_METHOD)) {
+                                    .equals(FLUX_WITH_INVALID_PARAMS_METHOD)
+                            || methodName.equals(FLUX_RETURNING_NULL_METHOD)) {
                         return Flux.class;
                     } else if (methodName.equals(ENDPOINT_SUBSCRIPTION_METHOD)
                             || methodName.equals(
@@ -287,6 +289,23 @@ public class PushMessageHandlerTest {
         ClientMessageError clientMessage = (ClientMessageError) messages.get(0);
         Assert.assertEquals(subscribeMessage.getId(), clientMessage.getId());
         Assert.assertEquals(VALIDATION_ERROR_MESSAGE,
+                clientMessage.getMessage());
+        Assert.assertEquals(0, pushMessageHandler.fluxSubscriptionInfos
+                .get(connectionId).size());
+    }
+
+    @Test
+    public void fluxSubscription_unexpectedExceptionErrorDeliveredToClient() {
+        SubscribeMessage subscribeMessage = createFluxSubscribe();
+        subscribeMessage.setMethodName(FLUX_RETURNING_NULL_METHOD);
+        List<AbstractClientMessage> messages = new ArrayList<>();
+        pushMessageHandler.handleMessage(connectionId, subscribeMessage,
+                messages::add);
+
+        Assert.assertEquals(1, messages.size());
+        ClientMessageError clientMessage = (ClientMessageError) messages.get(0);
+        Assert.assertEquals(subscribeMessage.getId(), clientMessage.getId());
+        Assert.assertEquals("Exception in endpoint",
                 clientMessage.getMessage());
         Assert.assertEquals(0, pushMessageHandler.fluxSubscriptionInfos
                 .get(connectionId).size());
