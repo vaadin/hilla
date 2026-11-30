@@ -577,6 +577,11 @@ public class ExplicitNullableTypeCheckerTest {
     @Test
     public void should_SkipProperty_When_JsonIgnored() {
         NullMarkedProperties properties = new NullMarkedProperties();
+        properties.setIgnoredOnField(null);
+        Assert.assertNull("Property ignored on the field should not be checked",
+                checkNullMarkedProperties(properties));
+
+        properties = new NullMarkedProperties();
         properties.setIgnoredOnGetter(null);
         Assert.assertNull(
                 "Property ignored on the getter should not be checked",
@@ -599,6 +604,13 @@ public class ExplicitNullableTypeCheckerTest {
     @Test
     public void should_CheckProperty_When_JsonPropertyOverridesJsonIgnore() {
         NullMarkedProperties properties = new NullMarkedProperties();
+        properties.setIgnoredOnFieldIncludedOnGetter(null);
+        Assert.assertNotNull(
+                "Property ignored on the field but included on the getter "
+                        + "should be checked",
+                checkNullMarkedProperties(properties));
+
+        properties = new NullMarkedProperties();
         properties.setIgnoredOnSetterIncludedOnGetter(null);
         Assert.assertNotNull(
                 "Property ignored on the setter but included on the getter "

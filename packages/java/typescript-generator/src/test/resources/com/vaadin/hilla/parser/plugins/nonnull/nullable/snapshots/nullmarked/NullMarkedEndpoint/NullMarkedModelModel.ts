@@ -13,6 +13,7 @@ const NullMarkedModelModel = m
   .property('ignoredOnGetterIncludedOnField', m.meta(StringModel, { jvmType: 'java.lang.String' }))
   .property('ignoredOnGetterIncludedOnSetter', m.meta(StringModel, { jvmType: 'java.lang.String' }))
   .property('notIgnoredOnGetter', m.meta(StringModel, { jvmType: 'java.lang.String' }))
+  .property('ignoredOnFieldIncludedOnGetter', m.meta(StringModel, { jvmType: 'java.lang.String' }))
   .build();
 type NullMarkedModelModel = typeof NullMarkedModelModel;
 

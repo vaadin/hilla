@@ -44,6 +44,10 @@ public class NullMarkedProperties {
     private String ignoredOnGetterIncludedOnField = "";
     private String ignoredOnGetterIncludedOnSetter = "";
     private String notIgnoredOnGetter = "";
+    @JsonIgnore
+    private String ignoredOnField = "";
+    @JsonIgnore
+    private String ignoredOnFieldIncludedOnGetter = "";
     private String nullableGetterNonnullSetter = "";
     private ArrayList<@Nullable String> nullableFieldOfOtherTypeItems = new ArrayList<>();
 
@@ -128,6 +132,24 @@ public class NullMarkedProperties {
 
     public void setIgnoredOnGetter(String ignoredOnGetter) {
         this.ignoredOnGetter = ignoredOnGetter;
+    }
+
+    public String getIgnoredOnField() {
+        return ignoredOnField;
+    }
+
+    public void setIgnoredOnField(String ignoredOnField) {
+        this.ignoredOnField = ignoredOnField;
+    }
+
+    @JsonProperty
+    public String getIgnoredOnFieldIncludedOnGetter() {
+        return ignoredOnFieldIncludedOnGetter;
+    }
+
+    public void setIgnoredOnFieldIncludedOnGetter(
+            String ignoredOnFieldIncludedOnGetter) {
+        this.ignoredOnFieldIncludedOnGetter = ignoredOnFieldIncludedOnGetter;
     }
 
     public @Nullable String getNullableGetterNonnullSetter() {

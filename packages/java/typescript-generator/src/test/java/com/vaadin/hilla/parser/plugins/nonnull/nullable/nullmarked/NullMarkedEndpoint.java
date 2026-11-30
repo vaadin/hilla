@@ -90,6 +90,12 @@ public class NullMarkedEndpoint {
 
         private String notIgnoredOnGetter;
 
+        @JsonIgnore
+        private String ignoredOnField;
+
+        @JsonIgnore
+        private String ignoredOnFieldIncludedOnGetter;
+
         public @Nullable String getNullableGetter() {
             return nullableGetter;
         }
@@ -172,6 +178,24 @@ public class NullMarkedEndpoint {
 
         public void setNotIgnoredOnGetter(String notIgnoredOnGetter) {
             this.notIgnoredOnGetter = notIgnoredOnGetter;
+        }
+
+        public String getIgnoredOnField() {
+            return ignoredOnField;
+        }
+
+        public void setIgnoredOnField(String ignoredOnField) {
+            this.ignoredOnField = ignoredOnField;
+        }
+
+        @JsonProperty
+        public String getIgnoredOnFieldIncludedOnGetter() {
+            return ignoredOnFieldIncludedOnGetter;
+        }
+
+        public void setIgnoredOnFieldIncludedOnGetter(
+                String ignoredOnFieldIncludedOnGetter) {
+            this.ignoredOnFieldIncludedOnGetter = ignoredOnFieldIncludedOnGetter;
         }
     }
 }

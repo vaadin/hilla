@@ -9,6 +9,7 @@ interface NullMarkedModel {
   ignoredOnGetterIncludedOnField: string;
   ignoredOnGetterIncludedOnSetter: string;
   notIgnoredOnGetter: string;
+  ignoredOnFieldIncludedOnGetter: string;
 }
 
 export default NullMarkedModel;
