@@ -22,11 +22,14 @@ import java.util.Map.Entry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.JacksonModule;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.ValueDeserializer;
 import tools.jackson.databind.deser.std.StdConvertingDeserializer;
 import tools.jackson.databind.exc.InvalidFormatException;
@@ -100,6 +103,10 @@ public class EndpointTransferMapper {
          * @param endpointType
          *            the value used in the endpoint
          * @return the value used in communication with the client
+         * @throws RuntimeException
+         *             if the endpoint value cannot be converted; the call then
+         *             fails with an internal error that names the endpoint
+         *             method
          */
         TRANSFERTYPE toTransferType(ENDPOINTTYPE endpointType);
 
@@ -109,7 +116,7 @@ public class EndpointTransferMapper {
          * @param transferType
          *            the value used in communication with the client
          * @return the value used in the endpoint
-         * @throws IllegalArgumentException
+         * @throws RuntimeException
          *             if the transfer value cannot be converted; a call
          *             receiving such a value fails with a validation error
          */
@@ -149,6 +156,21 @@ public class EndpointTransferMapper {
         var serializer = new StdDelegatingSerializer(
                 new StdConverter<ENDPOINTTYPE, TRANSFERTYPE>() {
                     @Override
+                    public TRANSFERTYPE convert(SerializationContext ctxt,
+                            ENDPOINTTYPE value) {
+                        try {
+                            return convert(value);
+                        } catch (JacksonException e) {
+                            throw e;
+                        } catch (RuntimeException e) {
+                            // Fail through Jackson so that the endpoint
+                            // reports a serialization error for the method
+                            throw DatabindException.from(ctxt, e.getMessage(),
+                                    e);
+                        }
+                    }
+
+                    @Override
                     public TRANSFERTYPE convert(ENDPOINTTYPE value) {
                         return mapper.toTransferType(value);
                     }
@@ -171,12 +193,14 @@ public class EndpointTransferMapper {
                     TRANSFERTYPE value) {
                 try {
                     return convert(value);
-                } catch (IllegalArgumentException e) {
+                } catch (JacksonException e) {
+                    throw e;
+                } catch (RuntimeException e) {
                     // Report an unconvertible client value as invalid input,
                     // like Jackson does for its own types, instead of letting
                     // a non-Jackson exception escape the deserialization
                     throw InvalidFormatException.from(ctxt.getParser(),
-                            e.getMessage(), value, endpointType);
+                            e.getMessage(), value, endpointType).withCause(e);
                 }
             }
 

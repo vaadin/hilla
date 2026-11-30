@@ -67,6 +67,7 @@ import org.springframework.boot.jackson.autoconfigure.JacksonProperties;
 import org.springframework.cglib.proxy.Enhancer;
 import org.springframework.cglib.proxy.NoOp;
 import org.springframework.context.ApplicationContext;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -158,6 +159,13 @@ public class EndpointControllerTest {
 
         public String testUuidMethod(UUID id) {
             return id.toString();
+        }
+
+        public Page<String> testUnconvertiblePageMethod() {
+            Page<String> page = mock(Page.class);
+            when(page.getContent())
+                    .thenThrow(new IllegalStateException("Broken page"));
+            return page;
         }
 
         @AnonymousAllowed
@@ -1153,6 +1161,23 @@ public class EndpointControllerTest {
         assertEquals("id", validationErrorData.get("parameterName").asText());
         assertTrue(validationErrorData.get("message").asText()
                 .contains("'java.util.UUID'"));
+    }
+
+    @Test
+    public void should_ReturnInternalError_When_TransferMapperCannotConvertReturnValue()
+            throws IOException {
+        ResponseEntity<String> response = createVaadinController(TEST_ENDPOINT)
+                .serveEndpoint(TEST_ENDPOINT_NAME,
+                        "testUnconvertiblePageMethod",
+                        createRequestParameters("{}"), requestMock);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR,
+                response.getStatusCode());
+        String message = new ObjectMapper()
+                .readValue(response.getBody(), ObjectNode.class).get("message")
+                .asText();
+        assertTrue(message.contains("Failed to serialize endpoint"));
+        assertTrue(message.contains("testUnconvertiblePageMethod"));
     }
 
     @Test
