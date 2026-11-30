@@ -15,21 +15,22 @@
  */
 package com.vaadin.hilla.parser.plugins.backbone.nodes;
 
+import java.lang.reflect.AnnotatedElement;
 import java.util.function.UnaryOperator;
 
 import org.jspecify.annotations.NonNull;
 
-import com.vaadin.hilla.parser.models.SignatureModel;
-import com.vaadin.hilla.parser.plugins.backbone.TypeFacts;
+import com.vaadin.hilla.generator.model.TypeModel;
 
 public interface TypedNode extends AnnotatedNode {
     @NonNull
-    SignatureModel getType();
+    AnnotatedElement getType();
 
-    TypeFacts getTarget();
+    TypeModel.Builder getTarget();
 
-    void setTarget(TypeFacts target);
+    void setTarget(TypeModel.Builder target);
 
     @NonNull
-    TypedNode processType(@NonNull UnaryOperator<SignatureModel> typeProcessor);
+    TypedNode processType(
+            @NonNull UnaryOperator<AnnotatedElement> typeProcessor);
 }

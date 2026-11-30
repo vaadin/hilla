@@ -28,6 +28,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -488,29 +489,79 @@ public class ExplicitNullableTypeCheckerTest {
                 explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
                         NullMarkedEntity.class));
 
-        nullMarkedEntity.getNullableItems().add(null);
-        Assert.assertNull("Nullable list item should allow null value",
+        nullMarkedEntity.setNullableItems(Arrays.asList("item", null));
+        Assert.assertNull("Nullable item type should allow null item",
                 explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
                         NullMarkedEntity.class));
+        nullMarkedEntity.setGetterNullableItems(Arrays.asList("item", null));
+        Assert.assertNull("Nullable item type of getter should allow null item",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
+        nullMarkedEntity.setSetterNullableItems(Arrays.asList("item", null));
+        Assert.assertNull("Nullable item type of setter should allow null item",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
+
+        nullMarkedEntity.setItems(Arrays.asList("item", null));
+        String error = explicitNullableTypeChecker
+                .checkValueForType(nullMarkedEntity, NullMarkedEntity.class);
+        Assert.assertNotNull("Non-nullable item type should reject null item",
+                error);
+        Assert.assertTrue(error.contains("property 'items'"));
+        nullMarkedEntity.setItems(new ArrayList<>());
 
         nullMarkedEntity.getNullableValues().put("key", null);
         Assert.assertNull("Nullable map value should allow null value",
                 explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
                         NullMarkedEntity.class));
 
-        nullMarkedEntity.getItems().add(null);
-        Assert.assertNotNull(explicitNullableTypeChecker
-                .checkValueForType(nullMarkedEntity, NullMarkedEntity.class));
-
-        nullMarkedEntity.getItems().clear();
         nullMarkedEntity.getValues().put("key", null);
-        Assert.assertNotNull(explicitNullableTypeChecker
-                .checkValueForType(nullMarkedEntity, NullMarkedEntity.class));
-
+        Assert.assertNotNull("Non-nullable map value should reject null value",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
         nullMarkedEntity.getValues().clear();
+
         nullMarkedEntity.setValue(null);
         Assert.assertNotNull(explicitNullableTypeChecker
                 .checkValueForType(nullMarkedEntity, NullMarkedEntity.class));
+    }
+
+    @Test
+    public void should_RespectNullableTypeArguments_When_RequiredByContext()
+            throws NoSuchMethodException {
+        List<String> listWithNull = Arrays.asList("", null);
+        String[] arrayWithNull = { "", null };
+        Map<String, String> mapWithNull = Collections.singletonMap("key", null);
+
+        assertNullItemAllowed("nullableItemList", listWithNull, true);
+        assertNullItemAllowed("nullableItemNestedList", List.of(listWithNull),
+                true);
+        assertNullItemAllowed("nullableItemArray", arrayWithNull, true);
+        assertNullItemAllowed("nullableValueMap", mapWithNull, true);
+        Assert.assertNull("Nullable array should allow null value",
+                explicitNullableTypeChecker.checkValueForAnnotatedElement(null,
+                        getClass().getMethod("nullableArray"), true));
+
+        assertNullItemRejected("nonNullItemNestedList", List.of(listWithNull),
+                true);
+        assertNullItemRejected("nonNullItemArray", arrayWithNull, true);
+        assertNullItemRejected("nonNullValueMap", mapWithNull, true);
+    }
+
+    @Test
+    public void should_RespectNullableTypeArguments_When_NotRequiredByContext()
+            throws NoSuchMethodException {
+        List<String> listWithNull = Arrays.asList("", null);
+
+        assertNullItemAllowed("nonNullItemNestedList", List.of(listWithNull),
+                false);
+        assertNullItemAllowed("nonNullItemArray", new String[] { "", null },
+                false);
+        assertNullItemAllowed("nonNullValueMap",
+                Collections.singletonMap("key", null), false);
+        assertNullItemAllowed("hillaNonnullList", listWithNull, false);
+
+        assertNullItemRejected("hillaNonnullItemList", listWithNull, false);
     }
 
     @Test
@@ -526,52 +577,20 @@ public class ExplicitNullableTypeCheckerTest {
                 UnmarkedListBean.class));
     }
 
-    @Test
-    public void should_FollowNestedTypeAnnotations_When_RequiredByContext()
-            throws NoSuchMethodException {
-        Assert.assertNull("Nullable list item should allow null value",
-                explicitNullableTypeChecker.checkValueForAnnotatedElement(
-                        Arrays.asList("foo", null),
-                        getClass().getMethod("nullableItemList"), true));
-        Assert.assertNull("Nullable map value should allow null value",
-                explicitNullableTypeChecker.checkValueForAnnotatedElement(
-                        parametrizedMapMethod(new Date(), null),
-                        getClass().getMethod("nullableValueMap"), true));
-        Assert.assertNull("Nullable array item should allow null value",
-                explicitNullableTypeChecker.checkValueForAnnotatedElement(
-                        new String[] { "foo", null },
-                        getClass().getMethod("nullableItemArray"), true));
-        Assert.assertNull("Nullable array should allow null value",
-                explicitNullableTypeChecker.checkValueForAnnotatedElement(null,
-                        getClass().getMethod("nullableArray"), true));
-
-        Assert.assertNotNull(explicitNullableTypeChecker
-                .checkValueForAnnotatedElement(Arrays.asList("foo", null),
-                        getClass().getMethod("parametrizedListMethod",
-                                String[].class),
-                        true));
-
-        List<List<String>> nestedList = List.of(Arrays.asList("foo", null));
-        Assert.assertNull("Nullable nested list item should allow null value",
-                explicitNullableTypeChecker.checkValueForAnnotatedElement(
-                        nestedList, getClass().getMethod("nullableNestedList"),
-                        true));
-        Assert.assertNotNull(
-                explicitNullableTypeChecker.checkValueForAnnotatedElement(
-                        nestedList, getClass().getMethod("nestedList"), true));
+    private void assertNullItemAllowed(String methodName, Object value,
+            boolean requiredByContext) throws NoSuchMethodException {
+        Assert.assertNull(methodName + " should allow a null item",
+                explicitNullableTypeChecker.checkValueForAnnotatedElement(value,
+                        getClass().getMethod(methodName), requiredByContext));
     }
 
-    @Test
-    public void should_FollowNestedTypeAnnotations_When_NotRequiredByContext()
-            throws NoSuchMethodException {
-        Assert.assertNull("List item without @Nonnull should allow null value",
-                explicitNullableTypeChecker.checkValueForAnnotatedElement(
-                        Arrays.asList("foo", null),
-                        getClass().getMethod("hillaNonnullList"), false));
-
-        Assert.assertNotNull(explicitNullableTypeChecker
-                .checkValueForAnnotatedElement(Arrays.asList("foo", null),
-                        getClass().getMethod("hillaNonnullItemList"), false));
+    private void assertNullItemRejected(String methodName, Object value,
+            boolean requiredByContext) throws NoSuchMethodException {
+        String error = explicitNullableTypeChecker
+                .checkValueForAnnotatedElement(value,
+                        getClass().getMethod(methodName), requiredByContext);
+        Assert.assertNotNull(methodName + " should reject a null item", error);
+        Assert.assertTrue(error.contains("Unexpected null"));
     }
 
     @Test
@@ -605,6 +624,46 @@ public class ExplicitNullableTypeCheckerTest {
         return args;
     }
 
+    public @NonNull List<@org.jspecify.annotations.Nullable String> nullableItemList() {
+        return null;
+    }
+
+    public @org.jspecify.annotations.Nullable String @NonNull [] nullableItemArray() {
+        return null;
+    }
+
+    public @NonNull Map<String, @org.jspecify.annotations.Nullable String> nullableValueMap() {
+        return null;
+    }
+
+    public @NonNull List<List<String>> nonNullItemNestedList() {
+        return null;
+    }
+
+    public @NonNull List<List<@org.jspecify.annotations.Nullable String>> nullableItemNestedList() {
+        return null;
+    }
+
+    public String @NonNull [] nonNullItemArray() {
+        return null;
+    }
+
+    public @NonNull Map<String, String> nonNullValueMap() {
+        return null;
+    }
+
+    public String @org.jspecify.annotations.Nullable [] nullableArray() {
+        return null;
+    }
+
+    public @com.vaadin.hilla.Nonnull List<String> hillaNonnullList() {
+        return null;
+    }
+
+    public @com.vaadin.hilla.Nonnull List<@com.vaadin.hilla.Nonnull String> hillaNonnullItemList() {
+        return null;
+    }
+
     /**
      * Method for testing
      */
@@ -618,62 +677,6 @@ public class ExplicitNullableTypeCheckerTest {
      */
     public @org.jspecify.annotations.Nullable String stringTypeUseNullable() {
         return "";
-    }
-
-    /**
-     * Method for testing
-     */
-    public List<@org.jspecify.annotations.Nullable String> nullableItemList() {
-        return List.of();
-    }
-
-    /**
-     * Method for testing
-     */
-    public Map<String, @org.jspecify.annotations.Nullable Date> nullableValueMap() {
-        return Map.of();
-    }
-
-    /**
-     * Method for testing
-     */
-    public String @org.jspecify.annotations.Nullable [] nullableArray() {
-        return new String[0];
-    }
-
-    /**
-     * Method for testing
-     */
-    public @org.jspecify.annotations.Nullable String[] nullableItemArray() {
-        return new String[0];
-    }
-
-    /**
-     * Method for testing
-     */
-    public List<List<@org.jspecify.annotations.Nullable String>> nullableNestedList() {
-        return List.of();
-    }
-
-    /**
-     * Method for testing
-     */
-    public List<List<String>> nestedList() {
-        return List.of();
-    }
-
-    /**
-     * Method for testing
-     */
-    public @com.vaadin.hilla.Nonnull List<String> hillaNonnullList() {
-        return List.of();
-    }
-
-    /**
-     * Method for testing
-     */
-    public @com.vaadin.hilla.Nonnull List<@com.vaadin.hilla.Nonnull String> hillaNonnullItemList() {
-        return List.of();
     }
 
     /**

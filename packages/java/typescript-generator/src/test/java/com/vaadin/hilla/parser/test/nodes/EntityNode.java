@@ -17,19 +17,18 @@ package com.vaadin.hilla.parser.test.nodes;
 
 import org.jspecify.annotations.NonNull;
 
+import com.vaadin.hilla.generator.model.EntityModel;
 import com.vaadin.hilla.parser.core.AbstractNode;
-import com.vaadin.hilla.parser.models.ClassInfoModel;
-import com.vaadin.hilla.parser.plugins.backbone.EntityFacts;
 
 public final class EntityNode
-        extends AbstractNode<ClassInfoModel, EntityFacts> {
-    private EntityNode(@NonNull ClassInfoModel source,
-            @NonNull EntityFacts target) {
+        extends AbstractNode<Class<?>, EntityModel.Builder> {
+    private EntityNode(@NonNull Class<?> source,
+            EntityModel.@NonNull Builder target) {
         super(source, target);
     }
 
     @NonNull
-    static public EntityNode of(@NonNull ClassInfoModel model) {
-        return new EntityNode(model, new EntityFacts());
+    static public EntityNode of(@NonNull Class<?> model) {
+        return new EntityNode(model, new EntityModel.Builder());
     }
 }

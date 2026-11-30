@@ -76,12 +76,12 @@ export class I18n {
   }
 
   /**
-   * Returns a signal with the resolved language. The resolved language is the
-   * language that was actually used to load translations. It may differ from
-   * the configured language if there are no translations available for the
-   * configured language. For example, when setting the language to "de-DE" but
-   * translations are only available for "de", the resolved language will be
-   * "de".
+   * Returns a signal with the resolved language: the language tag the server
+   * reports for the loaded translations. The server reports the requested
+   * language, so this is the same as the configured language. When there are
+   * no translations for the configured language, for example "de-DE" when only
+   * "de" is available, the translations come from the fallback bundle, but the
+   * resolved language is still "de-DE".
    */
   get resolvedLanguage(): ReadonlySignal<string | undefined> {
     return this.#resolvedLanguage;
@@ -100,7 +100,7 @@ export class I18n {
    * 1. If a user opens the app for the first time, the browser language is used.
    * 2. If the language has been changed in a previous usage of the app using
    * `setLanguage`, the last used language is used. The last used language is
-   * automatically stored in local storage.
+   * automatically stored in a cookie.
    *
    * Alternatively, the initial language can be explicitly configured using the
    * `language` option. The language should be a valid IETF BCP 47 language tag,
@@ -222,6 +222,11 @@ export class I18n {
       return;
     }
 
+    if (partialLoad && language !== this.#language.value) {
+      // The language changed while loading, so the result is in the wrong language
+      return;
+    }
+
     // Update all signals together to avoid triggering side effects multiple times
     batch(() => {
       this.#translations.value = partialLoad
@@ -236,6 +241,9 @@ export class I18n {
 
       if (!partialLoad) {
         this.#alreadyRequestedKeys.value = new Set<string>();
+        // Allow requesting the keys again in the new language, including the
+        // keys of a request that is still pending in the previous language
+        this.#batchedKeys.clear();
       } else if (keys?.length) {
         this.#alreadyRequestedKeys.value = new Set([...this.#alreadyRequestedKeys.value, ...keys]);
       }
@@ -244,6 +252,13 @@ export class I18n {
         updateLanguageSettings({ language });
       }
     });
+
+    // A load without chunks returns all translations, so only a chunked load
+    // can miss the chunks registered while it was loading
+    if (chunks && !partialLoad) {
+      const missingChunks = [...this.#chunks].filter((chunk) => !chunks.includes(chunk));
+      await Promise.all(missingChunks.map(async (chunk) => this.updateLanguage({ chunkName: chunk })));
+    }
   }
 
   /**

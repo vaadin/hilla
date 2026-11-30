@@ -6,17 +6,18 @@
     <parent>
         <groupId>com.vaadin</groupId>
         <artifactId>hilla-project</artifactId>
-        <version>25.4-SNAPSHOT</version>
+        <version>25.5-SNAPSHOT</version>
         <relativePath>../../../pom.xml</relativePath>
     </parent>
 
     <artifactId>hilla-endpoint</artifactId>
-    <version>25.4-SNAPSHOT</version>
+    <version>25.5-SNAPSHOT</version>
     <name>Hilla Endpoint</name>
     <packaging>jar</packaging>
 
     <properties>
         <formatter.basedir>${project.parent.basedir}</formatter.basedir>
+        <jpms.module.name>com.vaadin.hilla.endpoint</jpms.module.name>
     </properties>
 
     <dependencyManagement>
@@ -179,6 +180,18 @@
             <groupId>com.github.javaparser</groupId>
             <artifactId>javaparser-symbol-solver-core</artifactId>
             <version>${github.javaparser.core.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.google.guava</groupId>
+                    <artifactId>guava</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Replaces the guava excluded from javaparser to get CVE-2026-102554 fixed -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>${guava.version}</version>
         </dependency>
 
         <dependency>
@@ -231,12 +244,6 @@
             <groupId>com.vaadin</groupId>
             <artifactId>hilla-runtime-plugin-transfertypes</artifactId>
             <version>${project.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.vaadin.external</groupId>
-            <artifactId>gentyref</artifactId>
-            <version>${gentyref.version}</version>
         </dependency>
 
         <!-- Testing dependencies -->

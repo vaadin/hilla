@@ -15,21 +15,22 @@
  */
 package com.vaadin.hilla.parser.test.nodes;
 
+import java.lang.reflect.AnnotatedElement;
+
 import org.jspecify.annotations.NonNull;
 
+import com.vaadin.hilla.generator.model.TypeModel;
 import com.vaadin.hilla.parser.core.AbstractNode;
-import com.vaadin.hilla.parser.models.SignatureModel;
-import com.vaadin.hilla.parser.plugins.backbone.TypeFacts;
 
 public final class TypeSignatureNode
-        extends AbstractNode<SignatureModel, TypeFacts> {
-    private TypeSignatureNode(@NonNull SignatureModel source,
-            @NonNull TypeFacts target) {
+        extends AbstractNode<AnnotatedElement, TypeModel.Builder> {
+    private TypeSignatureNode(@NonNull AnnotatedElement source,
+            TypeModel.@NonNull Builder target) {
         super(source, target);
     }
 
     @NonNull
-    static public TypeSignatureNode of(@NonNull SignatureModel source) {
-        return new TypeSignatureNode(source, TypeFacts.unknown());
+    static public TypeSignatureNode of(@NonNull AnnotatedElement source) {
+        return new TypeSignatureNode(source, TypeModel.Builder.unknown());
     }
 }
