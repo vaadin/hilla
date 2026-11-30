@@ -15,16 +15,15 @@
  */
 package com.vaadin.hilla.parser.plugins.backbone.knodes
 
-import com.vaadin.hilla.parser.models.AnnotationInfoModel
-import com.vaadin.hilla.parser.models.SignatureModel
+import com.vaadin.hilla.generator.model.TypeModel
 import com.vaadin.hilla.parser.plugins.backbone.nodes.TypeSignatureNode
-import com.vaadin.hilla.parser.plugins.backbone.TypeFacts
+import java.lang.reflect.AnnotatedElement
 import kotlin.reflect.KType
 
 class KTypeSignatureNode(
-    source: SignatureModel,
-    target: TypeFacts,
-    annotations: List<AnnotationInfoModel>,
+    source: AnnotatedElement,
+    target: TypeModel.Builder,
+    annotations: List<Annotation>,
     position: Int?,
     val kType: KType
 ): TypeSignatureNode(
