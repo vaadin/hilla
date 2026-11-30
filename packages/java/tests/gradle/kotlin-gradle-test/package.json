@@ -3,7 +3,6 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@vaadin/common-frontend": "0.0.19",
     "@vaadin/hilla-file-router": "file:../../../../ts/file-router",
     "@vaadin/hilla-frontend": "file:../../../../ts/frontend",
     "@vaadin/hilla-lit-form": "file:../../../../ts/lit-form",
@@ -48,7 +47,6 @@
   },
   "vaadin": {
     "dependencies": {
-      "@vaadin/common-frontend": "0.0.19",
       "@vaadin/hilla-file-router": "25.0.0",
       "@vaadin/hilla-frontend": "25.0.0",
       "@vaadin/hilla-lit-form": "25.0.0",
@@ -93,7 +91,6 @@
     "hash": "7e86facfc8dc0215b9652feb9f4768b5ff08dded6e277fe83575918bfa488371"
   },
   "overrides": {
-    "@vaadin/common-frontend": "$@vaadin/common-frontend",
     "react-dom": "$react-dom",
     "@vaadin/hilla-frontend": "$@vaadin/hilla-frontend",
     "@vaadin/hilla-react-auth": "$@vaadin/hilla-react-auth",

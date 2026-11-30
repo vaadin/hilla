@@ -3,7 +3,6 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@vaadin/common-frontend": "0.0.24",
     "@vaadin/hilla-file-router": "file:../../../../ts/file-router",
     "@vaadin/hilla-frontend": "file:../../../../ts/frontend",
     "@vaadin/hilla-lit-form": "file:../../../../ts/lit-form",
@@ -49,7 +48,6 @@
   },
   "vaadin": {
     "dependencies": {
-      "@vaadin/common-frontend": "0.0.24",
       "@vaadin/hilla-file-router": "25.3.0-beta2",
       "@vaadin/hilla-frontend": "25.3.0-beta2",
       "@vaadin/hilla-lit-form": "25.3.0-beta2",
@@ -110,7 +108,6 @@
     "@vaadin/checkbox": "25.3.0-beta1",
     "@vaadin/checkbox-group": "25.3.0-beta1",
     "@vaadin/combo-box": "25.3.0-beta1",
-    "@vaadin/common-frontend": "$@vaadin/common-frontend",
     "@vaadin/component-base": "25.3.0-beta1",
     "@vaadin/confirm-dialog": "25.3.0-beta1",
     "@vaadin/context-menu": "25.3.0-beta1",
