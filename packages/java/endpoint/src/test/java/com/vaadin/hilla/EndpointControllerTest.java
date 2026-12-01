@@ -50,6 +50,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -66,6 +67,8 @@ import org.springframework.boot.jackson.autoconfigure.JacksonProperties;
 import org.springframework.cglib.proxy.Enhancer;
 import org.springframework.cglib.proxy.NoOp;
 import org.springframework.context.ApplicationContext;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -153,6 +156,21 @@ public class EndpointControllerTest {
 
         public void testArrayMethod(int[] numbers) {
             // no op
+        }
+
+        public UUID testUuidMethod(UUID id) {
+            return id;
+        }
+
+        public int testPageableMethod(Pageable pageable) {
+            return pageable.getPageSize();
+        }
+
+        public Page<String> testUnconvertiblePageMethod() {
+            Page<String> page = mock(Page.class);
+            when(page.getContent())
+                    .thenThrow(new IllegalStateException("Broken page"));
+            return page;
         }
 
         @AnonymousAllowed
@@ -1115,6 +1133,70 @@ public class EndpointControllerTest {
                 validationErrorData.get("parameterName").asText());
         assertTrue(validationErrorData.get("message").asText()
                 .contains("'int[]'"));
+    }
+
+    @Test
+    public void should_ConvertArgument_When_TransferMapperConversionSucceeds() {
+        String id = "123e4567-e89b-12d3-a456-426614174000";
+        ResponseEntity<String> response = createVaadinController(TEST_ENDPOINT)
+                .serveEndpoint(TEST_ENDPOINT_NAME, "testUuidMethod",
+                        createRequestParameters(
+                                String.format("{\"id\": \"%s\"}", id)),
+                        requestMock);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(String.format("\"%s\"", id), response.getBody());
+    }
+
+    @Test
+    public void should_ReturnValidationError_When_TransferMapperConversionFails()
+            throws IOException {
+        EndpointController controller = createVaadinController(TEST_ENDPOINT);
+        // UUIDMapper fails with an IllegalArgumentException
+        assertTransferMapperValidationError(controller, "testUuidMethod",
+                "{\"id\": \"NotAUuid\"}", "id", "java.util.UUID");
+        // SortMapper fails with a NullPointerException for a null order
+        assertTransferMapperValidationError(controller, "testPageableMethod",
+                "{\"pageable\": {\"pageNumber\": 0, \"pageSize\": 10, "
+                        + "\"sort\": {\"orders\": [null]}}}",
+                "pageable", "org.springframework.data.domain.Pageable");
+    }
+
+    private void assertTransferMapperValidationError(
+            EndpointController controller, String methodName, String body,
+            String parameterName, String typeName) throws IOException {
+        ResponseEntity<String> response = controller.serveEndpoint(
+                TEST_ENDPOINT_NAME, methodName, createRequestParameters(body),
+                requestMock);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        ObjectNode jsonNodes = new ObjectMapper().readValue(response.getBody(),
+                ObjectNode.class);
+        assertEquals(EndpointValidationException.class.getName(),
+                jsonNodes.get("type").asText());
+        JsonNode validationErrorData = jsonNodes.get("validationErrorData")
+                .get(0);
+        assertEquals(parameterName,
+                validationErrorData.get("parameterName").asText());
+        assertTrue(validationErrorData.get("message").asText()
+                .contains("'" + typeName + "'"));
+    }
+
+    @Test
+    public void should_ReturnInternalError_When_TransferMapperCannotConvertReturnValue()
+            throws IOException {
+        ResponseEntity<String> response = createVaadinController(TEST_ENDPOINT)
+                .serveEndpoint(TEST_ENDPOINT_NAME,
+                        "testUnconvertiblePageMethod",
+                        createRequestParameters("{}"), requestMock);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR,
+                response.getStatusCode());
+        String message = new ObjectMapper()
+                .readValue(response.getBody(), ObjectNode.class).get("message")
+                .asText();
+        assertTrue(message.contains("Failed to serialize endpoint"));
+        assertTrue(message.contains("testUnconvertiblePageMethod"));
     }
 
     @Test

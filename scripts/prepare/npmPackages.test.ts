@@ -5,6 +5,7 @@ import {
   findNpmVersion,
   parseNpmPackages,
   parseReactComponents,
+  updatedPackageJsonContents,
   withNpmPackages,
   withReactComponents,
 } from './npmPackages.js';
@@ -55,13 +56,13 @@ describe('findNpmVersion', () => {
   });
 
   it('should ignore an entry that declares no npm package', () => {
-    assert.equal(findNpmVersion(versionsWith({ flow: { javaVersion: '25.4-SNAPSHOT' } }), '@vaadin/flow'), undefined);
+    assert.equal(findNpmVersion(versionsWith({ flow: { javaVersion: '25.5-SNAPSHOT' } }), '@vaadin/flow'), undefined);
   });
 });
 
 describe('withNpmPackages', () => {
   it('should declare a package the platform does not, named without its scope', () => {
-    const versions = withNpmPackages(versionsWith({ flow: { javaVersion: '25.4-SNAPSHOT' } }), parseNpmPackages(LUMO));
+    const versions = withNpmPackages(versionsWith({ flow: { javaVersion: '25.5-SNAPSHOT' } }), parseNpmPackages(LUMO));
 
     assert.deepEqual(versions.core['vaadin-lumo-styles'], {
       jsVersion: '25.3.0-beta2',
@@ -69,7 +70,7 @@ describe('withNpmPackages', () => {
       npmName: '@vaadin/vaadin-lumo-styles',
     });
     assert.equal(findNpmVersion(versions, '@vaadin/vaadin-themable-mixin'), '25.3.0-beta2');
-    assert.deepEqual(versions.core.flow, { javaVersion: '25.4-SNAPSHOT' });
+    assert.deepEqual(versions.core.flow, { javaVersion: '25.5-SNAPSHOT' });
   });
 
   it('should leave a package the platform declares at the platform version', () => {
@@ -139,5 +140,23 @@ describe('withReactComponents', () => {
     const versions = withReactComponents(versionsWith({}, declared), parseReactComponents(TRANSITIVE));
 
     assert.equal(versions.react['react-components'].jsVersion, '25.3.0');
+  });
+});
+
+describe('updatedPackageJsonContents', () => {
+  const json = { dependencies: { lit: '3.3.3' } };
+  const written = JSON.stringify(json, undefined, 2);
+
+  it('should keep the final newline of a file that has one', () => {
+    assert.equal(updatedPackageJsonContents('{ "dependencies": { "lit": "3.3.0" } }\n', json), `${written}\n`);
+  });
+
+  it('should not add a final newline to a file without one', () => {
+    assert.equal(updatedPackageJsonContents('{ "dependencies": { "lit": "3.3.0" } }', json), written);
+  });
+
+  it('should leave a file with the same JSON alone whatever its final newline', () => {
+    assert.equal(updatedPackageJsonContents(written, json), undefined);
+    assert.equal(updatedPackageJsonContents(`${written}\n`, json), undefined);
   });
 });

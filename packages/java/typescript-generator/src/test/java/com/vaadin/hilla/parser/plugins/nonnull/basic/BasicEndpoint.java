@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.jspecify.annotations.NonNull;
+
 import com.vaadin.hilla.parser.testutils.annotations.Endpoint;
 
 @Endpoint
@@ -29,14 +31,13 @@ public class BasicEndpoint {
         return map;
     }
 
-    @org.jspecify.annotations.NonNull
+    @NonNull
     public List<@Nonnull String> mixedAnnotations(@Nonnull String parameter) {
         return List.of(parameter);
     }
 
-    @org.jspecify.annotations.NonNull
-    public String nonTypeAnnotation(
-            @org.jspecify.annotations.NonNull String nonTypeParameter) {
+    @NonNull
+    public String nonTypeAnnotation(@NonNull String nonTypeParameter) {
         return nonTypeParameter;
     }
 
@@ -58,6 +59,12 @@ public class BasicEndpoint {
         return list;
     }
 
+    @Nonnull
+    public List<String> nonnullTypeWithTypeArgument(
+            @Nonnull List<String> list) {
+        return list;
+    }
+
     public List<@Nonnull NonNullableModel> typeWithTypeArgument(
             List<@Nonnull NonNullableModel> list) {
         return list;
@@ -76,10 +83,10 @@ public class BasicEndpoint {
     }
 
     public static class ExtendedNonNullableModel extends NonNullableModel {
-        @org.jspecify.annotations.NonNull
+        @NonNull
         public List<@Nonnull String> mixedAnnotations;
 
-        @org.jspecify.annotations.NonNull
+        @NonNull
         public String nonTypeAnnotation;
     }
 
