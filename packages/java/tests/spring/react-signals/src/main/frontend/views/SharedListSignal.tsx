@@ -1,5 +1,6 @@
 import { Button } from '@vaadin/react-components';
 import { useSignal, type ValueSignal } from '@vaadin/hilla-react-signals';
+import { Link } from 'react-router';
 import type Item from 'Frontend/generated/com/vaadin/hilla/test/signals/service/ListSignalService/Item.js';
 import { ListSignalService } from 'Frontend/generated/endpoints.js';
 
@@ -72,6 +73,10 @@ export default function SharedListSignalView() {
       <Button id="clearBtn" onClick={() => items.clear()}>
         Clear All
       </Button>
+      <br />
+      <Link id="leaveLink" to="/BasicSignalView">
+        Leave the view
+      </Link>
     </div>
   );
 }
