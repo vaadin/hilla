@@ -172,7 +172,7 @@ public class HillaHintsRegistrar implements RuntimeHintsRegistrar {
         // An endpoint need not be public, while a scan only sees the public
         // classes unless told otherwise
         try (var scan = new ClassGraph().enableClassLoaders(classLoader)
-                .enableClassInfo().enableAnnotationInfo()
+                .enableAnnotationInfo().enableClassInfo()
                 .ignoreClassVisibility().scan()) {
             return configuration.getEndpointAnnotations().stream()
                     .map(Class::getName).map(scan::getClassesWithAnnotation)
