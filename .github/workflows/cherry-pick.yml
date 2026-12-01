@@ -55,9 +55,9 @@ jobs:
         uses: ./.github/actions/setup
         with:
           # Claude installs the dependencies of the branch it picks onto, and
-          # the caches are saved under keys computed from main. A cache of
-          # their own keeps maintenance branch dependencies out of the caches
-          # the other workflows restore.
+          # the Maven and node_modules caches are saved under keys computed
+          # from main. Caches of their own keep maintenance branch
+          # dependencies out of the ones the other workflows restore.
           cache-version: cherry-pick-v1
 
       - name: Cherry-pick
