@@ -187,9 +187,12 @@ gives the server's entry.
 - `update(clientSignalId, command)`, a regular call, sent with `mute: true` so
   it doesn't show in Flow's loading indicator.
 
-The `clientSignalId` is random per `SignalTree`. It names the client side of
-the signal on the server, so every later message is matched to the same
-server signal without repeating the endpoint and parameters.
+The `clientSignalId` is random, and `Connection` picks a new one for each
+subscription after a disconnect. It names the client side of the signal on
+the server, so every later message is matched to the same server signal
+without repeating the endpoint and parameters. The server ends a subscription
+by this id, so a fresh id keeps a cancelled subscription whose end the server
+processes late from ending the next one.
 
 `SignalTree` owns the subscription. It subscribes when `nodes` gets its first
 watcher (the `watched` option of `computed`) or when a command is submitted,
