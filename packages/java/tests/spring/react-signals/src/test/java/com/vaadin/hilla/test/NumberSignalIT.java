@@ -115,6 +115,50 @@ public class NumberSignalIT extends ChromeBrowserTest {
         }
     }
 
+    @Test
+    public void incrementsFromTwoClients_areAllCounted() {
+        var firstWindow = getDriver().getWindowHandle();
+        clickButton("reset");
+        // The increments must not reach the server before the reset does
+        waitUntil(driver -> $("span").id("resetStatus").getText()
+                .equals("confirmed"));
+
+        getDriver().switchTo().newWindow(WindowType.WINDOW);
+        getDriver().get(getRootURL() + "/SharedNumberSignal");
+        waitForElementPresent(By.id("incrementCounter"));
+        var secondWindow = getDriver().getWindowHandle();
+
+        // Each client sends its increments in one go, so they wait for
+        // confirmation while the ones of the other client arrive. Unlike
+        // setting the value, an increment is relative to the value on the
+        // server, so none of them is lost.
+        clickTenTimes("incrementCounterBy");
+        getDriver().switchTo().window(firstWindow);
+        clickTenTimes("incrementCounterBy");
+
+        waitForCounter("20");
+        waitForCounterFromServer("20");
+        getDriver().switchTo().window(secondWindow);
+        waitForCounter("20");
+    }
+
+    private void clickTenTimes(String id) {
+        executeScript("for (let i = 0; i < 10; i++) { arguments[0].click(); }",
+                $(ButtonElement.class).id(id));
+    }
+
+    private void waitForCounter(String expected) {
+        waitUntil(driver -> $("span").id("counter").getText().equals(expected));
+    }
+
+    private void waitForCounterFromServer(String expected) {
+        waitUntil(driver -> {
+            clickButton("fetchCounterValue");
+            return $("span").id("counterValueFromServer").getText()
+                    .equals(expected);
+        });
+    }
+
     private double getSharedValue() {
         return Double.parseDouble($("span").id("sharedValue").getText());
     }
