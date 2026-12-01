@@ -367,14 +367,13 @@ public class ExplicitNullableTypeCheckerTest {
             throws NoSuchMethodException {
         String error = explicitNullableTypeChecker
                 .checkValueForAnnotatedElement(null,
-                        getClass().getMethod("stringNullable"), false);
+                        getClass().getMethod("stringNullable"), true);
 
         Assert.assertNull("Nullable return type should allow null value",
                 error);
 
         error = explicitNullableTypeChecker.checkValueForAnnotatedElement(
-                "Not null value", getClass().getMethod("stringNullable"),
-                false);
+                "Not null value", getClass().getMethod("stringNullable"), true);
 
         Assert.assertNull("Nullable return type should allow null value",
                 error);
@@ -595,7 +594,7 @@ public class ExplicitNullableTypeCheckerTest {
     /**
      * Method for testing
      */
-    @Nullable
+    @org.springframework.lang.Nullable
     public String stringNullable() {
         return "";
     }
