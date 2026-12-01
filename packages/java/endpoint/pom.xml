@@ -22,6 +22,16 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- This import of Spring Boot's BOM is applied before the
+                 parent's imports, so the Jackson BOM is repeated ahead of it
+                 to keep Jackson on jackson.version here too. -->
+            <dependency>
+                <groupId>tools.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
