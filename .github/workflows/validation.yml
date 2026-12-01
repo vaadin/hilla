@@ -210,11 +210,12 @@ jobs:
       # A run triggered by Dependabot is given the Dependabot secret store
       # instead of the Actions one, so CODECOV_TOKEN is empty there and Codecov
       # rejects the upload. The secrets context cannot be read from an if:
-      # condition, so only whether the token exists is exposed here, and the
-      # upload is skipped without it. The token itself stays out of the
-      # environment of the build and test steps. To get coverage for
-      # Dependabot PRs, CODECOV_TOKEN must also be a Dependabot secret.
-      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
+      # condition, so only whether to skip is exposed here; the token itself
+      # stays out of the environment of the build and test steps. Only
+      # Dependabot runs skip: anywhere else a missing token still fails the
+      # upload. To get coverage for Dependabot PRs, CODECOV_TOKEN must also be
+      # a Dependabot secret.
+      SKIP_CODECOV: ${{ secrets.CODECOV_TOKEN == '' && github.actor == 'dependabot[bot]' }}
 
     steps:
       - name: Checkout Project Code
@@ -242,13 +243,13 @@ jobs:
             exit 1
           fi
           echo "COVFILES=$COVFILES" >> $GITHUB_ENV
-      - name: Skip Codecov upload without a token
-        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.HAS_CODECOV_TOKEN != 'true' }}
+      - name: Skip Codecov upload for Dependabot
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.SKIP_CODECOV == 'true' }}
         run: |
-          echo "⏭️ **CODECOV_TOKEN** is not available to this run, skipping the coverage upload" \
+          echo "⏭️ **CODECOV_TOKEN** is not a Dependabot secret, skipping the coverage upload" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Send Coverage to Codecov
-        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.HAS_CODECOV_TOKEN == 'true' }}
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.SKIP_CODECOV != 'true' }}
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -265,7 +266,7 @@ jobs:
     timeout-minutes: 25
     env:
       # See Test Java.
-      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
+      SKIP_CODECOV: ${{ secrets.CODECOV_TOKEN == '' && github.actor == 'dependabot[bot]' }}
 
     steps:
       - name: Install Chrome
@@ -295,13 +296,13 @@ jobs:
         run: |
           COVFILES=$(find packages/ts -wholename '*/.coverage/lcov.info' | tr '\n' ',' | sed '$s/,$//')
           echo "COVFILES=$COVFILES" >> $GITHUB_ENV
-      - name: Skip Codecov upload without a token
-        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.HAS_CODECOV_TOKEN != 'true' }}
+      - name: Skip Codecov upload for Dependabot
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.SKIP_CODECOV == 'true' }}
         run: |
-          echo "⏭️ **CODECOV_TOKEN** is not available to this run, skipping the coverage upload" \
+          echo "⏭️ **CODECOV_TOKEN** is not a Dependabot secret, skipping the coverage upload" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Send Coverage to Codecov
-        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.HAS_CODECOV_TOKEN == 'true' }}
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.SKIP_CODECOV != 'true' }}
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
