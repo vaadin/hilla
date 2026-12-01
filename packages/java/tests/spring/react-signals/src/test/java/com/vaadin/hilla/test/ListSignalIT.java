@@ -144,8 +144,8 @@ public class ListSignalIT extends ChromeBrowserTest {
         addItem("Item A");
         waitForItemTexts(List.of("Item A"));
 
-        // Leaving the view stops watching the list, which ends its
-        // subscription without reloading the page
+        // Leaving the view stops watching the list without reloading the
+        // page, so coming back has to catch up with the changes made meanwhile
         getDriver().findElement(By.id("leaveLink")).click();
         waitForElementPresent(By.id("out"));
 

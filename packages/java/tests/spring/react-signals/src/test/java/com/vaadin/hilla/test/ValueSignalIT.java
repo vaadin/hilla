@@ -63,6 +63,7 @@ public class ValueSignalIT extends ChromeBrowserTest {
     public void setValue_isSameForTheOtherClientAndTheServer() {
         setProfile("Alice", "admin,dev", "");
         waitForProfile("Alice [admin, dev] (no nickname)");
+        waitForServerProfile("Alice [admin, dev] (no nickname)");
 
         switchToWindow(secondWindow);
         waitForProfile("Alice [admin, dev] (no nickname)");

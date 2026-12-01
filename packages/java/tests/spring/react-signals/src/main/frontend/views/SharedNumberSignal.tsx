@@ -24,6 +24,9 @@ export default function SharedNumberSignal() {
       <Button id="incrementCounter" onClick={() => counter.value++}>
         Increment
       </Button>
+      <Button id="incrementCounterBy" onClick={() => counter.incrementBy(1)}>
+        Increment by 1
+      </Button>
       <br />
       <Button
         id="reset"

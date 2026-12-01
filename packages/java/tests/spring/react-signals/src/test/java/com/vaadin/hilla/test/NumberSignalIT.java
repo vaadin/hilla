@@ -126,21 +126,23 @@ public class NumberSignalIT extends ChromeBrowserTest {
         waitForElementPresent(By.id("incrementCounter"));
         var secondWindow = getDriver().getWindowHandle();
 
-        // Each client clicks without waiting for confirmations, so its own
-        // pending increments are applied on top of the ones of the other
-        // client while they arrive
-        for (int i = 0; i < 10; i++) {
-            clickButton("incrementCounter");
-        }
+        // Each client sends its increments in one go, so they wait for
+        // confirmation while the ones of the other client arrive. Unlike
+        // setting the value, an increment is relative to the value on the
+        // server, so none of them is lost.
+        clickTenTimes("incrementCounterBy");
         getDriver().switchTo().window(firstWindow);
-        for (int i = 0; i < 10; i++) {
-            clickButton("incrementCounter");
-        }
+        clickTenTimes("incrementCounterBy");
 
         waitForCounter("20");
         waitForCounterFromServer("20");
         getDriver().switchTo().window(secondWindow);
         waitForCounter("20");
+    }
+
+    private void clickTenTimes(String id) {
+        executeScript("for (let i = 0; i < 10; i++) { arguments[0].click(); }",
+                $(ButtonElement.class).id(id));
     }
 
     private void waitForCounter(String expected) {
