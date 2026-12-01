@@ -24,6 +24,8 @@ concurrency:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # Claude may run npm install, which needs no browsers to verify a pick.
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
 
 jobs:
   # Gated on a repository variable rather than on the repository name, so that
@@ -51,6 +53,12 @@ jobs:
       # JDK 21 also builds the 24.x branches, which compile for Java 17.
       - name: Setup
         uses: ./.github/actions/setup
+        with:
+          # Claude installs the dependencies of the branch it picks onto, and
+          # the caches are saved under keys computed from main. A cache of
+          # their own keeps maintenance branch dependencies out of the caches
+          # the other workflows restore.
+          cache-version: cherry-pick-v1
 
       - name: Cherry-pick
         uses: vaadin/github-actions/cherry-pick@dae51f28ce103bdcde199e609ab14e25c39b7887 # main
