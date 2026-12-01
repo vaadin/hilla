@@ -67,6 +67,7 @@ called for.
 
 ## `useFormArrayPart`
 
-It takes an `ArrayModel` from `@vaadin/hilla-models` and gets its `items`
+It takes an `ArrayModel` from `@vaadin/hilla-models`, or an
+`OptionalModel` of one (the model of a nullable list), and gets its `items`
 with `m.items`, so the item models are the cached ones that `field` and
 `useFormPart` see for the same positions.
