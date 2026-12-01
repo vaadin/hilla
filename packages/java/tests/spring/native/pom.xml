@@ -30,7 +30,7 @@
              build tools, so the version lives here. Keep it in step with the
              native-build-tools-plugin.version of the Spring Boot release in
              the root pom. -->
-        <native-maven-plugin.version>1.1.8</native-maven-plugin.version>
+        <native-maven-plugin.version>1.1.20</native-maven-plugin.version>
         <exec-maven-plugin.version>3.1.0</exec-maven-plugin.version>
         <!-- No coverage is collected from this module, and the agent runs on
              the GraalVM that builds the image, whose class files JaCoCo 0.8.10
