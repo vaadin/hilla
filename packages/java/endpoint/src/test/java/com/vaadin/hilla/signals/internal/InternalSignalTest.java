@@ -19,6 +19,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -94,15 +95,19 @@ public class InternalSignalTest {
     }
 
     @Test
-    public void rejectedCommand_ofClientThatIsNotSubscribed_isNotEmitted() {
+    public void rejectedCommand_ofClientThatIsNotSubscribed_isSkipped() {
         var signal = new InternalSignal(new SharedNumberSignal(0.0), mapper);
         var other = collect(signal, OTHER_CLIENT_ID);
 
         // The submitting client's subscription has already ended, so there
         // is nobody to tell about the rejection
-        signal.submit(CLIENT_ID, incrementCommand(Id.random().asBase64(), 2));
+        assertDoesNotThrow(() -> signal.submit(CLIENT_ID,
+                incrementCommand(Id.random().asBase64(), 2)));
 
-        assertEquals(1, other.size());
+        // The signal keeps working for the other clients
+        signal.submit(OTHER_CLIENT_ID, incrementCommand(Id.ZERO.asBase64(), 1));
+        assertEquals(2, other.size());
+        assertTrue(other.get(1).get("accepted").asBoolean());
     }
 
     @Test

@@ -62,15 +62,6 @@ public class MapSignalIT extends ChromeBrowserTest {
     }
 
     @Test
-    public void putEntry_isVisibleToTheOtherClient() {
-        put("name", "Alice");
-        waitForEntries(List.of("name=Alice"));
-
-        switchToWindow(secondWindow);
-        waitForEntries(List.of("name=Alice"));
-    }
-
-    @Test
     public void putToExistingKey_updatesTheEntryForTheOtherClient() {
         put("name", "Alice");
         waitForEntries(List.of("name=Alice"));

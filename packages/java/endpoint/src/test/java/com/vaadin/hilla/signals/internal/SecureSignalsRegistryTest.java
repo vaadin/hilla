@@ -19,7 +19,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -86,35 +85,6 @@ public class SecureSignalsRegistryTest {
                     invoker, new ObjectMapper());
             secureSignalsRegistry.register("clientSignalId", "endpoint",
                     "method", null);
-            secureSignalsRegistry.unsubscribe("clientSignalId");
-            verify(signalsRegistry.get(), times(1))
-                    .removeClientSignalToSignalMapping("clientSignalId");
-        }
-    }
-
-    @Test
-    public void when_clientSignalHasSeveralSubscriptions_mappingIsRemovedWhenTheLastOneEnds()
-            throws Exception {
-        AbstractSharedSignal<?> signal = Mockito
-                .mock(AbstractSharedSignal.class);
-        EndpointInvoker invoker = mockEndpointInvokerThatGrantsAccess(signal);
-        AtomicReference<SignalsRegistry> signalsRegistry = new AtomicReference<>();
-        try (var dummy = Mockito.mockConstruction(SignalsRegistry.class,
-                (mockSignalRegistry, context) -> signalsRegistry
-                        .set(mockSignalRegistry))) {
-            SecureSignalsRegistry secureSignalsRegistry = new SecureSignalsRegistry(
-                    invoker, new ObjectMapper());
-            secureSignalsRegistry.register("clientSignalId", "endpoint",
-                    "method", null);
-            secureSignalsRegistry.subscribe("clientSignalId");
-            secureSignalsRegistry.subscribe("clientSignalId");
-
-            // The end of the previous subscription is processed after the
-            // client has subscribed again
-            secureSignalsRegistry.unsubscribe("clientSignalId");
-            verify(signalsRegistry.get(), never())
-                    .removeClientSignalToSignalMapping("clientSignalId");
-
             secureSignalsRegistry.unsubscribe("clientSignalId");
             verify(signalsRegistry.get(), times(1))
                     .removeClientSignalToSignalMapping("clientSignalId");

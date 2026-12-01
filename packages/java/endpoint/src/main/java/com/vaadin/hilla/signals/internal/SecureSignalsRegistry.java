@@ -73,17 +73,39 @@ public class SecureSignalsRegistry {
     }
 
     /**
-     * Records a new subscription of the given client signal. The registration
-     * of the client signal is kept until each of its subscriptions has ended
-     * with {@link #unsubscribe(String)}, so that the end of a previous
-     * subscription that is processed late doesn't remove the registration that
-     * a new subscription uses.
+     * Starts a new subscription of the given client signal, registering the
+     * client signal first if it isn't registered yet.
+     * <p>
+     * The registration of the client signal is kept until each of its
+     * subscriptions has ended with {@link #unsubscribe(String)}. A client can
+     * cancel a subscription and subscribe again with the same client signal id,
+     * and the end of the old subscription can be processed after the new one
+     * has started. Looking up, registering and counting in one step makes sure
+     * that the old subscription's end doesn't remove the registration that the
+     * new one uses.
      *
      * @param clientSignalId
      *            the client signal id
+     * @param endpointName
+     *            the endpoint that provides the signal
+     * @param methodName
+     *            the endpoint method that provides the signal
+     * @param body
+     *            the parameters of the endpoint method
+     * @return the signal to subscribe to
+     * @throws EndpointInvocationException.EndpointHttpException
+     *             if access to the endpoint method is denied
      */
-    public synchronized void subscribe(String clientSignalId) {
+    public synchronized InternalSignal subscribe(String clientSignalId,
+            String endpointName, String methodName, ObjectNode body)
+            throws EndpointInvocationException.EndpointHttpException {
+        var signal = get(clientSignalId);
+        if (signal == null) {
+            register(clientSignalId, endpointName, methodName, body);
+            signal = delegate.get(clientSignalId);
+        }
         subscriptionCounts.merge(clientSignalId, 1, Integer::sum);
+        return signal;
     }
 
     /**
