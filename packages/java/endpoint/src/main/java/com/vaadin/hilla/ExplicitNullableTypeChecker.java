@@ -26,8 +26,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import com.github.javaparser.ast.expr.AnnotationExpr;
-
 /**
  * A checker for TypeScript null compatibility in Vaadin endpoint methods
  * parameter and return types.
@@ -117,32 +115,6 @@ public class ExplicitNullableTypeChecker {
             return false;
         }
         return requiredByContext;
-    }
-
-    /**
-     * Checks if the parsed node should be required (not nullable) in the
-     * generated Typescript code based on the list of annotations.
-     *
-     * @param requiredByContext
-     *            {@code true} if the context defines that the node is required
-     * @param annotations
-     *            a list of node annotations to check
-     * @return a result of check
-     */
-    public static boolean isRequired(boolean requiredByContext,
-            List<AnnotationExpr> annotations) {
-        if (requiredByContext) {
-            return !hasAnnotation(annotations, NULLABLE_ANNOTATION_NAME);
-        }
-
-        return hasAnnotation(annotations, NONNULL_ANNOTATION_NAME);
-    }
-
-    private static boolean hasAnnotation(List<AnnotationExpr> annotations,
-            String annotationName) {
-        return annotations != null && annotations.stream()
-                .anyMatch(annotation -> annotationName.equalsIgnoreCase(
-                        annotation.getName().getIdentifier()));
     }
 
     private static boolean hasAnnotation(Stream<Annotation> annotations,
