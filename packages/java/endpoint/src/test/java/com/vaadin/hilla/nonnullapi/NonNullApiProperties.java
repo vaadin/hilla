@@ -15,8 +15,6 @@
  */
 package com.vaadin.hilla.nonnullapi;
 
-import org.springframework.lang.Nullable;
-
 /**
  * A bean with nullability annotated on the getter or setter instead of the
  * field, in a package annotated with Spring's {@code @NonNullApi}.
@@ -25,7 +23,7 @@ public class NonNullApiProperties {
     private String nullableGetter = "";
     private String nullableSetter = "";
 
-    @Nullable
+    @org.springframework.lang.Nullable
     public String getNullableGetter() {
         return nullableGetter;
     }
@@ -38,7 +36,8 @@ public class NonNullApiProperties {
         return nullableSetter;
     }
 
-    public void setNullableSetter(@Nullable String nullableSetter) {
+    public void setNullableSetter(
+            @org.springframework.lang.Nullable String nullableSetter) {
         this.nullableSetter = nullableSetter;
     }
 }
