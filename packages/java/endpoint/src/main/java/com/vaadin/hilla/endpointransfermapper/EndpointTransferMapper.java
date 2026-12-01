@@ -23,12 +23,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.JacksonModule;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.ValueDeserializer;
 import tools.jackson.databind.deser.std.StdConvertingDeserializer;
+import tools.jackson.databind.exc.InvalidFormatException;
 import tools.jackson.databind.module.SimpleModule;
 import tools.jackson.databind.node.POJONode;
 import tools.jackson.databind.ser.std.StdDelegatingSerializer;
@@ -108,6 +111,12 @@ public class EndpointTransferMapper {
          * @param transferType
          *            the value used in communication with the client
          * @return the value used in the endpoint
+         * @throws IllegalArgumentException
+         *             if the transfer value is not a valid representation of
+         *             the endpoint type, for example a string that is not a
+         *             UUID; a call receiving such a value fails with a
+         *             validation error for the parameter, like any other
+         *             argument that cannot be deserialized
          */
         ENDPOINTTYPE toEndpointType(TRANSFERTYPE transferType);
 
@@ -145,6 +154,21 @@ public class EndpointTransferMapper {
         var serializer = new StdDelegatingSerializer(
                 new StdConverter<ENDPOINTTYPE, TRANSFERTYPE>() {
                     @Override
+                    public TRANSFERTYPE convert(SerializationContext ctxt,
+                            ENDPOINTTYPE value) {
+                        try {
+                            return convert(value);
+                        } catch (RuntimeException e) {
+                            // A failing mapper is a server-side problem; fail
+                            // through Jackson so that the endpoint reports a
+                            // serialization error for the method instead of
+                            // the exception escaping the endpoint controller
+                            throw DatabindException.from(ctxt, e.getMessage(),
+                                    e);
+                        }
+                    }
+
+                    @Override
                     public TRANSFERTYPE convert(ENDPOINTTYPE value) {
                         return mapper.toTransferType(value);
                     }
@@ -162,6 +186,22 @@ public class EndpointTransferMapper {
         jacksonModule.addSerializer(endpointType, serializer);
 
         var converter = new StdConverter<TRANSFERTYPE, ENDPOINTTYPE>() {
+            @Override
+            public ENDPOINTTYPE convert(DeserializationContext ctxt,
+                    TRANSFERTYPE value) {
+                try {
+                    return convert(value);
+                } catch (RuntimeException e) {
+                    // Mappers signal an invalid client value with an
+                    // IllegalArgumentException. Other exceptions are reported
+                    // the same way, as Jackson does for exceptions from a
+                    // creator method, so that none escapes the endpoint
+                    // controller as an unhandled error
+                    throw InvalidFormatException.from(ctxt.getParser(),
+                            e.getMessage(), value, endpointType).withCause(e);
+                }
+            }
+
             @Override
             public ENDPOINTTYPE convert(TRANSFERTYPE value) {
                 return mapper.toEndpointType(value);

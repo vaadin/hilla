@@ -43,6 +43,7 @@ public class SecureSignalsRegistry {
     }
 
     private final Map<String, EndpointMethod> endpointMethods = new HashMap<>();
+    private final Map<String, Integer> subscriptionCounts = new HashMap<>();
     private final SignalsRegistry delegate;
     private final EndpointInvoker invoker;
     private final ObjectMapper objectMapper;
@@ -71,7 +72,55 @@ public class SecureSignalsRegistry {
                 new InternalSignal(signal, objectMapper));
     }
 
+    /**
+     * Starts a new subscription of the given client signal, registering the
+     * client signal first if it isn't registered yet.
+     * <p>
+     * The registration of the client signal is kept until each of its
+     * subscriptions has ended with {@link #unsubscribe(String)}. A client can
+     * cancel a subscription and subscribe again with the same client signal id,
+     * and the end of the old subscription can be processed after the new one
+     * has started. Looking up, registering and counting in one step makes sure
+     * that the old subscription's end doesn't remove the registration that the
+     * new one uses.
+     *
+     * @param clientSignalId
+     *            the client signal id
+     * @param endpointName
+     *            the endpoint that provides the signal
+     * @param methodName
+     *            the endpoint method that provides the signal
+     * @param body
+     *            the parameters of the endpoint method
+     * @return the signal to subscribe to
+     * @throws EndpointInvocationException.EndpointHttpException
+     *             if access to the endpoint method is denied
+     */
+    public synchronized InternalSignal subscribe(String clientSignalId,
+            String endpointName, String methodName, ObjectNode body)
+            throws EndpointInvocationException.EndpointHttpException {
+        var signal = get(clientSignalId);
+        if (signal == null) {
+            register(clientSignalId, endpointName, methodName, body);
+            signal = delegate.get(clientSignalId);
+        }
+        subscriptionCounts.merge(clientSignalId, 1, Integer::sum);
+        return signal;
+    }
+
+    /**
+     * Ends a subscription of the given client signal, and removes the
+     * registration of the client signal when it was the last one.
+     *
+     * @param clientSignalId
+     *            the client signal id
+     */
     public synchronized void unsubscribe(String clientSignalId) {
+        Integer remaining = subscriptionCounts.computeIfPresent(clientSignalId,
+                (id, count) -> count > 1 ? count - 1 : null);
+        if (remaining != null) {
+            return;
+        }
         var endpointMethodInfo = endpointMethods.get(clientSignalId);
         if (endpointMethodInfo == null) {
             return;
