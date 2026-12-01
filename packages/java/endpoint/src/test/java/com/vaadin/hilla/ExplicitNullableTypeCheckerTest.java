@@ -541,10 +541,28 @@ public class ExplicitNullableTypeCheckerTest {
     }
 
     @Test
+    public void should_AllowNull_When_PropertyAnnotatedIdOrVersion() {
+        NullMarkedProperties properties = new NullMarkedProperties();
+        properties.setId(null);
+        Assert.assertNull("Id should allow null value",
+                checkNullMarkedProperties(properties));
+
+        properties = new NullMarkedProperties();
+        properties.setVersion(null);
+        Assert.assertNull("Version should allow null value",
+                checkNullMarkedProperties(properties));
+    }
+
+    @Test
     public void should_ReturnError_When_GetterOrSetterAnnotationsDoNotAllowNull() {
         NullMarkedProperties properties = new NullMarkedProperties();
         properties.setNullableGetterNonnullSetter(null);
         Assert.assertNotNull("Nonnull should take precedence over nullable",
+                checkNullMarkedProperties(properties));
+
+        properties = new NullMarkedProperties();
+        properties.setNonnullId(null);
+        Assert.assertNotNull("Nonnull should take precedence over Id",
                 checkNullMarkedProperties(properties));
 
         properties = new NullMarkedProperties();
