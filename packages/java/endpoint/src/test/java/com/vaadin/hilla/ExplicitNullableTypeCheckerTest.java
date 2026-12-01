@@ -16,6 +16,7 @@
 package com.vaadin.hilla;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -235,8 +236,10 @@ public class ExplicitNullableTypeCheckerTest {
         // The first interaction is the obvious
         verify(checker).checkValueForType(list, stringListType);
 
-        verify(checker).checkValueForType(eq("foo"), eq(String.class), any());
-        verify(checker).checkValueForType(eq("bar"), eq(String.class), any());
+        verify(checker).checkValueForType(eq("foo"), eq(String.class), any(),
+                anyBoolean());
+        verify(checker).checkValueForType(eq("bar"), eq(String.class), any(),
+                anyBoolean());
     }
 
     private static class MyList extends ArrayList<String> {
@@ -253,8 +256,10 @@ public class ExplicitNullableTypeCheckerTest {
         checker.checkValueForType(list, MyList.class);
         verify(checker).checkValueForType(list, MyList.class);
 
-        verify(checker).checkValueForType(eq("foo"), eq(String.class), any());
-        verify(checker).checkValueForType(eq("bar"), eq(String.class), any());
+        verify(checker).checkValueForType(eq("foo"), eq(String.class), any(),
+                anyBoolean());
+        verify(checker).checkValueForType(eq("bar"), eq(String.class), any(),
+                anyBoolean());
     }
 
     @Test
@@ -286,8 +291,10 @@ public class ExplicitNullableTypeCheckerTest {
         // The first interaction is the obvious
         verify(checker).checkValueForType(map, stringToDateMapType);
 
-        verify(checker).checkValueForType(eq(dateOne), eq(Date.class), any());
-        verify(checker).checkValueForType(eq(dateTwo), eq(Date.class), any());
+        verify(checker).checkValueForType(eq(dateOne), eq(Date.class), any(),
+                anyBoolean());
+        verify(checker).checkValueForType(eq(dateTwo), eq(Date.class), any(),
+                anyBoolean());
     }
 
     @Test
@@ -319,8 +326,10 @@ public class ExplicitNullableTypeCheckerTest {
         // The first interaction is the obvious
         verify(checker).checkValueForType(array, stringArrayType);
 
-        verify(checker).checkValueForType(eq("foo"), eq(String.class), any());
-        verify(checker).checkValueForType(eq("bar"), eq(String.class), any());
+        verify(checker).checkValueForType(eq("foo"), eq(String.class), any(),
+                anyBoolean());
+        verify(checker).checkValueForType(eq("bar"), eq(String.class), any(),
+                anyBoolean());
     }
 
     @Test
@@ -357,9 +366,11 @@ public class ExplicitNullableTypeCheckerTest {
         // The first interaction is the obvious
         verify(checker).checkValueForType(bean, Bean.class);
 
-        verify(checker).checkValueForType(eq("foo"), eq(String.class), any());
+        verify(checker).checkValueForType(eq("foo"), eq(String.class), any(),
+                anyBoolean());
         // Should not check non-bean properties
-        verify(checker, never()).checkValueForType(eq("bar"), any(), any());
+        verify(checker, never()).checkValueForType(eq("bar"), any(), any(),
+                anyBoolean());
     }
 
     @Test
@@ -465,7 +476,24 @@ public class ExplicitNullableTypeCheckerTest {
     }
 
     @Test
-    public void should_ReturnError_When_GivenNestedNullAndRequiredByNullMarkedPackage() {
+    public void should_AllowNullProperty_When_NullableOnlyOnGetterOrSetter() {
+        NullMarkedEntity nullMarkedEntity = new NullMarkedEntity();
+        nullMarkedEntity.setValue("value");
+        nullMarkedEntity.setGetterNullableValue(null);
+        Assert.assertNull("Nullable getter should allow null value",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
+
+        nullMarkedEntity = new NullMarkedEntity();
+        nullMarkedEntity.setValue("value");
+        nullMarkedEntity.setSetterNullableValue(null);
+        Assert.assertNull("Nullable setter parameter should allow null value",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
+    }
+
+    @Test
+    public void should_FollowNestedNullability_When_RequiredByNullMarkedPackage() {
         NullMarkedEntity nullMarkedEntity = new NullMarkedEntity();
         nullMarkedEntity.setValue("value");
         nullMarkedEntity.setNullableValue(null);
@@ -494,40 +522,85 @@ public class ExplicitNullableTypeCheckerTest {
         Assert.assertTrue(error.contains("property 'items'"));
         nullMarkedEntity.setItems(new ArrayList<>());
 
+        nullMarkedEntity.getNullableValues().put("key", null);
+        Assert.assertNull("Nullable map value should allow null value",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
+
+        nullMarkedEntity.getValues().put("key", null);
+        Assert.assertNotNull("Non-nullable map value should reject null value",
+                explicitNullableTypeChecker.checkValueForType(nullMarkedEntity,
+                        NullMarkedEntity.class));
+        nullMarkedEntity.getValues().clear();
+
         nullMarkedEntity.setValue(null);
         Assert.assertNotNull(explicitNullableTypeChecker
                 .checkValueForType(nullMarkedEntity, NullMarkedEntity.class));
     }
 
     @Test
-    public void should_RespectNullableTypeArguments_When_GivenNullItem()
+    public void should_RespectNullableTypeArguments_When_RequiredByContext()
             throws NoSuchMethodException {
         List<String> listWithNull = Arrays.asList("", null);
         String[] arrayWithNull = { "", null };
         Map<String, String> mapWithNull = Collections.singletonMap("key", null);
 
-        assertNullItemAllowed("nullableItemList", listWithNull);
-        assertNullItemAllowed("nullableItemNestedList", List.of(listWithNull));
-        assertNullItemAllowed("nullableItemArray", arrayWithNull);
-        assertNullItemAllowed("nullableValueMap", mapWithNull);
+        assertNullItemAllowed("nullableItemList", listWithNull, true);
+        assertNullItemAllowed("nullableItemNestedList", List.of(listWithNull),
+                true);
+        assertNullItemAllowed("nullableItemArray", arrayWithNull, true);
+        assertNullItemAllowed("nullableValueMap", mapWithNull, true);
+        Assert.assertNull("Nullable array should allow null value",
+                explicitNullableTypeChecker.checkValueForAnnotatedElement(null,
+                        getClass().getMethod("nullableArray"), true));
 
-        assertNullItemRejected("nonNullItemNestedList", List.of(listWithNull));
-        assertNullItemRejected("nonNullItemArray", arrayWithNull);
-        assertNullItemRejected("nonNullValueMap", mapWithNull);
+        assertNullItemRejected("nonNullItemNestedList", List.of(listWithNull),
+                true);
+        assertNullItemRejected("nonNullItemArray", arrayWithNull, true);
+        assertNullItemRejected("nonNullValueMap", mapWithNull, true);
     }
 
-    private void assertNullItemAllowed(String methodName, Object value)
+    @Test
+    public void should_RespectNullableTypeArguments_When_NotRequiredByContext()
             throws NoSuchMethodException {
+        List<String> listWithNull = Arrays.asList("", null);
+
+        assertNullItemAllowed("nonNullItemNestedList", List.of(listWithNull),
+                false);
+        assertNullItemAllowed("nonNullItemArray", new String[] { "", null },
+                false);
+        assertNullItemAllowed("nonNullValueMap",
+                Collections.singletonMap("key", null), false);
+        assertNullItemAllowed("hillaNonnullList", listWithNull, false);
+
+        assertNullItemRejected("hillaNonnullItemList", listWithNull, false);
+    }
+
+    @Test
+    public void should_FollowNestedTypeAnnotations_When_BeanNotRequiredByContext() {
+        UnmarkedListBean bean = new UnmarkedListBean();
+        bean.getItems().add(null);
+        Assert.assertNull("List item without @NonNull should allow null value",
+                explicitNullableTypeChecker.checkValueForType(bean,
+                        UnmarkedListBean.class));
+
+        bean.getNonNullItems().add(null);
+        Assert.assertNotNull(explicitNullableTypeChecker.checkValueForType(bean,
+                UnmarkedListBean.class));
+    }
+
+    private void assertNullItemAllowed(String methodName, Object value,
+            boolean requiredByContext) throws NoSuchMethodException {
         Assert.assertNull(methodName + " should allow a null item",
                 explicitNullableTypeChecker.checkValueForAnnotatedElement(value,
-                        getClass().getMethod(methodName), false));
+                        getClass().getMethod(methodName), requiredByContext));
     }
 
-    private void assertNullItemRejected(String methodName, Object value)
-            throws NoSuchMethodException {
+    private void assertNullItemRejected(String methodName, Object value,
+            boolean requiredByContext) throws NoSuchMethodException {
         String error = explicitNullableTypeChecker
                 .checkValueForAnnotatedElement(value,
-                        getClass().getMethod(methodName), false);
+                        getClass().getMethod(methodName), requiredByContext);
         Assert.assertNotNull(methodName + " should reject a null item", error);
         Assert.assertTrue(error.contains("Unexpected null"));
     }
@@ -591,6 +664,18 @@ public class ExplicitNullableTypeCheckerTest {
         return null;
     }
 
+    public String @org.jspecify.annotations.Nullable [] nullableArray() {
+        return null;
+    }
+
+    public @com.vaadin.hilla.Nonnull List<String> hillaNonnullList() {
+        return null;
+    }
+
+    public @com.vaadin.hilla.Nonnull List<@com.vaadin.hilla.Nonnull String> hillaNonnullItemList() {
+        return null;
+    }
+
     /**
      * Method for testing
      */
@@ -620,6 +705,19 @@ public class ExplicitNullableTypeCheckerTest {
     @jakarta.annotation.Nonnull
     public String stringNonnull() {
         return "";
+    }
+
+    static private class UnmarkedListBean {
+        private @NonNull List<String> items = new ArrayList<>();
+        private @NonNull List<@NonNull String> nonNullItems = new ArrayList<>();
+
+        public List<String> getItems() {
+            return items;
+        }
+
+        public List<String> getNonNullItems() {
+            return nonNullItems;
+        }
     }
 
     static private class Bean {
