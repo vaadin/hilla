@@ -171,13 +171,24 @@ public class HillaHintsRegistrar implements RuntimeHintsRegistrar {
         // has, which are not necessarily the ones the process was started with
         // An endpoint need not be public, while a scan only sees the public
         // classes unless told otherwise
-        try (var scan = new ClassGraph().overrideClassLoaders(classLoader)
-                .enableAnnotationInfo().enableClassInfo()
+        try (var scan = new ClassGraph().enableClassLoaders(classLoader)
+                .enableClassInfo().enableAnnotationInfo()
                 .ignoreClassVisibility().scan()) {
             return configuration.getEndpointAnnotations().stream()
                     .map(Class::getName).map(scan::getClassesWithAnnotation)
-                    .flatMap(classes -> classes.loadClasses().stream())
-                    .distinct().toList();
+                    .flatMap(classes -> classes.getNames().stream()).distinct()
+                    .<Class<?>> map(name -> load(name, classLoader)).toList();
+        }
+    }
+
+    private static Class<?> load(String className, ClassLoader classLoader) {
+        // Loaded by the loader that was scanned, without initializing the
+        // class, as the scan itself does not run any code of the application
+        try {
+            return Class.forName(className, false, classLoader);
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(
+                    "Unable to load the class " + className, e);
         }
     }
 
