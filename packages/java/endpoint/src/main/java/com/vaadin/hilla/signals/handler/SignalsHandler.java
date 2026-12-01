@@ -15,6 +15,7 @@
  */
 package com.vaadin.hilla.signals.handler;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import tools.jackson.databind.JsonNode;
@@ -43,8 +44,7 @@ public class SignalsHandler {
 
     private final SecureSignalsRegistry registry;
 
-    public SignalsHandler(
-            @jakarta.annotation.Nullable SecureSignalsRegistry registry) {
+    public SignalsHandler(@Nullable SecureSignalsRegistry registry) {
         this.registry = registry;
     }
 

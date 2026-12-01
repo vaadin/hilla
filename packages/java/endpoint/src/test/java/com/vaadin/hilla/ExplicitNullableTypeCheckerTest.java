@@ -595,7 +595,7 @@ public class ExplicitNullableTypeCheckerTest {
     /**
      * Method for testing
      */
-    @org.springframework.lang.Nullable
+    @Nullable
     public String stringNullable() {
         return "";
     }

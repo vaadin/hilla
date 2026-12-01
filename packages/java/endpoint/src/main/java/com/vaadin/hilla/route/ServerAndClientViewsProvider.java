@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.core.JacksonException;
@@ -66,7 +67,7 @@ public class ServerAndClientViewsProvider {
      */
     public ServerAndClientViewsProvider(
             DeploymentConfiguration deploymentConfiguration,
-            @org.springframework.lang.Nullable NavigationAccessControl accessControl,
+            @Nullable NavigationAccessControl accessControl,
             boolean exposeServerRoutesToClient) {
         this.deploymentConfiguration = deploymentConfiguration;
         this.accessControl = accessControl;
