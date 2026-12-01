@@ -1,0 +1,83 @@
+name: Cherry Pick
+
+# Cherry-picks merged pull requests labelled target/<branch> to that branch and
+# opens a pull request per pick, see the cherry-pick action in
+# vaadin/github-actions. auto-merge.yml approves and merges the picks that went
+# through cleanly.
+
+on:
+  # Merges into main.
+  push:
+    branches:
+      - main
+  # Catches PRs merged into maintenance branches and target/* labels added
+  # after the merge.
+  schedule:
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+
+# Every run picks up everything that is pending, so queue runs instead of
+# running them in parallel.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  # Gated on a repository variable rather than on the repository name, so that
+  # it can be switched on in the same step as whatever picked the pull requests
+  # before it is switched off: both would otherwise pick the same pull
+  # requests. A repository that wants this sets CHERRY_PICK_ENABLED and is
+  # granted CHERRY_PICK_TOKEN; anywhere else the job is skipped before a runner
+  # is involved. The token cannot be the condition itself: a job level if
+  # cannot read the secrets context.
+  cherry-pick:
+    if: vars.CHERRY_PICK_ENABLED == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          # The action pushes with an explicit token; no credentials are kept
+          # in .git/config so Claude cannot push.
+          persist-credentials: false
+
+      # JDK 21 also builds the 24.x branches, which compile for Java 17.
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Cherry-pick
+        uses: vaadin/github-actions/cherry-pick@dae51f28ce103bdcde199e609ab14e25c39b7887 # main
+        env:
+          # Every maintenance branch has this settings file, which reads Maven
+          # Central through a mirror, see MAVEN_ARGS in validation.yml.
+          MAVEN_ARGS: -ntp -B -gs ${{ github.workspace }}/.github/maven/settings.xml
+        with:
+          github-token: ${{ secrets.CHERRY_PICK_TOKEN }}
+          anthropic-api-key: ${{ secrets.FLOW_ANTHROPIC_API_KEY }}
+          verify-instructions: |
+            - When Java files changed, run the formatter on the affected
+              module(s). The formatter differs per branch: if the root pom.xml
+              configures spotless-maven-plugin (25.x and newer) run
+              mvn spotless:apply -pl <module>, otherwise (24.x,
+              formatter-maven-plugin) run mvn formatter:format -pl <module>
+            - Make sure the Java code compiles: build the affected module(s)
+              and the modules they depend on, test sources included:
+              mvn install -DskipTests -pl <module> -am
+              The build must succeed. A resolved pick often uses an API that
+              does not exist on the target branch; adapt the change to what the
+              branch has instead of committing code that does not compile.
+            - When files in packages/ts changed, run npm install once and then
+              npx eslint --fix on the changed files.
+            - Do not run the tests, the validation workflow of the pull request
+              runs them.
+          extra-allowed-tools: |
+            Bash(mvn:*)
+            Bash(npm install)
+            Bash(npx eslint:*)
