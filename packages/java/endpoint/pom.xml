@@ -127,6 +127,13 @@
             <groupId>org.springframework.data</groupId>
             <artifactId>spring-data-commons</artifactId>
         </dependency>
+        <!-- Not used by Hilla's code, but vaadin-spring only registers the
+             websocket endpoint for push in an embedded server when
+             spring-websocket is on the classpath, and declares it optional. -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-websocket</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.projectreactor</groupId>
             <artifactId>reactor-core</artifactId>
