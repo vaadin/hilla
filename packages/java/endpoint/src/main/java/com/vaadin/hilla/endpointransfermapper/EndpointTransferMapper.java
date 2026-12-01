@@ -102,9 +102,6 @@ public class EndpointTransferMapper {
          * @param endpointType
          *            the value used in the endpoint
          * @return the value used in communication with the client
-         * @throws RuntimeException
-         *             if the endpoint value cannot be converted; serializing
-         *             the value then fails with a Jackson error
          */
         TRANSFERTYPE toTransferType(ENDPOINTTYPE endpointType);
 
@@ -114,9 +111,12 @@ public class EndpointTransferMapper {
          * @param transferType
          *            the value used in communication with the client
          * @return the value used in the endpoint
-         * @throws RuntimeException
-         *             if the transfer value cannot be converted; a call
-         *             receiving such a value fails with a validation error
+         * @throws IllegalArgumentException
+         *             if the transfer value is not a valid representation of
+         *             the endpoint type, for example a string that is not a
+         *             UUID; a call receiving such a value fails with a
+         *             validation error for the parameter, like any other
+         *             argument that cannot be deserialized
          */
         ENDPOINTTYPE toEndpointType(TRANSFERTYPE transferType);
 
@@ -159,8 +159,10 @@ public class EndpointTransferMapper {
                         try {
                             return convert(value);
                         } catch (RuntimeException e) {
-                            // Fail through Jackson so that the endpoint
-                            // reports a serialization error for the method
+                            // A failing mapper is a server-side problem; fail
+                            // through Jackson so that the endpoint reports a
+                            // serialization error for the method instead of
+                            // the exception escaping the endpoint controller
                             throw DatabindException.from(ctxt, e.getMessage(),
                                     e);
                         }
@@ -190,9 +192,11 @@ public class EndpointTransferMapper {
                 try {
                     return convert(value);
                 } catch (RuntimeException e) {
-                    // Report an unconvertible client value as invalid input,
-                    // like Jackson does for its own types, instead of letting
-                    // a non-Jackson exception escape the deserialization
+                    // Mappers signal an invalid client value with an
+                    // IllegalArgumentException. Other exceptions are reported
+                    // the same way, as Jackson does for exceptions from a
+                    // creator method, so that none escapes the endpoint
+                    // controller as an unhandled error
                     throw InvalidFormatException.from(ctxt.getParser(),
                             e.getMessage(), value, endpointType).withCause(e);
                 }
