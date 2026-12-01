@@ -84,11 +84,6 @@
       <artifactId>streamex</artifactId>
       <scope>test</scope>
     </dependency>
-    <dependency>
-      <groupId>org.apache.commons</groupId>
-      <artifactId>commons-lang3</artifactId>
-      <scope>test</scope>
-    </dependency>
     <!-- Test dependencies from plugins -->
     <dependency>
       <groupId>jakarta.validation</groupId>
