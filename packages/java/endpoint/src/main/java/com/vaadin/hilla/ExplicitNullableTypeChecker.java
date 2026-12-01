@@ -17,11 +17,13 @@ package com.vaadin.hilla;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.lang.reflect.Type;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import com.github.javaparser.ast.expr.AnnotationExpr;
@@ -33,6 +35,10 @@ import com.github.javaparser.ast.expr.AnnotationExpr;
 public class ExplicitNullableTypeChecker {
     private static final String NULLABLE_ANNOTATION_NAME = "nullable";
     private static final String NONNULL_ANNOTATION_NAME = "nonnull";
+    // Id and Version usually mark values which are null until the entity is
+    // saved, so they make a value nullable, as in the generator
+    private static final Set<String> NULLABLE_PERSISTENCE_ANNOTATIONS = Set
+            .of("jakarta.persistence.Id", "jakarta.persistence.Version");
 
     /**
      * Checks if the reflected element should be required (not nullable) in the
@@ -53,6 +59,21 @@ public class ExplicitNullableTypeChecker {
             return true;
         }
 
+        return isRequired(getNullabilityAnnotations(element),
+                requiredByContext);
+    }
+
+    /**
+     * Gets the annotations of the reflected element that may define its
+     * nullability: its own annotations and the type-use annotations of its
+     * type, or of its return type for a method.
+     *
+     * @param element
+     *            a field, a method or a parameter
+     * @return the annotations of the element
+     */
+    static Stream<Annotation> getNullabilityAnnotations(
+            AnnotatedElement element) {
         Stream<Annotation> annotations = Stream.of(element.getAnnotations());
 
         if (element instanceof Field) {
@@ -67,11 +88,35 @@ public class ExplicitNullableTypeChecker {
                             .getAnnotations()));
         }
 
-        if (requiredByContext) {
-            return !hasAnnotation(annotations, NULLABLE_ANNOTATION_NAME);
-        }
+        return annotations;
+    }
 
-        return hasAnnotation(annotations, NONNULL_ANNOTATION_NAME);
+    /**
+     * Checks if a node with the given annotations, collected from all the
+     * places that declare it, should be required (not nullable) in the
+     * generated Typescript code. As in the generator, a nonnull annotation
+     * takes precedence over a nullable one or {@code @Id} and {@code @Version},
+     * which take precedence over the context.
+     *
+     * @param annotations
+     *            the annotations of the node
+     * @param requiredByContext
+     *            {@code true} if the context defines that the node is required
+     * @return a result of check
+     */
+    static boolean isRequired(Stream<Annotation> annotations,
+            boolean requiredByContext) {
+        List<Annotation> annotationList = annotations.toList();
+        if (hasAnnotation(annotationList.stream(), NONNULL_ANNOTATION_NAME)) {
+            return true;
+        }
+        if (hasAnnotation(annotationList.stream(), NULLABLE_ANNOTATION_NAME)
+                || annotationList.stream().anyMatch(
+                        annotation -> NULLABLE_PERSISTENCE_ANNOTATIONS.contains(
+                                annotation.annotationType().getName()))) {
+            return false;
+        }
+        return requiredByContext;
     }
 
     /**
@@ -126,10 +171,18 @@ public class ExplicitNullableTypeChecker {
             return null;
         }
         if (annotatedElement instanceof Method) {
-            return checkValueForType(value,
-                    ((Method) annotatedElement).getGenericReturnType());
+            return checkValueForAnnotatedType(value,
+                    ((Method) annotatedElement).getAnnotatedReturnType(),
+                    requiredByContext);
         }
         return null;
+    }
+
+    String checkValueForAnnotatedType(Object value, AnnotatedType expectedType,
+            boolean requiredByContext) {
+        return new ExplicitNullableTypeCheckerHelper()
+                .checkValueForAnnotatedType(value, expectedType,
+                        requiredByContext);
     }
 
     String checkValueForType(Object value, Type expectedType) {
