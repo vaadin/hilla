@@ -119,7 +119,9 @@ public class NumberSignalIT extends ChromeBrowserTest {
     public void incrementsFromTwoClients_areAllCounted() {
         var firstWindow = getDriver().getWindowHandle();
         clickButton("reset");
-        waitForCounterFromServer("0");
+        // The increments must not reach the server before the reset does
+        waitUntil(driver -> $("span").id("resetStatus").getText()
+                .equals("confirmed"));
 
         getDriver().switchTo().newWindow(WindowType.WINDOW);
         getDriver().get(getRootURL() + "/SharedNumberSignal");

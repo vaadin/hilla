@@ -8,6 +8,7 @@ const sharedValue = NumberSignalService.sharedValue();
 export default function SharedNumberSignal() {
   const sharedValueFromServer = useSignal<number | undefined>(0.0);
   const counterValueFromServer = useSignal<number | undefined>(0);
+  const resetStatus = useSignal('');
 
   return (
     <div>
@@ -32,11 +33,17 @@ export default function SharedNumberSignal() {
         id="reset"
         onClick={() => {
           sharedValue.value = 0.5;
-          counter.value = 0;
+          counter
+            .set(0)
+            .result.then(() => {
+              resetStatus.value = 'confirmed';
+            })
+            .catch(console.error);
         }}
       >
         Reset
       </Button>
+      <span id="resetStatus">{resetStatus}</span>
       <br />
       <span id="sharedValueFromServer">
         <>{sharedValueFromServer}</>
