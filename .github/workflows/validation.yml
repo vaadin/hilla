@@ -206,6 +206,14 @@ jobs:
     if: ${{ needs.init.outputs.everything != 'false' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 25
+    env:
+      # A run triggered by Dependabot is given the Dependabot secret store
+      # instead of the Actions one, so this secret is empty there and Codecov
+      # rejects the upload. The secrets context cannot be read from an if:
+      # condition, but env can, so the token is bound here and the upload is
+      # skipped without it. To get coverage for Dependabot PRs, CODECOV_TOKEN
+      # must also be a Dependabot secret.
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
     steps:
       - name: Checkout Project Code
@@ -233,11 +241,16 @@ jobs:
             exit 1
           fi
           echo "COVFILES=$COVFILES" >> $GITHUB_ENV
+      - name: Skip Codecov upload without a token
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.CODECOV_TOKEN == '' }}
+        run: |
+          echo "⏭️ **CODECOV_TOKEN** is not available to this run, skipping the coverage upload" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Send Coverage to Codecov
-        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork }}
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.CODECOV_TOKEN != '' }}
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+          token: ${{ env.CODECOV_TOKEN }}
           files: ${{ env.COVFILES }}
           flags: unittests
           fail_ci_if_error: true
@@ -249,6 +262,14 @@ jobs:
     if: ${{ needs.init.outputs.everything != 'false' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 25
+    env:
+      # A run triggered by Dependabot is given the Dependabot secret store
+      # instead of the Actions one, so this secret is empty there and Codecov
+      # rejects the upload. The secrets context cannot be read from an if:
+      # condition, but env can, so the token is bound here and the upload is
+      # skipped without it. To get coverage for Dependabot PRs, CODECOV_TOKEN
+      # must also be a Dependabot secret.
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
     steps:
       - name: Install Chrome
@@ -278,11 +299,16 @@ jobs:
         run: |
           COVFILES=$(find packages/ts -wholename '*/.coverage/lcov.info' | tr '\n' ',' | sed '$s/,$//')
           echo "COVFILES=$COVFILES" >> $GITHUB_ENV
+      - name: Skip Codecov upload without a token
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.CODECOV_TOKEN == '' }}
+        run: |
+          echo "⏭️ **CODECOV_TOKEN** is not available to this run, skipping the coverage upload" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Send Coverage to Codecov
-        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork }}
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.CODECOV_TOKEN != '' }}
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+          token: ${{ env.CODECOV_TOKEN }}
           files: ${{ env.COVFILES }}
           flags: unittests
           fail_ci_if_error: true
