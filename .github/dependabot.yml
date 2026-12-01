@@ -9,7 +9,12 @@ updates:
       # Vaadin platform release and are updated as part of it.
       - dependency-name: "com.vaadin:*"
       - dependency-name: "com.vaadin.external.*:*"
-      # Stay on ClassGraph 4.x: 6.x requires JDK 25 while Hilla supports
-      # JDK 21, so leaving 4.x is done manually together with Flow.
+      # Stay on ClassGraph 5.x: 6.x requires JDK 25 while Hilla supports
+      # JDK 21, so moving to 6.x is done manually together with Flow.
       - dependency-name: "io.github.classgraph:classgraph"
-        versions: [">= 5"]
+        versions: [">= 6"]
+      # Stay on Jackson LTS releases, like Flow. 3.1 is an LTS release and 3.4
+      # is expected to be the next one, so the non-LTS 3.2 and 3.3 releases
+      # are skipped.
+      - dependency-name: "tools.jackson*"
+        versions: ["[3.2,3.4)"]
