@@ -94,6 +94,18 @@ public class InternalSignalTest {
     }
 
     @Test
+    public void rejectedCommand_ofClientThatIsNotSubscribed_isNotEmitted() {
+        var signal = new InternalSignal(new SharedNumberSignal(0.0), mapper);
+        var other = collect(signal, OTHER_CLIENT_ID);
+
+        // The submitting client's subscription has already ended, so there
+        // is nobody to tell about the rejection
+        signal.submit(CLIENT_ID, incrementCommand(Id.random().asBase64(), 2));
+
+        assertEquals(1, other.size());
+    }
+
+    @Test
     public void serverOriginatedCommand_isEmittedToSubscribers() {
         var numberSignal = new SharedNumberSignal(0.0);
         var signal = new InternalSignal(numberSignal, mapper);

@@ -144,9 +144,15 @@ public class InternalSignal {
                 return;
             }
 
-            boolean failure = tryEmitCommandToSubscriber(commandToEmit,
-                    clientSignalId, subscribers.get(clientSignalId));
-            if (failure) {
+            // The client's subscription can have ended while the command was
+            // being processed
+            Sinks.Many<JsonNode> clientSink = subscribers.get(clientSignalId);
+            if (clientSink == null) {
+                getLogger().debug(
+                        "Client signal id {} is not subscribed, skipping notification of rejected command {}.",
+                        clientSignalId, processedCommand.commandId());
+            } else if (tryEmitCommandToSubscriber(commandToEmit, clientSignalId,
+                    clientSink)) {
                 // remove the subscriber if it failed to emit to:
                 subscribers.remove(clientSignalId);
             }
