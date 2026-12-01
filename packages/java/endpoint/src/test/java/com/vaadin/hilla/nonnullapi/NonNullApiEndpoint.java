@@ -15,14 +15,12 @@
  */
 package com.vaadin.hilla.nonnullapi;
 
-import org.springframework.lang.Nullable;
-
 public class NonNullApiEndpoint {
     public String nonNullMethod() {
         return null;
     }
 
-    @Nullable
+    @org.springframework.lang.Nullable
     public String nullableMethod() {
         return null;
     }
