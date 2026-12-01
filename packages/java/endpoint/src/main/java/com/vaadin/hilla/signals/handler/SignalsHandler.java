@@ -15,8 +15,7 @@
  */
 package com.vaadin.hilla.signals.handler;
 
-import jakarta.annotation.Nullable;
-
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import tools.jackson.databind.JsonNode;

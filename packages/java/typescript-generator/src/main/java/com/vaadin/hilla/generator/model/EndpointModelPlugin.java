@@ -15,9 +15,14 @@
  */
 package com.vaadin.hilla.generator.model;
 
+import java.lang.reflect.AnnotatedArrayType;
+import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.TypeVariable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,16 +36,6 @@ import com.vaadin.hilla.parser.core.Node;
 import com.vaadin.hilla.parser.core.NodePath;
 import com.vaadin.hilla.parser.core.PluginConfiguration;
 import com.vaadin.hilla.parser.core.RootNode;
-import com.vaadin.hilla.parser.models.ArraySignatureModel;
-import com.vaadin.hilla.parser.models.BaseSignatureModel;
-import com.vaadin.hilla.parser.models.ClassInfoModel;
-import com.vaadin.hilla.parser.models.ClassRefSignatureModel;
-import com.vaadin.hilla.parser.models.FieldInfoModel;
-import com.vaadin.hilla.parser.models.SignatureModel;
-import com.vaadin.hilla.parser.models.TypeParameterModel;
-import com.vaadin.hilla.parser.models.jackson.JacksonPropertyModel;
-import com.vaadin.hilla.parser.plugins.backbone.EntityFacts;
-import com.vaadin.hilla.parser.plugins.backbone.TypeFacts;
 import com.vaadin.hilla.parser.plugins.backbone.TypeParameters;
 import com.vaadin.hilla.parser.plugins.backbone.nodes.EndpointNode;
 import com.vaadin.hilla.parser.plugins.backbone.nodes.EntityNode;
@@ -48,10 +43,8 @@ import com.vaadin.hilla.parser.plugins.backbone.nodes.MethodNode;
 import com.vaadin.hilla.parser.plugins.backbone.nodes.MethodParameterNode;
 import com.vaadin.hilla.parser.plugins.backbone.nodes.PropertyNode;
 import com.vaadin.hilla.parser.plugins.backbone.nodes.TypedNode;
-import com.vaadin.hilla.parser.plugins.model.Annotation;
-import com.vaadin.hilla.parser.plugins.model.JvmTypeRef;
-import com.vaadin.hilla.parser.plugins.model.ValidationConstraint;
 import com.vaadin.hilla.parser.plugins.subtypes.SubTypesPlugin;
+import com.vaadin.hilla.parser.utils.Signatures;
 import com.vaadin.hilla.transfertypes.annotations.FromModule;
 
 /**
@@ -313,8 +306,7 @@ public final class EndpointModelPlugin
         // out. A value of a type variable is left as absent as the type it
         // stands for says, since a declaration extending this one gives that
         // type and is free to say that the value is always there
-        var absent = isOptional(node.getSource())
-                || node.getValueType().isOptional();
+        var absent = isOptional(node) || node.getValueType().isOptional();
 
         return new PropertyModel(node.getTarget(),
                 type instanceof TypeModel.TypeVariable && !absent ? type
@@ -325,9 +317,9 @@ public final class EndpointModelPlugin
      * Whether the value a property holds is an optional, which the type of the
      * member it is written as says.
      */
-    private static boolean isOptional(JacksonPropertyModel property) {
+    private static boolean isOptional(PropertyNode property) {
         return property.getAssociatedTypes().stream().findFirst()
-                .filter(SignatureModel::isOptional).isPresent();
+                .filter(Signatures::isOptional).isPresent();
     }
 
     /**
@@ -341,34 +333,13 @@ public final class EndpointModelPlugin
 
         if (cls.isEnum()) {
             return new EntityModel.Enumeration(cls.getName(),
-                    cls.getFields().stream().filter(FieldInfoModel::isPublic)
-                            .map(FieldInfoModel::getName).toList());
+                    Arrays.stream(cls.getDeclaredFields()).filter(
+                            field -> Modifier.isPublic(field.getModifiers()))
+                            .map(Field::getName).toList());
         }
 
-        var discriminator = discriminator(node.getTarget());
-
-        // The discriminator is written as the ids it accepts rather than as
-        // the type the class declares it with, so it is not among the
-        // properties as well: TypeScript would have the name twice
-        var properties = ownProperties.stream()
-                .filter(property -> discriminator
-                        .map(EntityModel.Discriminator::name)
-                        .filter(property.name()::equals).isEmpty())
-                .toList();
-
-        return new EntityModel.Bean(cls.getName(), typeParameters(cls),
-                superTypes(cls), properties, discriminator);
-    }
-
-    /**
-     * The property saying which subtype a value is, which the plugin handling
-     * the subtypes says about every type of such a hierarchy.
-     */
-    private static Optional<EntityModel.Discriminator> discriminator(
-            EntityFacts entity) {
-        return entity.getDiscriminator()
-                .map(discriminator -> new EntityModel.Discriminator(
-                        discriminator.name(), discriminator.acceptedValues()));
+        return node.getTarget().bean(cls.getName(), typeParameters(cls),
+                superTypes(cls), ownProperties);
     }
 
     /**
@@ -377,10 +348,10 @@ public final class EndpointModelPlugin
      * object stands for that bound instead, unless the bound only leads back to
      * the parameter itself, as in {@code <E extends Enum<E>>}.
      */
-    private static List<String> typeParameters(ClassInfoModel cls) {
-        return cls.getTypeParameters().stream()
-                .filter(TypeParameters::isUnbounded)
-                .map(TypeParameterModel::getName).toList();
+    private static List<String> typeParameters(Class<?> cls) {
+        return Arrays.stream(cls.getTypeParameters())
+                .filter(TypeParameters::isUnbounded).map(TypeVariable::getName)
+                .toList();
     }
 
     /**
@@ -388,10 +359,11 @@ public final class EndpointModelPlugin
      * declarations themselves: the properties of a JDK superclass are the
      * properties of the type itself as far as the generator is concerned.
      */
-    private static List<TypeModel.EntityRef> superTypes(ClassInfoModel cls) {
-        return cls.getSuperClass().filter(ClassRefSignatureModel::isNonJDKClass)
+    private static List<TypeModel.EntityRef> superTypes(Class<?> cls) {
+        return Optional.ofNullable(cls.getAnnotatedSuperclass())
+                .filter(Signatures::isNonJDKClass)
                 .map(ref -> TypeModel.EntityRef
-                        .of(ref.getClassInfo().getName()))
+                        .of(Signatures.getClass(ref).orElseThrow().getName()))
                 .map(List::of).orElseGet(List::of);
     }
 
@@ -401,21 +373,18 @@ public final class EndpointModelPlugin
      */
     private TypeModel buildType(TypedNode node, List<TypeModel> referred) {
         var signature = node.getType();
-        var type = node.getTarget();
-        var optional = type != null && type.isOptional();
-        var constraints = constraintsOf(type);
-        var annotations = annotationsOf(type);
+        var type = Optional.ofNullable(node.getTarget())
+                .orElseGet(TypeModel.Builder::unknown);
+        var optional = type.isOptional();
 
         // A type variable or parameter of an entity is declared by it, so it
         // is written as its name, unless it is bound to something else than
         // an object and not only to itself, as in <E extends Enum<E>>: it then
         // stands for that bound, which the walk visits below it, since the
         // declaration does not keep such a parameter
-        if ((signature.isTypeVariable() || signature.isTypeParameter())
-                && isInEntity()) {
-            return referred.isEmpty()
-                    ? new TypeModel.TypeVariable(name(signature), optional,
-                            constraints, annotations)
+        if ((Signatures.isTypeVariable(signature)
+                || Signatures.isTypeParameter(signature)) && isInEntity()) {
+            return referred.isEmpty() ? type.typeVariable(name(signature))
                     : optional ? only(referred).withOptional(true)
                             : only(referred);
         }
@@ -424,40 +393,38 @@ public final class EndpointModelPlugin
         // the type it is bound to as well. What the walk says of it is what it
         // says of that type, which the parser hands up in place of its own, so
         // whether the value can be absent is read after the plugins said it
-        if (signature.isTypeArgument() || signature.isTypeVariable()
-                || signature.isTypeParameter()) {
+        if (Signatures.isTypeArgument(signature)
+                || Signatures.isTypeVariable(signature)
+                || Signatures.isTypeParameter(signature)) {
             return only(referred).withOptional(optional);
         }
 
         // An Optional is written as the type it holds, which can be absent:
         // TypeScript has nothing of its own for it
-        if (signature.isOptional()) {
+        if (Signatures.isOptional(signature)) {
             return only(referred).withOptional(true);
         }
 
-        if (signature.isArray() || signature.isIterable()) {
-            return new TypeModel.ArrayOf(only(referred), optional,
-                    name(signature), constraints, annotations);
+        if (Signatures.isArray(signature) || Signatures.isIterable(signature)) {
+            return type.arrayOf(only(referred), name(signature));
         }
 
-        if (signature.isMap()) {
-            return new TypeModel.MapOf(only(referred), optional,
-                    name(signature), constraints, annotations);
+        if (Signatures.isMap(signature)) {
+            return type.mapOf(only(referred), name(signature));
         }
 
-        if (signature.isClassRef() && isProvided(name(signature))) {
-            return provided(name(signature), referred, optional, constraints,
-                    annotations);
+        if (Signatures.isClassRef(signature) && isProvided(name(signature))) {
+            var provided = PROVIDED_TYPES.get(name(signature));
+
+            return type.provided(provided.name(), provided.module(), referred);
         }
 
-        if (signature.isClassRef() && isEntity(signature)
+        if (Signatures.isClassRef(signature) && isEntity(signature)
                 && !isValue(signature)) {
-            return new TypeModel.EntityRef(name(signature), referred, optional,
-                    constraints, annotations);
+            return type.entityRef(name(signature), referred);
         }
 
-        return new TypeModel.Scalar(scalarKind(signature), optional,
-                name(signature), constraints, annotations);
+        return type.scalar(scalarKind(signature), name(signature));
     }
 
     /**
@@ -469,22 +436,25 @@ public final class EndpointModelPlugin
                 .anyMatch(frame -> frame.node() instanceof EntityNode);
     }
 
-    private static TypeModel.ScalarKind scalarKind(SignatureModel signature) {
-        if (signature.isBoolean()) {
+    private static TypeModel.ScalarKind scalarKind(AnnotatedElement signature) {
+        if (Signatures.isBoolean(signature)) {
             return TypeModel.ScalarKind.BOOLEAN;
         }
 
-        if (signature.isInteger() || signature.isFloat() || signature.isLong()
-                || signature.isShort() || signature.isByte()
-                || signature.isDouble() || signature.isBigDecimal()
-                || signature.isBigInteger()) {
+        if (Signatures.isInteger(signature) || Signatures.isFloat(signature)
+                || Signatures.isLong(signature) || Signatures.isShort(signature)
+                || Signatures.isByte(signature)
+                || Signatures.isDouble(signature)
+                || Signatures.isBigDecimal(signature)
+                || Signatures.isBigInteger(signature)) {
             return TypeModel.ScalarKind.NUMBER;
         }
 
-        if (signature.isString() || signature.isCharacter()
-                || signature.isDate() || signature.isDateTime()
+        if (Signatures.isString(signature) || Signatures.isCharacter(signature)
+                || Signatures.isDate(signature)
+                || Signatures.isDateTime(signature)
                 // An enum of the application is declared on its own instead
-                || (signature.isEnum() && !isEntity(signature))) {
+                || (Signatures.isEnum(signature) && !isEntity(signature))) {
             return TypeModel.ScalarKind.STRING;
         }
 
@@ -519,94 +489,13 @@ public final class EndpointModelPlugin
     }
 
     /**
-     * The type as it is referred to where it is used, which is what the class
-     * says of it together with the arguments it is used with.
-     */
-    private static TypeModel provided(String javaClass,
-            List<TypeModel> typeArguments, boolean optional,
-            List<ConstraintModel> constraints,
-            List<AnnotationModel> annotations) {
-        var provided = PROVIDED_TYPES.get(javaClass);
-
-        return new TypeModel.Provided(provided.name(), provided.module(),
-                typeArguments, optional, constraints, annotations);
-    }
-
-    /**
      * Whether the type comes from outside the JDK, which is what makes it a
      * declaration of its own unless it is a scalar, such as a class extending a
      * date. An enum of the application is declared too: it becomes a TypeScript
      * enum of its own, not the string it is serialized as.
      */
-    private static boolean isEntity(SignatureModel signature) {
-        return signature.isNonJDKClass();
-    }
-
-    /**
-     * What the annotations of the validation API say about a value, which the
-     * plugin reading them off the walk has already noted on the type of it.
-     */
-    private static List<ConstraintModel> constraintsOf(TypeFacts type) {
-        return notes(type, TypeFacts.CONSTRAINTS, ValidationConstraint.class)
-                .map(constraint -> new ConstraintModel(
-                        constraint.getSimpleName(),
-                        attributesOf(constraint.getAttributes())))
-                .toList();
-    }
-
-    /**
-     * The annotations of a value which a form model is told about, which the
-     * plugin picking them out of the ones the property declares has already
-     * noted on the type of it.
-     */
-    private static List<AnnotationModel> annotationsOf(TypeFacts type) {
-        return notes(type, TypeFacts.ANNOTATIONS, Annotation.class)
-                .map(annotation -> new AnnotationModel(annotation.getName(),
-                        attributesOf(annotation.getAttributes())))
-                .toList();
-    }
-
-    /**
-     * The attributes of an annotation as plain values, so that what writes them
-     * only meets strings, numbers, booleans, lists and maps: a class an
-     * attribute holds is the map naming it which the model library reads.
-     */
-    private static Map<String, Object> attributesOf(
-            Map<String, Object> attributes) {
-        if (attributes == null) {
-            return Map.of();
-        }
-
-        var plain = new LinkedHashMap<String, Object>();
-        attributes.forEach((name, value) -> plain.put(name, plain(value)));
-        return plain;
-    }
-
-    private static Object plain(Object value) {
-        if (value instanceof JvmTypeRef type) {
-            return Map.of("jvmType", type.getJvmType());
-        }
-
-        if (value instanceof Collection<?> values) {
-            return values.stream().map(EndpointModelPlugin::plain).toList();
-        }
-
-        if (value instanceof Map<?, ?> map) {
-            var plain = new LinkedHashMap<Object, Object>();
-            map.forEach((key, item) -> plain.put(key, plain(item)));
-            return plain;
-        }
-
-        return value;
-    }
-
-    /**
-     * What another plugin has said about the type of a value under the given
-     * name, which is nothing at all where the plugin had nothing to say.
-     */
-    private static <T> Stream<T> notes(TypeFacts type, String name,
-            Class<T> valueType) {
-        return type == null ? Stream.of() : type.notes(name, valueType);
+    private static boolean isEntity(AnnotatedElement signature) {
+        return Signatures.isNonJDKClass(signature);
     }
 
     /**
@@ -616,32 +505,36 @@ public final class EndpointModelPlugin
      * is the one the walk decides whether a value can be absent in, so that
      * both say the same about a type.
      */
-    private static boolean isValue(SignatureModel signature) {
-        return signature.isString() || signature.isCharacter()
-                || signature.isBoolean() || signature.hasIntegerType()
-                || signature.isBigInteger() || signature.hasFloatType()
-                || signature.isBigDecimal() || signature.isDate()
-                || signature.isDateTime();
+    private static boolean isValue(AnnotatedElement signature) {
+        return Signatures.isString(signature)
+                || Signatures.isCharacter(signature)
+                || Signatures.isBoolean(signature)
+                || Signatures.hasIntegerType(signature)
+                || Signatures.isBigInteger(signature)
+                || Signatures.hasFloatType(signature)
+                || Signatures.isBigDecimal(signature)
+                || Signatures.isDate(signature)
+                || Signatures.isDateTime(signature);
     }
 
-    private static String name(SignatureModel signature) {
-        if (signature instanceof ClassRefSignatureModel classRef) {
-            return classRef.getClassInfo().getName();
+    private static String name(AnnotatedElement signature) {
+        var cls = Signatures.getClass(signature);
+        if (cls.isPresent()) {
+            return cls.get().getName();
         }
 
-        // A primitive and an array say their own name, which is all of it:
-        // what they are annotated with belongs to the value rather than to the
-        // type, and reads as part of the name otherwise
-        if (signature instanceof BaseSignatureModel base) {
-            return base.getType().getName();
+        // An array says its own name, which is all of it: what it is annotated
+        // with belongs to the value rather than to the type, and reads as
+        // part of the name otherwise
+        if (signature instanceof AnnotatedArrayType array) {
+            return name(array.getAnnotatedGenericComponentType()) + "[]";
         }
 
-        if (signature instanceof ArraySignatureModel array) {
-            return name(array.getNestedType()) + "[]";
+        if (signature instanceof TypeVariable<?> typeParameter) {
+            return typeParameter.getName();
         }
 
-        return signature.get() == null ? Object.class.getName()
-                : String.valueOf(signature.get());
+        return String.valueOf(signature);
     }
 
     private static TypeModel only(List<TypeModel> types) {

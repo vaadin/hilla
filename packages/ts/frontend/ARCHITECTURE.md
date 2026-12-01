@@ -117,6 +117,12 @@ Atmosphere reconnects on its own every 5 seconds, practically forever.
 Outside a browser (`VAADIN_BROWSER_ENVIRONMENT`), Atmosphere is not loaded and
 no connection is made.
 
+Atmosphere closes the connection on `pagehide`, which ends its subscriptions
+on the server. A page restored from the back/forward cache would show data that
+no longer updates, so once a `FluxConnection` exists, a `pageshow` with
+`persisted` set reloads the page, as Flow does. Pages that never create a
+`FluxConnection` (only endpoint calls) are restored from the cache as they are.
+
 The connection `State` is `ACTIVE`, `RECONNECTING` or `INACTIVE`, and a
 `state-changed` event reports when it becomes active or inactive. A message
 sent while the state is `INACTIVE`, or before the socket exists, is queued and
@@ -183,10 +189,14 @@ same access check and parameter handling as a call. It then subscribes to the
 - On completion, `complete` is sent; on an error, `error` with the message
   `Exception in Flux`, and the exception is logged. Both remove the
   subscription first.
-- A missing endpoint or method, a failed access check, or parameters that
-  can't be read is an `error` with no `Flux` subscribed. An
-  `EndpointException` (including a failed parameter validation) is not caught:
-  the client gets no reply, and the subscription stays `CONNECTING`.
+- A missing endpoint or method, or one that doesn't return a `Flux` or an
+  `EndpointSubscription`, is an `error` with a fixed message. A failed access
+  check, parameters that can't be read or fail validation, or another
+  `EndpointException` thrown while subscribing is an `error` with the
+  exception message. In both cases no `Flux` is subscribed.
+- Any other exception thrown while subscribing, such as a `@Nullable` method
+  returning `null`, is logged and sent as an `error` with the message
+  `Exception in endpoint`, without the details.
 - A second `subscribe` with an id already in use is logged and ignored, with
   no reply, so the subscription using that id is not affected.
 
@@ -216,8 +226,15 @@ it before anything else is sent:
   the browser navigate. When the logout fails, it retries with the token from
   a freshly loaded page, and as a last resort clears the token. It always
   removes the JWT cookie of stateless authentication.
-- `InvalidSessionMiddleware` calls back on a `401`, and retries the call with
-  the token the callback's login returned.
+- `InvalidSessionMiddleware` calls back on a `401`. When the callback
+  resolves with a successful login, it retries the call with the current CSRF
+  headers from `csrfInfoSource`, which `login` has updated, and with the
+  result's `token`, if any, as the Vaadin CSRF token. The `token` wins over
+  a current header of the same name, such as Spring's default
+  `X-CSRF-TOKEN`, so a custom callback that logs in without `login`, leaving
+  `csrfInfoSource` stale, still gets its `token` sent. It does not retry
+  when the callback made `login` or `logout` reload the page with their
+  default navigation, that is, without a `navigate` option.
 
 Both helpers reload the page by default afterwards. An application that
 navigates without a reload keeps the open push connection, with the CSRF
