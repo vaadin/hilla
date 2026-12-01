@@ -106,6 +106,21 @@ public class InternalSignalTest {
     }
 
     @Test
+    public void endOfReplacedSubscription_doesNotEndTheNewSubscription() {
+        var signal = new InternalSignal(new SharedNumberSignal(0.0), mapper);
+        var old = signal.subscribe(CLIENT_ID).subscribe();
+        var received = collect(signal, CLIENT_ID);
+
+        // The client subscribed again with the same id before the end of its
+        // previous subscription was processed
+        old.dispose();
+        signal.submit(CLIENT_ID, incrementCommand(Id.ZERO.asBase64(), 2));
+
+        assertEquals(2, received.size());
+        assertTrue(received.get(1).get("accepted").asBoolean());
+    }
+
+    @Test
     public void serverOriginatedCommand_isEmittedToSubscribers() {
         var numberSignal = new SharedNumberSignal(0.0);
         var signal = new InternalSignal(numberSignal, mapper);

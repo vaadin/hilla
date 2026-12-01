@@ -43,6 +43,7 @@ public class SecureSignalsRegistry {
     }
 
     private final Map<String, EndpointMethod> endpointMethods = new HashMap<>();
+    private final Map<String, Integer> subscriptionCounts = new HashMap<>();
     private final SignalsRegistry delegate;
     private final EndpointInvoker invoker;
     private final ObjectMapper objectMapper;
@@ -71,7 +72,33 @@ public class SecureSignalsRegistry {
                 new InternalSignal(signal, objectMapper));
     }
 
+    /**
+     * Records a new subscription of the given client signal. The registration
+     * of the client signal is kept until each of its subscriptions has ended
+     * with {@link #unsubscribe(String)}, so that the end of a previous
+     * subscription that is processed late doesn't remove the registration that
+     * a new subscription uses.
+     *
+     * @param clientSignalId
+     *            the client signal id
+     */
+    public synchronized void subscribe(String clientSignalId) {
+        subscriptionCounts.merge(clientSignalId, 1, Integer::sum);
+    }
+
+    /**
+     * Ends a subscription of the given client signal, and removes the
+     * registration of the client signal when it was the last one.
+     *
+     * @param clientSignalId
+     *            the client signal id
+     */
     public synchronized void unsubscribe(String clientSignalId) {
+        Integer remaining = subscriptionCounts.computeIfPresent(clientSignalId,
+                (id, count) -> count > 1 ? count - 1 : null);
+        if (remaining != null) {
+            return;
+        }
         var endpointMethodInfo = endpointMethods.get(clientSignalId);
         if (endpointMethodInfo == null) {
             return;

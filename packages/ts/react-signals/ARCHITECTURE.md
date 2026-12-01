@@ -231,13 +231,19 @@ The server code is in
   later `subscribe` and `update`, checks access again.
 - `SignalsRegistry` maps each client signal id to one `InternalSignal` per
   server signal tree. Clients that subscribe to the same server signal share
-  it. Unsubscribing removes the client's mapping.
+  it. `SecureSignalsRegistry` counts the subscriptions of each client signal
+  id and removes the client's mapping only when the last one ends. A client
+  that cancels a subscription and subscribes again with the same id may have
+  the end of the old subscription processed after the new one has started,
+  and that must not remove the new one.
 - `InternalSignal` wraps the Flow `SignalTree` of the signal.
 
 On subscribe, `InternalSignal` adds a sink for the client, starts listening to
 the tree's processed commands when it is the first subscriber, and sends a
-`snapshot` of the confirmed nodes. When the last subscriber goes, it stops
-listening.
+`snapshot` of the confirmed nodes. When a subscription ends, its sink is
+removed only if no newer subscription of the same client has replaced it.
+When the last subscriber goes, it stops listening. A rejection for a client
+that is no longer subscribed is dropped.
 
 On update, it reads the command, remembers the client's JSON and client
 signal id by command id, and commits the command to the tree, under the

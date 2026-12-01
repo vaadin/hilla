@@ -68,13 +68,13 @@ public class SignalsHandler {
         }
         try {
             var signal = registry.get(clientSignalId);
-            if (signal != null) {
-                return signal.subscribe(clientSignalId).doFinally(
-                        (event) -> registry.unsubscribe(clientSignalId));
+            if (signal == null) {
+                registry.register(clientSignalId, providerEndpoint,
+                        providerMethod, body);
+                signal = registry.get(clientSignalId);
             }
-            registry.register(clientSignalId, providerEndpoint, providerMethod,
-                    body);
-            return registry.get(clientSignalId).subscribe(clientSignalId)
+            registry.subscribe(clientSignalId);
+            return signal.subscribe(clientSignalId)
                     .doFinally((event) -> registry.unsubscribe(clientSignalId));
         } catch (Exception e) {
             return Flux.error(e);

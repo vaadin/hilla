@@ -97,7 +97,9 @@ public class InternalSignal {
             tree.getLock().lock();
             try {
                 getLogger().debug("Unsubscribing from Signal...");
-                subscribers.remove(clientSignalId);
+                // A new subscription with the same client signal id may have
+                // replaced this one already, and it has to be kept
+                subscribers.remove(clientSignalId, sink);
                 if (subscribers.isEmpty()) {
                     getLogger().debug(
                             "No more subscribers, canceling tree subscription");
