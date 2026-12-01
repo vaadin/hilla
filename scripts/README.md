@@ -96,8 +96,7 @@ root, with one `package-lock.json`, installs them all against the packages
 being built. Otherwise each application would do its own deep install when
 Flow runs `npm install` in it, slowly and with versions of its own.
 `build:prepare` deletes the `node_modules` of the test applications so that
-none keeps a stale nested install. `endpoints-maven-engine` is left out of
-the workspaces: it installs on its own, from its own `package.json`.
+none keeps a stale nested install.
 
 Flow still edits the `package.json` of a test application when it runs, so
 those files change in CI. [`updateLockFiles.cjs`](updateLockFiles.cjs)
