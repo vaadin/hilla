@@ -27,6 +27,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Parameter;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
@@ -36,6 +37,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -183,11 +185,6 @@ class ExplicitNullableTypeCheckerHelper {
 
         if (Void.class.isAssignableFrom(clazz)) {
             // Corner case: explicit Void parameter
-            return null;
-        }
-
-        if (annotatedTypes.stream()
-                .anyMatch(ExplicitNullableTypeChecker::isNullable)) {
             return null;
         }
 
@@ -394,13 +391,35 @@ class ExplicitNullableTypeCheckerHelper {
             Field field = readMethod.getDeclaringClass().getDeclaredField(name);
             return (!Modifier.isStatic(field.getModifiers())
                     && !Modifier.isTransient(field.getModifiers())
-                    && isRequired(field, requiredByContext)
+                    && isPropertyRequired(field, propertyDescriptor,
+                            requiredByContext)
                     && !field.isAnnotationPresent(JsonIgnore.class));
         } catch (NoSuchFieldException e) {
             getLogger().error("Unexpected missing declared field in Java Bean",
                     e);
             return false;
         }
+    }
+
+    /**
+     * Checks if a property is required, based on the annotations of its field,
+     * getter and setter, the same way as in the generated TypeScript.
+     */
+    private boolean isPropertyRequired(Field field,
+            PropertyDescriptor propertyDescriptor, boolean requiredByContext) {
+        if (field.getType().isPrimitive()) {
+            return true;
+        }
+
+        Method writeMethod = propertyDescriptor.getWriteMethod();
+        Parameter writeParameter = writeMethod != null
+                ? writeMethod.getParameters()[0]
+                : null;
+        return isRequired(Stream
+                .of(field, propertyDescriptor.getReadMethod(), writeParameter)
+                .filter(Objects::nonNull).flatMap(
+                        ExplicitNullableTypeChecker::getNullabilityAnnotations),
+                requiredByContext);
     }
 
 }

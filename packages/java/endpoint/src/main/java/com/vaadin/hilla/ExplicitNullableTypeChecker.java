@@ -89,7 +89,9 @@ public class ExplicitNullableTypeChecker {
     /**
      * Checks if a node with the given annotations, collected from all the
      * places that declare it, should be required (not nullable) in the
-     * generated Typescript code.
+     * generated Typescript code. As in the generator, a nonnull annotation
+     * takes precedence over a nullable one, which takes precedence over the
+     * context.
      *
      * @param annotations
      *            the annotations of the node
@@ -99,11 +101,14 @@ public class ExplicitNullableTypeChecker {
      */
     static boolean isRequired(Stream<Annotation> annotations,
             boolean requiredByContext) {
-        if (requiredByContext) {
-            return !hasAnnotation(annotations, NULLABLE_ANNOTATION_NAME);
+        List<Annotation> annotationList = annotations.toList();
+        if (hasAnnotation(annotationList.stream(), NONNULL_ANNOTATION_NAME)) {
+            return true;
         }
-
-        return hasAnnotation(annotations, NONNULL_ANNOTATION_NAME);
+        if (hasAnnotation(annotationList.stream(), NULLABLE_ANNOTATION_NAME)) {
+            return false;
+        }
+        return requiredByContext;
     }
 
     /**
@@ -123,20 +128,6 @@ public class ExplicitNullableTypeChecker {
         }
 
         return hasAnnotation(annotations, NONNULL_ANNOTATION_NAME);
-    }
-
-    /**
-     * Checks if the given annotated type is explicitly marked nullable with a
-     * type-use annotation, e.g. the item type in
-     * {@code List<@Nullable String>}.
-     *
-     * @param annotatedType
-     *            the annotated type to check
-     * @return {@code true} if the type is annotated nullable
-     */
-    static boolean isNullable(AnnotatedType annotatedType) {
-        return hasAnnotation(Stream.of(annotatedType.getAnnotations()),
-                NULLABLE_ANNOTATION_NAME);
     }
 
     private static boolean hasAnnotation(List<AnnotationExpr> annotations,
