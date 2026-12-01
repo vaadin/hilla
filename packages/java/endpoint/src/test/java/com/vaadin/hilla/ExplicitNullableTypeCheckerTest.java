@@ -574,6 +574,60 @@ public class ExplicitNullableTypeCheckerTest {
     }
 
     @Test
+    public void should_SkipProperty_When_JsonIgnored() {
+        NullMarkedProperties properties = new NullMarkedProperties();
+        properties.setIgnoredOnField(null);
+        Assert.assertNull("Property ignored on the field should not be checked",
+                checkNullMarkedProperties(properties));
+
+        properties = new NullMarkedProperties();
+        properties.setIgnoredOnGetter(null);
+        Assert.assertNull(
+                "Property ignored on the getter should not be checked",
+                checkNullMarkedProperties(properties));
+
+        properties = new NullMarkedProperties();
+        properties.setIgnoredOnSetter(null);
+        Assert.assertNull(
+                "Property ignored on the setter should not be checked",
+                checkNullMarkedProperties(properties));
+
+        properties = new NullMarkedProperties();
+        properties.setIgnoredOnGetterIncludedOnSetter(null);
+        Assert.assertNull(
+                "Property ignored on the getter and only included on the "
+                        + "setter should not be checked",
+                checkNullMarkedProperties(properties));
+    }
+
+    @Test
+    public void should_CheckProperty_When_JsonPropertyOverridesJsonIgnore() {
+        NullMarkedProperties properties = new NullMarkedProperties();
+        properties.setIgnoredOnFieldIncludedOnGetter(null);
+        assertPropertyChecked(properties, "ignoredOnFieldIncludedOnGetter");
+
+        properties = new NullMarkedProperties();
+        properties.setIgnoredOnSetterIncludedOnGetter(null);
+        assertPropertyChecked(properties, "ignoredOnSetterIncludedOnGetter");
+
+        properties = new NullMarkedProperties();
+        properties.setIgnoredOnGetterIncludedOnField(null);
+        assertPropertyChecked(properties, "ignoredOnGetterIncludedOnField");
+
+        properties = new NullMarkedProperties();
+        properties.setNotIgnoredOnGetter(null);
+        assertPropertyChecked(properties, "notIgnoredOnGetter");
+    }
+
+    private void assertPropertyChecked(NullMarkedProperties properties,
+            String propertyName) {
+        String error = checkNullMarkedProperties(properties);
+        Assert.assertNotNull(propertyName + " should be checked", error);
+        Assert.assertTrue(error,
+                error.contains("property '" + propertyName + "'"));
+    }
+
+    @Test
     public void should_FollowGetterAndSetterAnnotations_When_RequiredByNonNullApiPackage() {
         NonNullApiProperties properties = new NonNullApiProperties();
         properties.setNullableGetter(null);
