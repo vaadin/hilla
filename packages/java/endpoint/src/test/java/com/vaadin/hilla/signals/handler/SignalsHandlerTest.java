@@ -26,6 +26,7 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.Mockito;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import reactor.core.publisher.Flux;
 import reactor.test.StepVerifier;
 import tools.jackson.databind.JsonNode;
@@ -58,6 +59,16 @@ public class SignalsHandlerTest {
     public void setUp() {
         signalsRegistry = Mockito.mock(SecureSignalsRegistry.class);
         signalsHandler = new SignalsHandler(signalsRegistry);
+    }
+
+    @Test
+    public void should_beCreatedBySpring_when_noSignalsRegistryBean() {
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.registerBean(SignalsHandler.class);
+            context.refresh();
+
+            assertNotNull(context.getBean(SignalsHandler.class));
+        }
     }
 
     @Test
