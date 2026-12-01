@@ -28,6 +28,7 @@ import org.springframework.aot.hint.MemberCategory;
 import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.RuntimeHintsRegistrar;
 import org.springframework.aot.hint.TypeReference;
+import org.springframework.util.ClassUtils;
 
 import com.vaadin.flow.router.MenuData;
 import com.vaadin.flow.server.menu.AvailableViewInfo;
@@ -89,8 +90,12 @@ public class HillaHintsRegistrar implements RuntimeHintsRegistrar {
         var configuration = new EngineAutoConfiguration.Builder()
                 .withDefaultAnnotations().build();
 
+        // Spring passes no loader where the default one is meant
+        var loader = classLoader != null ? classLoader
+                : ClassUtils.getDefaultClassLoader();
+
         registerEndpointTypes(hints, configuration,
-                browserCallables(classLoader, configuration));
+                browserCallables(loader, configuration));
     }
 
     /**

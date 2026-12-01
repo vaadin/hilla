@@ -172,6 +172,19 @@ public class HillaHintsRegistrarTest {
                         + registered);
     }
 
+    @Test
+    public void should_UseTheDefaultLoaderWhenSpringPassesNone() {
+        var hints = new RuntimeHints();
+
+        new HillaHintsRegistrar().registerHints(hints, null);
+
+        var registered = registeredTypes(hints);
+
+        assertTrue(registered.contains(HintedEndpoint.class.getName()),
+                "The endpoints of the default loader are registered: "
+                        + registered);
+    }
+
     private static List<String> registeredTypes(RuntimeHints hints) {
         return hints.reflection().typeHints()
                 .map(hint -> hint.getType().getName())
