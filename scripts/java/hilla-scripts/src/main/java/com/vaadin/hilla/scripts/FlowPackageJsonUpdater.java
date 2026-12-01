@@ -22,7 +22,6 @@ import java.nio.file.Path;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.core.JsonPointer;
@@ -82,10 +81,10 @@ public class FlowPackageJsonUpdater {
         var name = String.join("/", FRONTEND_RESOURCES_PATH, "dependencies", id,
                 "package.json");
         var resource = getClass().getClassLoader().getResource(name);
-        try {
-            assert resource != null;
+        assert resource != null;
+        try (var stream = resource.openStream()) {
             var flowPackageJsonTree = JacksonUtils.readTree(
-                    IOUtils.toString(resource, StandardCharsets.UTF_8));
+                    new String(stream.readAllBytes(), StandardCharsets.UTF_8));
             Stream.of(DEPENDENCIES, DEV_DEPENDENCIES).forEach((section) -> {
                 // NOTE: Some dependencies are devDependencies in Hilla,
                 // such as "react". Hence we update at "devDependencies".
