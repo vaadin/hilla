@@ -137,8 +137,9 @@ rejected, a `reason` (`handleCommand`):
   `lastUpdate`, is settled and dropped: it was processed while this client
   wasn't subscribed, so its own confirmation never arrives.
 - An accepted command that doesn't apply to `#confirmed` means that the client
-  tree no longer matches the server. The client logs a warning and subscribes
-  again to get a fresh snapshot.
+  tree no longer matches the server. The client logs a warning and, if the
+  signal is still watched or a command waits, subscribes again to get a fresh
+  snapshot.
 
 When the `update` call itself fails, the command is dropped as if it were
 rejected, and the failure is set as `error`. When the subscription fails, all
@@ -206,9 +207,14 @@ in `#outbox` and are already visible through `nodes`.
 
 When the push connection is lost, the subscription is made again
 (`onSubscriptionLost` returns `resubscribe`), commands wait for the new
-snapshot again, and the snapshot settles the commands it already contains. A
-command processed during the gap whose `lastUpdate` has since been
-overwritten by another command can't be recognised, and stays pending.
+snapshot again, and the snapshot settles the commands it already contains.
+When the server completes the subscription, a new one is made if the signal is
+still watched or a command waits. The client can't recognise every command
+that the server processed in the gap, though: one that was rejected, one that
+changed no node (such as a failed condition or clearing an empty node), and
+one whose `lastUpdate` another command has overwritten since. Such a command
+stays pending, and keeps the subscription open, until the signal is created
+again.
 
 ## The server side
 

@@ -106,6 +106,13 @@ describe('@vaadin/hilla-react-signals', () => {
         expect(applyCommand(tree, createValueCondition(ROOT, { name: 'Alice' }))).to.equal(tree);
         expect(applyCommand(tree, createValueCondition(ROOT, { name: 'Bob' }))).to.be.null;
       });
+
+      it('should compare a missing value as null', () => {
+        const tree = emptyTree();
+
+        expect(applyCommand(tree, createValueCondition(ROOT, null))).to.equal(tree);
+        expect(applyCommand(tree, createValueCondition(ROOT, 0))).to.be.null;
+      });
     });
 
     describe('list commands', () => {
@@ -213,6 +220,14 @@ describe('@vaadin/hilla-react-signals', () => {
 
         expect(applyCommand(tree, createAdoptAtCommand(child.commandId, parent.commandId, ListPosition.last()))).to.be
           .null;
+        const adoptAs: AdoptAsCommand = {
+          commandId: 'adopt-as',
+          '@type': 'as',
+          targetNodeId: child.commandId,
+          childId: parent.commandId,
+          key: 'key',
+        };
+        expect(applyCommand(tree, adoptAs)).to.be.null;
       });
     });
 
@@ -274,23 +289,38 @@ describe('@vaadin/hilla-react-signals', () => {
       });
 
       it('should track the command that last updated a node', () => {
-        const set = createSetCommand(ROOT, 'value');
-        const insert = createInsertCommand(ROOT, 'Alice', ListPosition.last());
-        const tree = apply(emptyTree(), set, insert);
-        const check = (targetNodeId: string, expectedLastUpdate: string) => {
+        const lastUpdateOf = (tree: NodeTree, targetNodeId: string, expectedLastUpdate: string) => {
           const condition: LastUpdateCondition = {
             commandId: 'last',
             '@type': 'last',
             targetNodeId,
             expectedLastUpdate,
           };
-          return applyCommand(tree, condition);
+          return applyCommand(tree, condition) === tree;
         };
 
+        const set = createSetCommand(ROOT, 'value');
+        const parent = createInsertCommand(ROOT, 'Parent', ListPosition.last());
+        const child = createInsertCommand(parent.commandId, 'Child', ListPosition.last());
+        let tree = apply(emptyTree(), set, parent, child);
+
         // Inserting a child updates the parent as well
-        expect(check(ROOT, insert.commandId)).to.equal(tree);
-        expect(check(ROOT, set.commandId)).to.be.null;
-        expect(check(insert.commandId, insert.commandId)).to.equal(tree);
+        expect(lastUpdateOf(tree, ROOT, parent.commandId)).to.be.true;
+        expect(lastUpdateOf(tree, ROOT, set.commandId)).to.be.false;
+        expect(lastUpdateOf(tree, parent.commandId, child.commandId)).to.be.true;
+        expect(lastUpdateOf(tree, child.commandId, child.commandId)).to.be.true;
+
+        // Moving a child updates both parents but not the child itself
+        const move = createAdoptAtCommand(ROOT, child.commandId, ListPosition.last());
+        tree = apply(tree, move);
+        expect(lastUpdateOf(tree, ROOT, move.commandId)).to.be.true;
+        expect(lastUpdateOf(tree, parent.commandId, move.commandId)).to.be.true;
+        expect(lastUpdateOf(tree, child.commandId, child.commandId)).to.be.true;
+
+        // Removing a child updates its parent
+        const remove = createRemoveCommand(child.commandId, ROOT);
+        tree = apply(tree, remove);
+        expect(lastUpdateOf(tree, ROOT, remove.commandId)).to.be.true;
       });
 
       it('should remove the nodes of a scope owner', () => {

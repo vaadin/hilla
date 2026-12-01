@@ -293,7 +293,17 @@ export class SignalTree {
         return 'resubscribe' as ActionOnLostSubscription;
       })
       .onNext((command: SignalCommand) => this.handleCommand(command))
+      .onComplete(() => this.#handleSubscriptionComplete())
       .onError((message: string) => this.#handleSubscriptionError(new Error(message)));
+  }
+
+  #handleSubscriptionComplete(): void {
+    // The server has ended the subscription, so commands can't be sent
+    // through it anymore. A new subscription is needed if the signal is still
+    // in use.
+    this.connection.disconnect();
+    this.#ready = false;
+    this.#connectIfNeeded();
   }
 
   #handleSubscriptionError(reason: Error): void {
@@ -313,8 +323,15 @@ export class SignalTree {
   }
 
   #reconnect(): void {
-    if (this.connection.isConnected()) {
-      this.connection.disconnect();
+    this.connection.disconnect();
+    this.#ready = false;
+    // Without watchers or waiting commands, the next subscription loads the
+    // state anyway
+    this.#connectIfNeeded();
+  }
+
+  #connectIfNeeded(): void {
+    if (this.#watched || this.#unconfirmed.peek().length > 0) {
       this.#connect();
     }
   }

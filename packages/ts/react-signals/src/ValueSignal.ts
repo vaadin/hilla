@@ -14,8 +14,8 @@ export class ValueSignal<T> extends FullStackSignal<T> {
   /**
    * Creates a signal for the value provided by an endpoint method.
    *
-   * @param defaultValue - The value to use while the server hasn't sent any
-   * value. A `null` value from the server is shown as `null`.
+   * @param defaultValue - The value to use until the server has sent the
+   * current value. A `null` value from the server is shown as `null`.
    * @param config - The description of the endpoint method that provides the
    * signal
    */

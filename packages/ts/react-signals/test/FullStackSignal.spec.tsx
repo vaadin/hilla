@@ -6,9 +6,14 @@ import chaiLike from 'chai-like';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
 import { afterEach, beforeEach, chai, describe, expect, it } from 'vitest';
-import type { SignalCommand } from '../src/commands.js';
-import { createSetCommand, createSnapshotCommand } from '../src/commands.js';
-import { effect, NumberSignal } from '../src/index.js';
+import type { Node, SignalCommand } from '../src/commands.js';
+import {
+  createIncrementCommand,
+  createSetCommand,
+  createSnapshotCommand,
+  createTransactionCommand,
+} from '../src/commands.js';
+import { effect, ListSignal, NumberSignal } from '../src/index.js';
 import { createSubscriptionStub, nextFrame, simulateReceivedChange, subscribeToSignalViaEffect } from './utils.js';
 
 chai.use(sinonChai);
@@ -355,18 +360,19 @@ describe('@vaadin/hilla-react-signals', () => {
         onNext(command);
       }
 
+      function rootNode(): Node {
+        return {
+          '@type': 'd',
+          parent: null,
+          lastUpdate: null,
+          scopeOwner: null,
+          listChildren: [],
+          mapChildren: {},
+        };
+      }
+
       function serverSnapshot(value: number, lastUpdate: string | null = null): SignalCommand {
-        return createSnapshotCommand({
-          '': {
-            '@type': 'd',
-            parent: null,
-            lastUpdate,
-            scopeOwner: null,
-            value,
-            listChildren: [],
-            mapChildren: {},
-          },
-        });
+        return createSnapshotCommand({ '': { ...rootNode(), lastUpdate, value } });
       }
 
       let lastSeen: number | undefined;
@@ -447,6 +453,7 @@ describe('@vaadin/hilla-react-signals', () => {
 
         // Watching again gets the server's state, which contains the change
         watch();
+        expect(client.subscribe).to.have.been.calledTwice;
         receive(serverSnapshot(1, increment.commandId));
         expect(lastSeen).to.equal(1);
       });
@@ -466,6 +473,41 @@ describe('@vaadin/hilla-react-signals', () => {
         expect(signal.value).to.equal(1);
       });
 
+      it('should settle a command that created a node in the snapshot of a restored subscription', async () => {
+        const list = new ListSignal<string>({ client, endpoint: 'TestEndpoint', method: 'testMethod' });
+        list.tree.nodes.subscribe(() => {});
+        receive(createSnapshotCommand({ '': rootNode() }));
+        const { result } = list.insertLast('Alice');
+        const insert = sentCommand();
+
+        const [onSubscriptionLost] = subscription.onSubscriptionLost.lastCall.args;
+        onSubscriptionLost();
+        receive(
+          createSnapshotCommand({
+            '': { ...rootNode(), lastUpdate: 'later', listChildren: [insert.commandId] },
+            [insert.commandId]: { ...rootNode(), parent: '', lastUpdate: 'later', value: 'Alicia' },
+          }),
+        );
+
+        await expect(result).to.be.fulfilled;
+        expect(list.pending.value).to.be.false;
+        expect(list.value.map((entry) => entry.value)).to.deep.equal(['Alicia']);
+      });
+
+      it('should settle a transaction when the snapshot contains one of its commands', async () => {
+        watch();
+        receive(serverSnapshot(0));
+        const increment = createIncrementCommand('', 1);
+        const { result } = signal.tree.submit(createTransactionCommand([increment]));
+
+        const [onSubscriptionLost] = subscription.onSubscriptionLost.lastCall.args;
+        onSubscriptionLost();
+        receive(serverSnapshot(1, increment.commandId));
+
+        await expect(result).to.be.fulfilled;
+        expect(signal.value).to.equal(1);
+      });
+
       it('should hold back commands while the subscription is restored', () => {
         watch();
         receive(serverSnapshot(0));
@@ -474,7 +516,34 @@ describe('@vaadin/hilla-react-signals', () => {
         onSubscriptionLost();
         signal.incrementBy(1);
         expect(client.call).not.to.have.been.called;
+        // A command that waits is still visible
+        expect(signal.value).to.equal(1);
 
+        receive(serverSnapshot(0));
+        expect(client.call).to.have.been.calledOnce;
+      });
+
+      it('should unsubscribe when sending a change made while unwatched fails', async () => {
+        client.call.rejects(new Error('Network error'));
+        const { result } = signal.incrementBy(1);
+        receive(serverSnapshot(0));
+
+        await expect(result).to.be.rejectedWith('Network error');
+        expect(subscription.cancel).to.have.been.calledOnce;
+        expect(signal.pending.value).to.be.false;
+      });
+
+      it('should subscribe again when the server completes the subscription of a watched signal', () => {
+        watch();
+        receive(serverSnapshot(0));
+
+        const [onComplete] = subscription.onComplete.lastCall.args;
+        onComplete();
+        expect(client.subscribe).to.have.been.calledTwice;
+
+        // Commands wait for the snapshot of the new subscription
+        signal.incrementBy(1);
+        expect(client.call).not.to.have.been.called;
         receive(serverSnapshot(0));
         expect(client.call).to.have.been.calledOnce;
       });
