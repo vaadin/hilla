@@ -67,14 +67,9 @@ public class SignalsHandler {
                     String.format(FEATURE_FLAG_ERROR_MESSAGE));
         }
         try {
-            var signal = registry.get(clientSignalId);
-            if (signal != null) {
-                return signal.subscribe(clientSignalId).doFinally(
-                        (event) -> registry.unsubscribe(clientSignalId));
-            }
-            registry.register(clientSignalId, providerEndpoint, providerMethod,
-                    body);
-            return registry.get(clientSignalId).subscribe(clientSignalId)
+            var signal = registry.subscribe(clientSignalId, providerEndpoint,
+                    providerMethod, body);
+            return signal.subscribe(clientSignalId)
                     .doFinally((event) -> registry.unsubscribe(clientSignalId));
         } catch (Exception e) {
             return Flux.error(e);
