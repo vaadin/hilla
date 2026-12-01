@@ -208,12 +208,13 @@ jobs:
     timeout-minutes: 25
     env:
       # A run triggered by Dependabot is given the Dependabot secret store
-      # instead of the Actions one, so this secret is empty there and Codecov
+      # instead of the Actions one, so CODECOV_TOKEN is empty there and Codecov
       # rejects the upload. The secrets context cannot be read from an if:
-      # condition, but env can, so the token is bound here and the upload is
-      # skipped without it. To get coverage for Dependabot PRs, CODECOV_TOKEN
-      # must also be a Dependabot secret.
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      # condition, so only whether the token exists is exposed here, and the
+      # upload is skipped without it. The token itself stays out of the
+      # environment of the build and test steps. To get coverage for
+      # Dependabot PRs, CODECOV_TOKEN must also be a Dependabot secret.
+      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
 
     steps:
       - name: Checkout Project Code
@@ -242,15 +243,15 @@ jobs:
           fi
           echo "COVFILES=$COVFILES" >> $GITHUB_ENV
       - name: Skip Codecov upload without a token
-        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.CODECOV_TOKEN == '' }}
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.HAS_CODECOV_TOKEN != 'true' }}
         run: |
           echo "⏭️ **CODECOV_TOKEN** is not available to this run, skipping the coverage upload" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Send Coverage to Codecov
-        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.CODECOV_TOKEN != '' }}
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.HAS_CODECOV_TOKEN == 'true' }}
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
         with:
-          token: ${{ env.CODECOV_TOKEN }}
+          token: ${{ secrets.CODECOV_TOKEN }}
           files: ${{ env.COVFILES }}
           flags: unittests
           fail_ci_if_error: true
@@ -263,13 +264,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 25
     env:
-      # A run triggered by Dependabot is given the Dependabot secret store
-      # instead of the Actions one, so this secret is empty there and Codecov
-      # rejects the upload. The secrets context cannot be read from an if:
-      # condition, but env can, so the token is bound here and the upload is
-      # skipped without it. To get coverage for Dependabot PRs, CODECOV_TOKEN
-      # must also be a Dependabot secret.
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      # See Test Java.
+      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
 
     steps:
       - name: Install Chrome
@@ -300,15 +296,15 @@ jobs:
           COVFILES=$(find packages/ts -wholename '*/.coverage/lcov.info' | tr '\n' ',' | sed '$s/,$//')
           echo "COVFILES=$COVFILES" >> $GITHUB_ENV
       - name: Skip Codecov upload without a token
-        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.CODECOV_TOKEN == '' }}
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.HAS_CODECOV_TOKEN != 'true' }}
         run: |
           echo "⏭️ **CODECOV_TOKEN** is not available to this run, skipping the coverage upload" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Send Coverage to Codecov
-        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.CODECOV_TOKEN != '' }}
+        if: ${{ github.repository == 'vaadin/hilla' && !github.event.pull_request.head.repo.fork && env.HAS_CODECOV_TOKEN == 'true' }}
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7
         with:
-          token: ${{ env.CODECOV_TOKEN }}
+          token: ${{ secrets.CODECOV_TOKEN }}
           files: ${{ env.COVFILES }}
           flags: unittests
           fail_ci_if_error: true
