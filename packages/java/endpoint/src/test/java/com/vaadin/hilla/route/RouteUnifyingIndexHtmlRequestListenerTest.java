@@ -23,6 +23,8 @@ import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,7 +33,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.sun.security.auth.UserPrincipal;
-import org.apache.commons.io.FileUtils;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.jsoup.nodes.DataNode;
@@ -411,7 +412,8 @@ public class RouteUnifyingIndexHtmlRequestListenerTest {
             throws IOException {
         try (InputStream routes = RouteUnifyingIndexHtmlRequestListenerTest.class
                 .getResourceAsStream(jsonFile)) {
-            FileUtils.copyInputStreamToFile(routes, clientFiles);
+            Files.copy(routes, clientFiles.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
