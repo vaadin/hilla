@@ -60,12 +60,17 @@ jobs:
           # dependencies out of the ones the other workflows restore.
           cache-version: cherry-pick-v1
 
+      # The settings file reads Maven Central through a mirror, see MAVEN_ARGS
+      # in validation.yml. The action checks out each target branch in the
+      # workspace, so the copy of main is taken out of it first: Maven fails
+      # when -gs names a file that a target branch does not have.
+      - name: Copy Maven settings
+        run: cp .github/maven/settings.xml "$RUNNER_TEMP/maven-settings.xml"
+
       - name: Cherry-pick
         uses: vaadin/github-actions/cherry-pick@dae51f28ce103bdcde199e609ab14e25c39b7887 # main
         env:
-          # Every maintenance branch has this settings file, which reads Maven
-          # Central through a mirror, see MAVEN_ARGS in validation.yml.
-          MAVEN_ARGS: -ntp -B -gs ${{ github.workspace }}/.github/maven/settings.xml
+          MAVEN_ARGS: -ntp -B -gs ${{ runner.temp }}/maven-settings.xml
         with:
           github-token: ${{ secrets.CHERRY_PICK_TOKEN }}
           anthropic-api-key: ${{ secrets.FLOW_ANTHROPIC_API_KEY }}
