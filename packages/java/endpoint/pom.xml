@@ -76,12 +76,6 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- Library dependencies -->
-        <dependency>
-            <groupId>commons-io</groupId>
-            <artifactId>commons-io</artifactId>
-        </dependency>
-
         <!-- Bean Validation implementation -->
         <dependency>
             <groupId>org.hibernate.validator</groupId>
