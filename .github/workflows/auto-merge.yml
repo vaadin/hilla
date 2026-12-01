@@ -46,19 +46,19 @@ concurrency:
 
 jobs:
   auto-merge:
-    # Copies of the repository have none of the tokens.
-    if: github.repository == 'vaadin/hilla'
+    # Switched on together with cherry-pick.yml, see the note there.
+    if: vars.CHERRY_PICK_ENABLED == 'true'
     timeout-minutes: 15
     runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v5
         with:
           repository: vaadin/platform-build-script
           ref: main
           token: ${{ secrets.VAADIN_BOT_TOKEN }}
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
       - name: Auto-merge cherry-pick PRs
