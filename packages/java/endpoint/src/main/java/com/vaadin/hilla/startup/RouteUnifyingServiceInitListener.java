@@ -18,10 +18,10 @@ package com.vaadin.hilla.startup;
 import java.io.IOException;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 
 import com.vaadin.flow.internal.menu.MenuRegistry;

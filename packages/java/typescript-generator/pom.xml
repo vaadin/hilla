@@ -6,7 +6,7 @@
   <parent>
     <groupId>com.vaadin</groupId>
     <artifactId>hilla-project</artifactId>
-    <version>25.4-SNAPSHOT</version>
+    <version>25.5-SNAPSHOT</version>
     <relativePath>../../../pom.xml</relativePath>
   </parent>
 
@@ -18,14 +18,11 @@
 
   <properties>
     <formatter.basedir>${project.parent.basedir}</formatter.basedir>
+    <jpms.module.name>com.vaadin.hilla.parser</jpms.module.name>
   </properties>
 
   <dependencies>
     <!-- Core dependencies from parser-jvm-core and parser-jvm-utils -->
-    <dependency>
-      <groupId>io.github.classgraph</groupId>
-      <artifactId>classgraph</artifactId>
-    </dependency>
     <dependency>
       <groupId>jakarta.annotation</groupId>
       <artifactId>jakarta.annotation-api</artifactId>

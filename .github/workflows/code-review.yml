@@ -28,23 +28,26 @@ jobs:
     # member is reported as CONTRIBUTOR; the org-membership API call in the job
     # is what actually confirms access. PRs opened by the totally-not-ai app
     # (agent-created PRs) are reviewed too: the app is not an org member, so the
-    # job allows it explicitly.
+    # job allows it explicitly. The whole job only runs in vaadin/hilla, so a
+    # copy of this repository that has the organization secrets does not start
+    # reviews of its own.
     if: |
-      (github.event_name == 'issue_comment' &&
-       github.event.issue.pull_request &&
-       github.event.comment.body == '/code-review' &&
-       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)) ||
-      (github.event_name == 'pull_request' &&
-       github.event.action == 'review_requested' &&
-       github.event.requested_reviewer.login == 'vaadin-review-bot') ||
-      (github.event_name == 'pull_request' &&
-       contains(fromJSON('["opened", "ready_for_review"]'), github.event.action) &&
-       github.event.pull_request.draft == false &&
-       !contains(fromJSON('["dependabot[bot]", "vaadin-bot"]'), github.event.pull_request.user.login) &&
-       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"]'), github.event.pull_request.author_association) &&
-       !startsWith(github.event.pull_request.title, 'chore:') &&
-       !startsWith(github.event.pull_request.title, 'chore('))
-    runs-on: ubuntu-latest
+      github.repository == 'vaadin/hilla' &&
+      ((github.event_name == 'issue_comment' &&
+        github.event.issue.pull_request &&
+        github.event.comment.body == '/code-review' &&
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)) ||
+       (github.event_name == 'pull_request' &&
+        github.event.action == 'review_requested' &&
+        github.event.requested_reviewer.login == 'vaadin-review-bot') ||
+       (github.event_name == 'pull_request' &&
+        contains(fromJSON('["opened", "ready_for_review"]'), github.event.action) &&
+        github.event.pull_request.draft == false &&
+        !contains(fromJSON('["dependabot[bot]", "vaadin-bot"]'), github.event.pull_request.user.login) &&
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"]'), github.event.pull_request.author_association) &&
+        !startsWith(github.event.pull_request.title, 'chore:') &&
+        !startsWith(github.event.pull_request.title, 'chore(')))
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     outputs:
@@ -76,7 +79,7 @@ jobs:
     concurrency:
       group: code-review-${{ github.event.issue.number || github.event.pull_request.number }}
       cancel-in-progress: false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       # Required by actions/checkout
       contents: read
@@ -118,7 +121,7 @@ jobs:
       - name: Run code review
         # Pinned to a commit of the shared action's main branch; bump the pin to
         # pick up changes there.
-        uses: vaadin/github-actions/code-review@2a6fabc668c09424c29ca789789e9bf0720de8ee # main
+        uses: vaadin/github-actions/code-review@2c9bd830f448599af76fa9a124360189f4613542 # main
         with:
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
           pr-number: ${{ env.PR_NUMBER }}
