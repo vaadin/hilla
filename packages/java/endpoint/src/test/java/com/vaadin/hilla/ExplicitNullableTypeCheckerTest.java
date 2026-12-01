@@ -35,10 +35,10 @@ import java.util.Optional;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import org.springframework.lang.Nullable;
 
 import com.vaadin.hilla.endpoints.Id;
 import com.vaadin.hilla.nonnullapi.NonNullableEntity;
@@ -564,15 +564,15 @@ public class ExplicitNullableTypeCheckerTest {
         return args;
     }
 
-    public @NonNull List<@org.jspecify.annotations.Nullable String> nullableItemList() {
+    public @NonNull List<@Nullable String> nullableItemList() {
         return null;
     }
 
-    public @org.jspecify.annotations.Nullable String @NonNull [] nullableItemArray() {
+    public @Nullable String @NonNull [] nullableItemArray() {
         return null;
     }
 
-    public @NonNull Map<String, @org.jspecify.annotations.Nullable String> nullableValueMap() {
+    public @NonNull Map<String, @Nullable String> nullableValueMap() {
         return null;
     }
 
@@ -580,7 +580,7 @@ public class ExplicitNullableTypeCheckerTest {
         return null;
     }
 
-    public @NonNull List<List<@org.jspecify.annotations.Nullable String>> nullableItemNestedList() {
+    public @NonNull List<List<@Nullable String>> nullableItemNestedList() {
         return null;
     }
 
@@ -595,7 +595,7 @@ public class ExplicitNullableTypeCheckerTest {
     /**
      * Method for testing
      */
-    @Nullable
+    @org.springframework.lang.Nullable
     public String stringNullable() {
         return "";
     }
@@ -603,7 +603,7 @@ public class ExplicitNullableTypeCheckerTest {
     /**
      * Method for testing
      */
-    public @org.jspecify.annotations.Nullable String stringTypeUseNullable() {
+    public @Nullable String stringTypeUseNullable() {
         return "";
     }
 

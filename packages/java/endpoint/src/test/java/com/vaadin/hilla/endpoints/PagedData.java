@@ -19,14 +19,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-
 import com.vaadin.hilla.EndpointExposed;
 
 @EndpointExposed
 public interface PagedData<T> {
-    default List<@NonNull T> getNonNullablePage(int pageSize, int pageNumber,
-            Map<String, @NonNull T> parameters) {
+    default List<@org.checkerframework.checker.nullness.qual.NonNull T> getNonNullablePage(
+            int pageSize, int pageNumber,
+            Map<String, @org.checkerframework.checker.nullness.qual.NonNull T> parameters) {
         return Collections.emptyList();
     }
 
