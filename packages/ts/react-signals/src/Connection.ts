@@ -1,6 +1,5 @@
 import type { ConnectClient, EndpointRequestInit, Subscription } from '@vaadin/hilla-frontend';
 import type { SignalCommand } from './commands.js';
-import { randomId } from './utils.js';
 
 const ENDPOINT = 'SignalsHandler';
 
@@ -35,26 +34,17 @@ export type ServerConnectionConfig = Readonly<{
  * A server connection manager.
  */
 export class Connection {
+  /**
+   * The id that identifies this client to the server.
+   */
+  readonly id: string;
+
   readonly config: ServerConnectionConfig;
-  #id: string;
   #subscription?: Subscription<SignalCommand>;
 
   constructor(id: string, config: ServerConnectionConfig) {
     this.config = config;
-    this.#id = id;
-  }
-
-  /**
-   * The id that identifies this client to the server, for the current
-   * subscription.
-   * <p>
-   * Each subscription after a disconnect gets a new id. The server ends a
-   * subscription by its id, so if the end of a cancelled subscription is
-   * processed after the next subscription has started, it must not end the
-   * new one as well.
-   */
-  get id(): string {
-    return this.#id;
+    this.id = id;
   }
 
   get subscription(): Subscription<SignalCommand> | undefined {
@@ -99,12 +89,7 @@ export class Connection {
   }
 
   disconnect(): void {
-    if (!this.#subscription) {
-      return;
-    }
-
-    this.#subscription.cancel();
+    this.#subscription?.cancel();
     this.#subscription = undefined; // NOSONAR: client state uses undefined, not null
-    this.#id = randomId();
   }
 }

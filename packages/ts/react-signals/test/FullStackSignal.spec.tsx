@@ -548,22 +548,6 @@ describe('@vaadin/hilla-react-signals', () => {
         expect(client.call).to.have.been.calledOnce;
       });
 
-      it('should use a new client signal id for each subscription', () => {
-        watch();
-        receive(serverSnapshot(0));
-        const subscribedId = (index: number) =>
-          (client.subscribe.getCall(index).args[2] as { clientSignalId: string }).clientSignalId;
-
-        const [onComplete] = subscription.onComplete.lastCall.args;
-        onComplete();
-        expect(subscribedId(1)).to.not.equal(subscribedId(0));
-
-        receive(serverSnapshot(0));
-        signal.incrementBy(1);
-        const [, , updateParams] = client.call.firstCall.args;
-        expect(updateParams!.clientSignalId).to.equal(subscribedId(1));
-      });
-
       it('should reject the waiting commands when the subscription fails', async () => {
         const { result } = signal.incrementBy(1);
 
