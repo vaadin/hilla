@@ -139,6 +139,34 @@ public class ListSignalIT extends ChromeBrowserTest {
         waitForItemCount(0);
     }
 
+    @Test
+    public void changesMadeWhileAway_areVisibleAfterNavigatingBack() {
+        addItem("Item A");
+        waitForItemTexts(List.of("Item A"));
+
+        // Leaving the view stops watching the list, which ends its
+        // subscription without reloading the page
+        getDriver().findElement(By.id("leaveLink")).click();
+        waitForElementPresent(By.id("out"));
+
+        switchToWindow(secondWindow);
+        waitForItemTexts(List.of("Item A"));
+        clickFirst("removeBtn");
+        addItem("Item B");
+        waitForItemTexts(List.of("Item B"));
+
+        switchToWindow(firstWindow);
+        getDriver().navigate().back();
+        waitForItemTexts(List.of("Item B"));
+
+        // The new subscription carries this client's changes too
+        addItem("Item C");
+        waitForItemTexts(List.of("Item B", "Item C"));
+
+        switchToWindow(secondWindow);
+        waitForItemTexts(List.of("Item B", "Item C"));
+    }
+
     private void openListView() {
         getDriver().get(getRootURL() + "/SharedListSignal");
         waitForElementPresent(By.id("itemCount"));
@@ -159,6 +187,10 @@ public class ListSignalIT extends ChromeBrowserTest {
     private void waitForItemCount(int count) {
         waitUntil(driver -> $("h3").id("itemCount").getText()
                 .equals("Count: " + count));
+    }
+
+    private void waitForItemTexts(List<String> expected) {
+        waitUntil(driver -> getItemTexts().equals(expected));
     }
 
     private List<String> getItemTexts() {

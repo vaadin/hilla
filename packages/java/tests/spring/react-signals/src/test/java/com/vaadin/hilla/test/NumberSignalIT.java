@@ -115,6 +115,46 @@ public class NumberSignalIT extends ChromeBrowserTest {
         }
     }
 
+    @Test
+    public void incrementsFromTwoClients_areAllCounted() {
+        var firstWindow = getDriver().getWindowHandle();
+        clickButton("reset");
+        waitForCounterFromServer("0");
+
+        getDriver().switchTo().newWindow(WindowType.WINDOW);
+        getDriver().get(getRootURL() + "/SharedNumberSignal");
+        waitForElementPresent(By.id("incrementCounter"));
+        var secondWindow = getDriver().getWindowHandle();
+
+        // Each client clicks without waiting for confirmations, so its own
+        // pending increments are applied on top of the ones of the other
+        // client while they arrive
+        for (int i = 0; i < 10; i++) {
+            clickButton("incrementCounter");
+        }
+        getDriver().switchTo().window(firstWindow);
+        for (int i = 0; i < 10; i++) {
+            clickButton("incrementCounter");
+        }
+
+        waitForCounter("20");
+        waitForCounterFromServer("20");
+        getDriver().switchTo().window(secondWindow);
+        waitForCounter("20");
+    }
+
+    private void waitForCounter(String expected) {
+        waitUntil(driver -> $("span").id("counter").getText().equals(expected));
+    }
+
+    private void waitForCounterFromServer(String expected) {
+        waitUntil(driver -> {
+            clickButton("fetchCounterValue");
+            return $("span").id("counterValueFromServer").getText()
+                    .equals(expected);
+        });
+    }
+
     private double getSharedValue() {
         return Double.parseDouble($("span").id("sharedValue").getText());
     }
