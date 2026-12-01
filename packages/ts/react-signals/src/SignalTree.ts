@@ -316,7 +316,9 @@ export class SignalTree {
   }
 
   /**
-   * Replaces the subscription with a new one, which brings a fresh snapshot.
+   * Drops the current subscription and opens a new one, which brings a fresh
+   * snapshot, if the signal is still watched or a command waits for its
+   * outcome.
    */
   #reconnect(): void {
     this.connection.disconnect();
