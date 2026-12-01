@@ -72,13 +72,11 @@ export class Connection {
     return this.#subscription;
   }
 
+  /**
+   * Sends a command to the server. The outcome of the command arrives through
+   * the subscription, so the caller has to subscribe first.
+   */
   async send(command: SignalCommand, init?: EndpointRequestInit): Promise<void> {
-    const onTheFly = !this.#subscription;
-
-    if (onTheFly) {
-      this.connect();
-    }
-
     await this.config.client.call(
       ENDPOINT,
       'update',
@@ -88,10 +86,6 @@ export class Connection {
       },
       init ?? { mute: true },
     );
-
-    if (onTheFly) {
-      this.disconnect();
-    }
   }
 
   disconnect(): void {

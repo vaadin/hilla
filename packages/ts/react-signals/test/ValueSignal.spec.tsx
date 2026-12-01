@@ -6,7 +6,7 @@ import chaiLike from 'chai-like';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
 import { afterEach, beforeEach, describe, expect, it, chai } from 'vitest';
-import type { SignalCommand, SetCommand } from '../src/commands.js';
+import { createSetCommand, createSnapshotCommand, type SignalCommand, type SetCommand } from '../src/commands.js';
 import type { ServerConnectionConfig } from '../src/FullStackSignal.js';
 import { ValueSignal } from '../src/index.js';
 import { createSubscriptionStub, nextFrame, simulateReceivedChange, subscribeToSignalViaEffect } from './utils.js';
@@ -205,6 +205,31 @@ describe('@vaadin/hilla-react-signals', () => {
       } as unknown as SignalCommand);
 
       expect(valueSignal.value).to.equal('from-snapshot');
+    });
+
+    it('should show a null value from the server instead of the default value', () => {
+      const valueSignal = new ValueSignal<string | null>('default', config);
+      subscribeToSignalViaEffect(valueSignal);
+
+      simulateReceivedChange(
+        subscription,
+        createSnapshotCommand({
+          '': {
+            '@type': 'd',
+            parent: null,
+            lastUpdate: null,
+            scopeOwner: null,
+            value: null,
+            listChildren: [],
+            mapChildren: {},
+          },
+        }),
+      );
+      expect(valueSignal.value).to.be.null;
+
+      simulateReceivedChange(subscription, { ...createSetCommand('', 'set'), accepted: true });
+      simulateReceivedChange(subscription, { ...createSetCommand('', null), accepted: true });
+      expect(valueSignal.value).to.be.null;
     });
   });
 });

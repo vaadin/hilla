@@ -37,8 +37,8 @@ tree, the connection, and the server side.
   in JSX, reading it in `computed`, `effect` or `useSignalEffect` works as for
   any other signal, and the children of a list or a map are signals of their
   own.
-- **Connected only while used.** The subscription to the server is opened when
-  the signal gets its first watcher and closed when it loses the last one.
+- **Connected only while used.** The subscription to the server is open while
+  the signal has watchers or a change waits for the server's answer.
 - **The endpoint method decides who gets the signal.** Subscribing invokes the
   endpoint method with the access check of a regular call, and every later
   command is checked again.
@@ -70,10 +70,12 @@ applications create the signal once, usually at module level.
 ### Nodes
 
 A `NodeTree` ([src/NodeTree.ts](src/NodeTree.ts)) is an immutable map from
-node id to `NodeData`: a value, ordered list children, keyed map children and
-the parent. The root has the id `''`. `snapshotToTree` turns the server's
-nodes into a tree; alias nodes are skipped, since only commands the client
-never sends create them.
+node id to `NodeData`: a value, ordered list children, keyed map children, the
+parent, the id of the command that last changed the node (`lastUpdate`) and
+its scope owner. A node without a `value` property has no value, which is not
+the same as a `null` value. The root has the id `''`. `snapshotToTree` turns
+the server's nodes into a tree; alias nodes are skipped, since only commands
+the client never sends create them.
 
 `applyCommand` returns a new tree, or `null` when the command doesn't apply,
 and mirrors `MutableTreeRevision`:
@@ -86,11 +88,17 @@ and mirrors `MutableTreeRevision`:
   `''` meaning the edge of the list) the way the server does.
 - `put` to an existing key sets the value of the existing child, so the
   child's signal stays the same.
-- `inc` treats a missing value as `0`. `value` and `pos` are conditions: they
-  change nothing and fail when the node doesn't match, with values compared
-  as JSON. A `tx` applies all of its commands or none.
-- `clear` and `remove` drop the subtree; `at` moves a child and keeps its
-  subtree.
+- `inc` treats a missing value as `0`. `value`, `pos`, `key` and `last` are
+  conditions: they change nothing and fail when the node doesn't match, with
+  values compared as JSON. `pos` checks the child's neighbours, not an insert
+  position. A `tx` applies all of its commands or none.
+- `clear` and `remove` drop the subtree; `remove` without an expected parent
+  removes the node from whatever parent it has. `at` and `as` move a child
+  and keep its subtree, and fail when the new parent is inside it.
+- `putAbsent`, `key`, `last`, `as` and `clearOwner` are never sent by the
+  client, but the server can submit them, so the client applies them too.
+- Every change sets `lastUpdate` on the nodes it touches, the same way as on
+  the server.
 
 The command types and their factories are in [src/commands.ts](src/commands.ts);
 the JSON is the same as Flow's `SignalCommand` subtypes, with `@type` as the
@@ -123,11 +131,18 @@ rejected, a `reason` (`handleCommand`):
   and are simply applied.
 - Rejected: the command is removed from the queue, which is the whole revert,
   and its operation is rejected with the reason.
-- A `snapshot` replaces `#confirmed` and leaves the queue alone; the commands
-  in it are replayed on the new state, as on the server.
+- A `snapshot` replaces `#confirmed`, and the commands in the queue are
+  replayed on the new state, as on the server. A queued command that the
+  snapshot already contains, because a node has its id as the node id or as
+  `lastUpdate`, is settled and dropped: it was processed while this client
+  wasn't subscribed, so its own confirmation never arrives.
+- An accepted command that doesn't apply to `#confirmed` means that the client
+  tree no longer matches the server. The client logs a warning and subscribes
+  again to get a fresh snapshot.
 
 When the `update` call itself fails, the command is dropped as if it were
-rejected, and the failure is set as `error`.
+rejected, and the failure is set as `error`. When the subscription fails, all
+waiting commands are rejected with its error.
 
 ### Signals as views of the tree
 
@@ -136,7 +151,8 @@ rejected, and the failure is set as `error`.
 subclass says which part of the tree it shows (`deriveValue`) and which
 commands its methods submit:
 
-- `ValueSignal`: the node's value, or the default while there is none. Setting
+- `ValueSignal`: the node's value, or the default while the node has no
+  value; a `null` from the server stays `null`. Setting
   `value` or calling `set` sends `set`, which overwrites whatever the server
   has (last write wins).
 - `NumberSignal`: `incrementBy` sends `inc`, which is applied to the server's
@@ -153,7 +169,10 @@ around on its own. `ChildSignals` ([src/ChildSignals.ts](src/ChildSignals.ts))
 caches them by node id, so a child keeps its instance across updates for as
 long as its node exists, and is dropped when the node goes. `insertAt` and
 `put` return the signal of the new entry in the operation, usable right away
-because its id is known before the server answers.
+because its id is known before the server answers. When another client puts
+the same new key first, the server updates that client's entry, and the
+signal returned by `put` never gets a value; reading the map by key always
+gives the server's entry.
 
 ## Connecting to the server
 
@@ -171,17 +190,25 @@ The `clientSignalId` is random per `SignalTree`. It names the client side of
 the signal on the server, so every later message is matched to the same
 server signal without repeating the endpoint and parameters.
 
-`SignalTree.nodes` subscribes when it gets its first watcher and cancels the
-subscription when it loses the last one (the `watched` and `unwatched` options
-of `computed`). When the push connection is lost, the subscription is made
-again (`onSubscriptionLost` returns `resubscribe`), and the server answers
-with a fresh snapshot.
+`SignalTree` owns the subscription. It subscribes when `nodes` gets its first
+watcher (the `watched` option of `computed`) or when a command is submitted,
+and cancels the subscription once `nodes` has no watchers and no command waits
+for an answer. A change made while nobody watches the signal is thus
+confirmed or rejected the same way as any other, and a watcher that comes or
+goes while it is in flight shares the same subscription.
 
-A signal can also be changed while nobody watches it. Then `send` subscribes
-for the duration of the call and cancels afterwards. Since no confirmation
-can arrive, the command is confirmed when the call succeeds. If a watcher
-subscribed in the meantime, the snapshot it got already contains the command,
-so the command is only removed from the queue, not applied again.
+The server only sends a command's outcome to the clients that are subscribed
+when it processes the command, and the subscription is registered on the
+server some time after the client asks for it. So a command is sent only
+after the subscription has delivered its first message, the snapshot, which
+the server sends once the subscriber is registered. Until then, commands wait
+in `#outbox` and are already visible through `nodes`.
+
+When the push connection is lost, the subscription is made again
+(`onSubscriptionLost` returns `resubscribe`), commands wait for the new
+snapshot again, and the snapshot settles the commands it already contains. A
+command processed during the gap whose `lastUpdate` has since been
+overwritten by another command can't be recognised, and stays pending.
 
 ## The server side
 
@@ -222,7 +249,9 @@ tree's lock. When the tree has processed a command:
 - Unit tests: [`test/NodeTree.spec.ts`](test/NodeTree.spec.ts) for the tree,
   and one spec per signal class for submitting, confirming and rejecting.
   [`test/utils.ts`](test/utils.ts) stubs the subscription, and its
-  `simulateReceivedChange` plays the server's part.
+  `simulateSnapshot` and `simulateReceivedChange` play the server's part.
+  `subscribeToSignalViaEffect` also sends the first snapshot, since commands
+  wait for it.
 - Server: `InternalSignalTest` and the other tests in
   `packages/java/endpoint/src/test/java/com/vaadin/hilla/signals`.
 - Generator: the `transfertypes/signals` case of `EndpointGenerationTest`

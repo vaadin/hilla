@@ -1,7 +1,7 @@
 import { createSetCommand } from './commands.js';
 import type { ServerConnectionConfig } from './Connection.js';
 import { FullStackSignal } from './FullStackSignal.js';
-import { getNodeValue, type NodeId, type NodeTree } from './NodeTree.js';
+import { getNodeValue, hasNodeValue, type NodeId, type NodeTree } from './NodeTree.js';
 import type { Operation } from './Operation.js';
 import type { SignalTree } from './SignalTree.js';
 
@@ -14,8 +14,8 @@ export class ValueSignal<T> extends FullStackSignal<T> {
   /**
    * Creates a signal for the value provided by an endpoint method.
    *
-   * @param defaultValue - The value to use until the server has sent the
-   * current value
+   * @param defaultValue - The value to use while the server hasn't sent any
+   * value. A `null` value from the server is shown as `null`.
    * @param config - The description of the endpoint method that provides the
    * signal
    */
@@ -58,6 +58,8 @@ export class ValueSignal<T> extends FullStackSignal<T> {
   }
 
   protected override deriveValue(nodes: NodeTree): T {
-    return (getNodeValue(nodes, this.id) ?? this.#defaultValue) as T;
+    // Only a node without a value falls back to the default, so that a `null`
+    // set on the server or by another client is shown as it is
+    return (hasNodeValue(nodes, this.id) ? getNodeValue(nodes, this.id) : this.#defaultValue) as T;
   }
 }

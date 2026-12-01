@@ -39,6 +39,12 @@ export class MapSignal<T> extends FullStackSignal<ReadonlyMap<string, ValueSigna
    * <p>
    * Note that putting to a key that is already present updates the existing
    * entry, which means that the signal of that entry stays the same.
+   * <p>
+   * The returned signal represents the entry that this put creates or updates
+   * as far as this client knows. If another client puts the same new key
+   * first, the server updates that client's entry instead, and the returned
+   * signal never gets a value. Read the entry from the map value by key to
+   * always get the entry that the server has.
    *
    * @param key - The key to set the value for
    * @param value - The value to set

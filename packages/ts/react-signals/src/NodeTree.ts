@@ -1,25 +1,35 @@
 import {
   EDGE,
+  isAdoptAsCommand,
   isAdoptAtCommand,
   isClearCommand,
+  isClearOwnerCommand,
   isIncrementCommand,
   isInsertCommand,
+  isKeyCondition,
+  isLastUpdateCondition,
   isPositionCondition,
   isPutCommand,
+  isPutIfAbsentCommand,
   isRemoveByKeyCommand,
   isRemoveCommand,
   isSetCommand,
   isSnapshotCommand,
   isTransactionCommand,
   isValueCondition,
+  ZERO,
+  type AdoptAsCommand,
   type AdoptAtCommand,
+  type ClearOwnerCommand,
   type Id,
   type IncrementCommand,
   type InsertCommand,
+  type KeyCondition,
   type ListPosition,
   type Node,
   type PositionCondition,
   type PutCommand,
+  type PutIfAbsentCommand,
   type RemoveByKeyCommand,
   type RemoveCommand,
   type SignalCommand,
@@ -37,12 +47,24 @@ export const ROOT: NodeId = '';
 
 /**
  * The data of a single node in a signal tree.
+ * <p>
+ * A node without a `value` property has no value at all, which is different
+ * from a node whose value is `null`.
  */
 export type NodeData = Readonly<{
   value?: unknown;
   listChildren: readonly NodeId[];
   mapChildren: Readonly<Record<string, NodeId>>;
   parent: NodeId | null;
+  /**
+   * The id of the command that last changed the node, used by `last`
+   * conditions and to recognise commands that a snapshot already contains.
+   */
+  lastUpdate: Id | null;
+  /**
+   * The id of the owner that the node is removed with, if any.
+   */
+  scopeOwner: Id | null;
 }>;
 
 /**
@@ -58,6 +80,8 @@ const EMPTY_NODE: NodeData = {
   listChildren: [],
   mapChildren: {},
   parent: null,
+  lastUpdate: null,
+  scopeOwner: null,
 };
 
 /**
@@ -81,14 +105,25 @@ export function snapshotToTree(nodes: Record<NodeId, Node>): NodeTree {
     }
 
     tree.set(id, {
-      value: node.value,
+      ...('value' in node ? { value: node.value } : {}),
       listChildren: [...node.listChildren],
       mapChildren: { ...node.mapChildren },
       parent: node.parent ?? null,
+      lastUpdate: node.lastUpdate ?? null,
+      scopeOwner: node.scopeOwner ?? null,
     });
   }
 
   return tree;
+}
+
+/**
+ * Checks whether the given node exists and has a value, which can also be
+ * `null`.
+ */
+export function hasNodeValue(tree: NodeTree, nodeId: NodeId): boolean {
+  const node = tree.get(nodeId);
+  return node !== undefined && 'value' in node;
 }
 
 /**
@@ -117,7 +152,8 @@ export function getMapChildren(tree: NodeTree, nodeId: NodeId): Readonly<Record<
  * equality rather than on identity.
  */
 function jsonEquals(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) {
+  // A missing value is the same as a JSON null for the server
+  if (Object.is(a ?? null, b ?? null)) {
     return true;
   }
 
@@ -208,46 +244,187 @@ function removeSubtree(nodes: Map<NodeId, NodeData>, nodeId: NodeId): void {
 
 /**
  * Removes the given node from the children of its parent, leaving the node
- * itself and its own children in place.
+ * itself and its own children in place. Returns `false` if the node cannot be
+ * detached, like `ResultBuilder#detach` on the server.
  */
-function unlink(nodes: Map<NodeId, NodeData>, nodeId: NodeId): void {
+function unlink(nodes: Map<NodeId, NodeData>, nodeId: NodeId, commandId: Id): boolean {
   // The root node id is an empty string, so the parent has to be compared
   // against null explicitly
   const node = nodes.get(nodeId);
-  if (node?.parent == null) {
-    return;
+  if (nodeId === ROOT || node?.parent == null) {
+    return false;
   }
 
   const parent = nodes.get(node.parent);
   if (!parent) {
-    return;
+    return false;
   }
 
   const mapKey = Object.entries(parent.mapChildren).find(([, childId]) => childId === nodeId)?.[0];
 
   if (mapKey !== undefined) {
     const { [mapKey]: _detached, ...mapChildren } = parent.mapChildren;
-    nodes.set(node.parent, { ...parent, mapChildren });
+    nodes.set(node.parent, { ...parent, mapChildren, lastUpdate: commandId });
   } else {
     nodes.set(node.parent, {
       ...parent,
       listChildren: parent.listChildren.filter((childId) => childId !== nodeId),
+      lastUpdate: commandId,
     });
   }
+
+  return true;
 }
 
-function detach(nodes: Map<NodeId, NodeData>, nodeId: NodeId): void {
-  unlink(nodes, nodeId);
+function detach(nodes: Map<NodeId, NodeData>, nodeId: NodeId, commandId: Id): boolean {
+  if (!unlink(nodes, nodeId, commandId)) {
+    return false;
+  }
   removeSubtree(nodes, nodeId);
+  return true;
+}
+
+function isSelfOrAncestor(nodes: ReadonlyMap<NodeId, NodeData>, candidate: NodeId, nodeId: NodeId): boolean {
+  let ancestor: NodeId | null | undefined = nodeId;
+  while (ancestor != null) {
+    if (ancestor === candidate) {
+      return true;
+    }
+    ancestor = nodes.get(ancestor)?.parent;
+  }
+  return false;
+}
+
+/**
+ * Describes attaching a node that has been created or unlinked by a command
+ * to a new parent.
+ */
+type Attachment = Readonly<{
+  parentId: NodeId;
+  childId: NodeId;
+  commandId: Id;
+}>;
+
+/**
+ * Attaches a node to a new parent, using the given function to update the
+ * children of the parent. Returns `false` if the node cannot be attached
+ * there.
+ */
+function attach(
+  nodes: Map<NodeId, NodeData>,
+  { parentId, childId, commandId }: Attachment,
+  addChild: (parent: NodeData) => NodeData | null,
+): boolean {
+  const parent = nodes.get(parentId);
+  const child = nodes.get(childId);
+  if (!parent || !child || isSelfOrAncestor(nodes, childId, parentId)) {
+    return false;
+  }
+
+  const updated = addChild(parent);
+  if (!updated) {
+    return false;
+  }
+
+  nodes.set(parentId, { ...updated, lastUpdate: commandId });
+  // The child keeps its own last update, the same way as on the server
+  nodes.set(childId, { ...child, parent: parentId });
+  return true;
+}
+
+function attachAt(nodes: Map<NodeId, NodeData>, attachment: Attachment, position: ListPosition): boolean {
+  return attach(nodes, attachment, (parent) => {
+    const index = findInsertIndex(parent.listChildren, position);
+    if (index === -1) {
+      return null;
+    }
+    return {
+      ...parent,
+      listChildren: [...parent.listChildren.slice(0, index), attachment.childId, ...parent.listChildren.slice(index)],
+    };
+  });
+}
+
+function attachAs(nodes: Map<NodeId, NodeData>, attachment: Attachment, key: string): boolean {
+  return attach(nodes, attachment, (parent) =>
+    key in parent.mapChildren ? null : { ...parent, mapChildren: { ...parent.mapChildren, [key]: attachment.childId } },
+  );
+}
+
+/**
+ * Creates a new detached node for a command that creates one, i.e. with the
+ * id of the command. Returns `null` if the node already exists.
+ */
+function createNode(
+  tree: NodeTree,
+  command: SignalCommand,
+  value: unknown,
+  scopeOwner: Id | null | undefined,
+): Map<NodeId, NodeData> | null {
+  if (tree.has(command.commandId)) {
+    return null;
+  }
+
+  return new Map(tree).set(command.commandId, {
+    ...EMPTY_NODE,
+    value,
+    lastUpdate: command.commandId,
+    scopeOwner: scopeOwner ?? null,
+  });
+}
+
+function created(parentId: NodeId, command: SignalCommand): Attachment {
+  return { parentId, childId: command.commandId, commandId: command.commandId };
+}
+
+function moved(parentId: NodeId, command: AdoptAtCommand | AdoptAsCommand): Attachment {
+  return { parentId, childId: command.childId, commandId: command.commandId };
 }
 
 function withNode(tree: NodeTree, nodeId: NodeId, node: NodeData): NodeTree {
   return new Map(tree).set(nodeId, node);
 }
 
+/**
+ * Checks that the child is at the expected position, like
+ * `MutableTreeRevision#handlePositionCondition`: the `after` sibling has to be
+ * right before the child, and the `before` sibling right after it, with the
+ * edge meaning that the child is first or last.
+ */
 function applyPositionCondition(tree: NodeTree, node: NodeData, command: PositionCondition): NodeTree | null {
-  const index = findInsertIndex(node.listChildren, command.expectedPosition);
-  return index !== -1 && node.listChildren[index] === command.childId ? tree : null;
+  const children = node.listChildren;
+  const index = children.indexOf(command.childId);
+  if (index === -1) {
+    return null;
+  }
+
+  const { after, before } = command.expectedPosition;
+
+  if (after != null && (after === EDGE ? index !== 0 : children[index - 1] !== after)) {
+    return null;
+  }
+
+  if (before != null && (before === EDGE ? index !== children.length - 1 : children[index + 1] !== before)) {
+    return null;
+  }
+
+  return tree;
+}
+
+function applyKeyCondition(tree: NodeTree, node: NodeData, command: KeyCondition): NodeTree | null {
+  const actual = node.mapChildren[command.key] as NodeId | undefined;
+  const expected = command.expectedChild;
+
+  let matches: boolean;
+  if (expected == null) {
+    matches = actual !== undefined;
+  } else if (expected === ZERO) {
+    matches = actual === undefined;
+  } else {
+    matches = actual === expected;
+  }
+
+  return matches ? tree : null;
 }
 
 function applyIncrement(tree: NodeTree, nodeId: NodeId, node: NodeData, command: IncrementCommand): NodeTree | null {
@@ -256,10 +433,10 @@ function applyIncrement(tree: NodeTree, nodeId: NodeId, node: NodeData, command:
   if (typeof current !== 'number') {
     return null;
   }
-  return withNode(tree, nodeId, { ...node, value: current + command.delta });
+  return withNode(tree, nodeId, { ...node, value: current + command.delta, lastUpdate: command.commandId });
 }
 
-function applyClear(tree: NodeTree, nodeId: NodeId, node: NodeData): NodeTree {
+function applyClear(tree: NodeTree, nodeId: NodeId, node: NodeData, commandId: Id): NodeTree {
   const children = [...node.listChildren, ...Object.values(node.mapChildren)];
   if (children.length === 0) {
     return tree;
@@ -270,30 +447,14 @@ function applyClear(tree: NodeTree, nodeId: NodeId, node: NodeData): NodeTree {
     removeSubtree(nodes, childId);
   }
   // Clearing only detaches the children, the value of the node is kept
-  nodes.set(nodeId, { ...node, listChildren: [], mapChildren: {} });
+  nodes.set(nodeId, { ...node, listChildren: [], mapChildren: {}, lastUpdate: commandId });
 
   return nodes;
 }
 
-function applyInsert(tree: NodeTree, nodeId: NodeId, node: NodeData, command: InsertCommand<unknown>): NodeTree | null {
-  const childId = command.commandId;
-  if (tree.has(childId)) {
-    return null;
-  }
-
-  const index = findInsertIndex(node.listChildren, command.position);
-  if (index === -1) {
-    return null;
-  }
-
-  const nodes = new Map(tree);
-  nodes.set(childId, { ...EMPTY_NODE, value: command.value, parent: nodeId });
-  nodes.set(nodeId, {
-    ...node,
-    listChildren: [...node.listChildren.slice(0, index), childId, ...node.listChildren.slice(index)],
-  });
-
-  return nodes;
+function applyInsert(tree: NodeTree, nodeId: NodeId, command: InsertCommand<unknown>): NodeTree | null {
+  const nodes = createNode(tree, command, command.value, command.scopeOwner);
+  return nodes && attachAt(nodes, created(nodeId, command), command.position) ? nodes : null;
 }
 
 function applyPut(tree: NodeTree, nodeId: NodeId, node: NodeData, command: PutCommand<unknown>): NodeTree | null {
@@ -302,19 +463,28 @@ function applyPut(tree: NodeTree, nodeId: NodeId, node: NodeData, command: PutCo
     // instead of creating a new node, which keeps the child signal stable
     const existingId = node.mapChildren[command.key];
     const existing = tree.get(existingId);
-    return existing ? withNode(tree, existingId, { ...existing, value: command.value }) : null;
+    return existing
+      ? withNode(tree, existingId, { ...existing, value: command.value, lastUpdate: command.commandId })
+      : null;
   }
 
-  const childId = command.commandId;
-  if (tree.has(childId)) {
-    return null;
+  const nodes = createNode(tree, command, command.value, null);
+  return nodes && attachAs(nodes, created(nodeId, command), command.key) ? nodes : null;
+}
+
+function applyPutIfAbsent(
+  tree: NodeTree,
+  nodeId: NodeId,
+  node: NodeData,
+  command: PutIfAbsentCommand<unknown>,
+): NodeTree | null {
+  if (command.key in node.mapChildren) {
+    // The existing entry is kept as it is
+    return tree;
   }
 
-  const nodes = new Map(tree);
-  nodes.set(childId, { ...EMPTY_NODE, value: command.value, parent: nodeId });
-  nodes.set(nodeId, { ...node, mapChildren: { ...node.mapChildren, [command.key]: childId } });
-
-  return nodes;
+  const nodes = createNode(tree, command, command.value, command.scopeOwner);
+  return nodes && attachAs(nodes, created(nodeId, command), command.key) ? nodes : null;
 }
 
 function applyRemoveByKey(tree: NodeTree, node: NodeData, command: RemoveByKeyCommand): NodeTree | null {
@@ -323,56 +493,49 @@ function applyRemoveByKey(tree: NodeTree, node: NodeData, command: RemoveByKeyCo
   }
 
   const nodes = new Map(tree);
-  detach(nodes, node.mapChildren[command.key]);
-
-  return nodes;
+  return detach(nodes, node.mapChildren[command.key], command.commandId) ? nodes : null;
 }
 
 function applyRemove(tree: NodeTree, nodeId: NodeId, node: NodeData, command: RemoveCommand): NodeTree | null {
-  if (node.parent === null) {
-    return null;
-  }
-  if (node.parent !== command.expectedParentId) {
+  // Without an expected parent, the node is removed from whatever parent it
+  // has, the same way as on the server
+  if (command.expectedParentId != null && node.parent !== command.expectedParentId) {
     return null;
   }
 
   const nodes = new Map(tree);
-  detach(nodes, nodeId);
-
-  return nodes;
+  return detach(nodes, nodeId, command.commandId) ? nodes : null;
 }
 
 function applyAdoptAt(tree: NodeTree, nodeId: NodeId, command: AdoptAtCommand): NodeTree | null {
-  const { childId } = command;
-  if (!tree.has(childId)) {
-    return null;
-  }
-
   const nodes = new Map(tree);
   // The child is moved rather than removed, so its own children are kept
-  unlink(nodes, childId);
+  return unlink(nodes, command.childId, command.commandId) && attachAt(nodes, moved(nodeId, command), command.position)
+    ? nodes
+    : null;
+}
 
-  const parent = nodes.get(nodeId);
-  const child = tree.get(childId);
-  if (!parent || !child) {
-    return null;
+function applyAdoptAs(tree: NodeTree, nodeId: NodeId, command: AdoptAsCommand): NodeTree | null {
+  const nodes = new Map(tree);
+  return unlink(nodes, command.childId, command.commandId) && attachAs(nodes, moved(nodeId, command), command.key)
+    ? nodes
+    : null;
+}
+
+function applyClearOwner(tree: NodeTree, command: ClearOwnerCommand): NodeTree {
+  const nodes = new Map(tree);
+
+  for (const [id, node] of tree) {
+    // A node can already be gone along with an owned ancestor
+    if (node.scopeOwner === command.ownerId && nodes.has(id)) {
+      detach(nodes, id, command.commandId);
+    }
   }
-
-  const index = findInsertIndex(parent.listChildren, command.position);
-  if (index === -1) {
-    return null;
-  }
-
-  nodes.set(childId, { ...child, parent: nodeId });
-  nodes.set(nodeId, {
-    ...parent,
-    listChildren: [...parent.listChildren.slice(0, index), childId, ...parent.listChildren.slice(index)],
-  });
 
   return nodes;
 }
 
-function applyNodeCommand(tree: NodeTree, nodeId: NodeId, node: NodeData, command: SignalCommand): NodeTree | null {
+function applyCondition(tree: NodeTree, node: NodeData, command: SignalCommand): NodeTree | null | undefined {
   if (isValueCondition(command)) {
     return jsonEquals(node.value, command.expectedValue) ? tree : null;
   }
@@ -381,8 +544,50 @@ function applyNodeCommand(tree: NodeTree, nodeId: NodeId, node: NodeData, comman
     return applyPositionCondition(tree, node, command);
   }
 
+  if (isKeyCondition(command)) {
+    return applyKeyCondition(tree, node, command);
+  }
+
+  if (isLastUpdateCondition(command)) {
+    return node.lastUpdate === command.expectedLastUpdate ? tree : null;
+  }
+
+  return undefined;
+}
+
+function applyMapCommand(
+  tree: NodeTree,
+  nodeId: NodeId,
+  node: NodeData,
+  command: SignalCommand,
+): NodeTree | null | undefined {
+  if (isPutCommand(command)) {
+    return applyPut(tree, nodeId, node, command);
+  }
+
+  if (isPutIfAbsentCommand(command)) {
+    return applyPutIfAbsent(tree, nodeId, node, command);
+  }
+
+  if (isRemoveByKeyCommand(command)) {
+    return applyRemoveByKey(tree, node, command);
+  }
+
+  if (isAdoptAsCommand(command)) {
+    return applyAdoptAs(tree, nodeId, command);
+  }
+
+  return undefined;
+}
+
+function applyNodeCommand(
+  tree: NodeTree,
+  nodeId: NodeId,
+  node: NodeData,
+  command: SignalCommand,
+): NodeTree | null | undefined {
   if (isSetCommand(command)) {
-    return withNode(tree, nodeId, { ...node, value: command.value });
+    return withNode(tree, nodeId, { ...node, value: command.value, lastUpdate: command.commandId });
   }
 
   if (isIncrementCommand(command)) {
@@ -390,19 +595,11 @@ function applyNodeCommand(tree: NodeTree, nodeId: NodeId, node: NodeData, comman
   }
 
   if (isClearCommand(command)) {
-    return applyClear(tree, nodeId, node);
+    return applyClear(tree, nodeId, node, command.commandId);
   }
 
   if (isInsertCommand(command)) {
-    return applyInsert(tree, nodeId, node, command);
-  }
-
-  if (isPutCommand(command)) {
-    return applyPut(tree, nodeId, node, command);
-  }
-
-  if (isRemoveByKeyCommand(command)) {
-    return applyRemoveByKey(tree, node, command);
+    return applyInsert(tree, nodeId, command);
   }
 
   if (isRemoveCommand(command)) {
@@ -413,12 +610,13 @@ function applyNodeCommand(tree: NodeTree, nodeId: NodeId, node: NodeData, comman
     return applyAdoptAt(tree, nodeId, command);
   }
 
-  return null;
+  return applyCondition(tree, node, command) ?? applyMapCommand(tree, nodeId, node, command);
 }
 
 /**
  * Applies a command to a tree and returns the resulting tree, or `null` if the
- * command is not applicable to the tree.
+ * command is not applicable to the tree. A command of an unknown type is not
+ * applicable to any tree.
  * <p>
  * The logic here mirrors `MutableTreeRevision` on the server. Most importantly,
  * a node created by a command gets the id of the command that created it, which
@@ -446,11 +644,17 @@ export function applyCommand(tree: NodeTree, command: SignalCommand): NodeTree |
     return snapshotToTree(command.nodes);
   }
 
+  // The server doesn't necessarily send the root as the target of a command
+  // that isn't about any single node
+  if (isClearOwnerCommand(command)) {
+    return applyClearOwner(tree, command);
+  }
+
   const nodeId = command.targetNodeId;
   const node = tree.get(nodeId);
   if (!node) {
     return null;
   }
 
-  return applyNodeCommand(tree, nodeId, node, command);
+  return applyNodeCommand(tree, nodeId, node, command) ?? null;
 }

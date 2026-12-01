@@ -13,7 +13,13 @@ import {
   createTransactionCommand,
   createValueCondition,
   ListPosition,
+  type AdoptAsCommand,
+  type ClearOwnerCommand,
+  type KeyCondition,
+  type LastUpdateCondition,
   type Node,
+  type PutIfAbsentCommand,
+  type RemoveCommand,
   type SignalCommand,
 } from '../src/commands.js';
 import {
@@ -169,14 +175,143 @@ describe('@vaadin/hilla-react-signals', () => {
         expect(getNodeValue(tree, grandChild.commandId)).to.equal('Grandchild');
       });
 
-      it('should check the position of a child', () => {
-        const insert = createInsertCommand(ROOT, 'Alice', ListPosition.last());
-        const tree = apply(emptyTree(), insert);
+      it('should check the position of a child the same way as the server', () => {
+        const [a, b, c] = ['A', 'B', 'C'].map((value) => createInsertCommand(ROOT, value, ListPosition.last()));
+        const tree = apply(emptyTree(), a, b, c);
+        const check = (childId: string, position: ListPosition) =>
+          applyCommand(tree, createPositionCondition(ROOT, childId, position));
 
-        expect(applyCommand(tree, createPositionCondition(ROOT, insert.commandId, ListPosition.first()))).to.equal(
-          tree,
-        );
-        expect(applyCommand(tree, createPositionCondition(ROOT, 'missing', ListPosition.first()))).to.be.null;
+        expect(check(a.commandId, ListPosition.first())).to.equal(tree);
+        expect(check(b.commandId, ListPosition.first())).to.be.null;
+        expect(check(c.commandId, ListPosition.last())).to.equal(tree);
+        expect(check(b.commandId, ListPosition.last())).to.be.null;
+        expect(check(b.commandId, ListPosition.after({ id: a.commandId }))).to.equal(tree);
+        expect(check(c.commandId, ListPosition.after({ id: a.commandId }))).to.be.null;
+        expect(check(b.commandId, ListPosition.before({ id: c.commandId }))).to.equal(tree);
+        expect(check(a.commandId, ListPosition.before({ id: c.commandId }))).to.be.null;
+        expect(check(b.commandId, ListPosition.between({ id: a.commandId }, { id: c.commandId }))).to.equal(tree);
+        expect(check(a.commandId, ListPosition.between(null, { id: b.commandId }))).to.equal(tree);
+        expect(check(b.commandId, ListPosition.between({ id: a.commandId }, null))).to.be.null;
+        expect(check('missing', ListPosition.first())).to.be.null;
+      });
+
+      it('should remove a child from any parent when no parent is expected', () => {
+        const insert = createInsertCommand(ROOT, 'Alice', ListPosition.last());
+        let tree = apply(emptyTree(), insert);
+
+        const remove: RemoveCommand = { ...createRemoveCommand(insert.commandId, ROOT), expectedParentId: null };
+        tree = apply(tree, remove);
+
+        expect(getListChildren(tree, ROOT)).to.deep.equal([]);
+        expect(tree.has(insert.commandId)).to.be.false;
+      });
+
+      it('should reject moving a node under its own descendant', () => {
+        const parent = createInsertCommand(ROOT, 'Parent', ListPosition.last());
+        const child = createInsertCommand(parent.commandId, 'Child', ListPosition.last());
+        const tree = apply(emptyTree(), parent, child);
+
+        expect(applyCommand(tree, createAdoptAtCommand(child.commandId, parent.commandId, ListPosition.last()))).to.be
+          .null;
+      });
+    });
+
+    describe('commands submitted on the server', () => {
+      it('should put a value only if the key is absent', () => {
+        const putAbsent: PutIfAbsentCommand<string> = {
+          commandId: 'put-absent',
+          '@type': 'putAbsent',
+          targetNodeId: ROOT,
+          key: 'name',
+          value: 'Alice',
+          scopeOwner: null,
+        };
+        let tree = apply(emptyTree(), putAbsent);
+        expect(getMapChildren(tree, ROOT)).to.deep.equal({ name: putAbsent.commandId });
+        expect(getNodeValue(tree, putAbsent.commandId)).to.equal('Alice');
+
+        const ignored = { ...putAbsent, commandId: 'other', value: 'Bob' };
+        tree = apply(tree, ignored);
+        expect(getMapChildren(tree, ROOT)).to.deep.equal({ name: putAbsent.commandId });
+        expect(getNodeValue(tree, putAbsent.commandId)).to.equal('Alice');
+      });
+
+      it('should move a child to a map key', () => {
+        const insert = createInsertCommand(ROOT, 'Alice', ListPosition.last());
+        const other = createInsertCommand(ROOT, 'Bob', ListPosition.last());
+        let tree = apply(emptyTree(), insert, other);
+
+        const adoptAs: AdoptAsCommand = {
+          commandId: 'adopt-as',
+          '@type': 'as',
+          targetNodeId: ROOT,
+          childId: insert.commandId,
+          key: 'name',
+        };
+        tree = apply(tree, adoptAs);
+
+        expect(getListChildren(tree, ROOT)).to.deep.equal([other.commandId]);
+        expect(getMapChildren(tree, ROOT)).to.deep.equal({ name: insert.commandId });
+        // A key that is in use can't be taken by another child
+        const adoptOther: AdoptAsCommand = { ...adoptAs, commandId: 'again', childId: other.commandId };
+        expect(applyCommand(tree, adoptOther)).to.be.null;
+      });
+
+      it('should check the child of a map key', () => {
+        const put = createPutCommand(ROOT, 'name', 'Alice');
+        const tree = apply(emptyTree(), put);
+        const check = (key: string, expectedChild: string | null) => {
+          const condition: KeyCondition = { commandId: 'key', '@type': 'key', targetNodeId: ROOT, key, expectedChild };
+          return applyCommand(tree, condition);
+        };
+
+        expect(check('name', null)).to.equal(tree);
+        expect(check('other', null)).to.be.null;
+        expect(check('other', '')).to.equal(tree);
+        expect(check('name', '')).to.be.null;
+        expect(check('name', put.commandId)).to.equal(tree);
+        expect(check('name', 'other')).to.be.null;
+      });
+
+      it('should track the command that last updated a node', () => {
+        const set = createSetCommand(ROOT, 'value');
+        const insert = createInsertCommand(ROOT, 'Alice', ListPosition.last());
+        const tree = apply(emptyTree(), set, insert);
+        const check = (targetNodeId: string, expectedLastUpdate: string) => {
+          const condition: LastUpdateCondition = {
+            commandId: 'last',
+            '@type': 'last',
+            targetNodeId,
+            expectedLastUpdate,
+          };
+          return applyCommand(tree, condition);
+        };
+
+        // Inserting a child updates the parent as well
+        expect(check(ROOT, insert.commandId)).to.equal(tree);
+        expect(check(ROOT, set.commandId)).to.be.null;
+        expect(check(insert.commandId, insert.commandId)).to.equal(tree);
+      });
+
+      it('should remove the nodes of a scope owner', () => {
+        const owned = { ...createInsertCommand(ROOT, 'Alice', ListPosition.last()), scopeOwner: 'owner' };
+        const kept = createInsertCommand(ROOT, 'Bob', ListPosition.last());
+        let tree = apply(emptyTree(), owned, kept);
+
+        const clearOwner: ClearOwnerCommand = {
+          commandId: 'clear-owner',
+          '@type': 'clearOwner',
+          targetNodeId: ROOT,
+          ownerId: 'owner',
+        };
+        tree = apply(tree, clearOwner);
+
+        expect(getListChildren(tree, ROOT)).to.deep.equal([kept.commandId]);
+        expect(tree.has(owned.commandId)).to.be.false;
+      });
+
+      it('should not apply a command of an unknown type', () => {
+        expect(applyCommand(emptyTree(), { commandId: 'unknown', '@type': 'unknown', targetNodeId: ROOT })).to.be.null;
       });
     });
 

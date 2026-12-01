@@ -1,17 +1,19 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { render, cleanup } from '@testing-library/react';
 import { ActionOnLostSubscription, ConnectClient, type Subscription } from '@vaadin/hilla-frontend';
+import chaiAsPromised from 'chai-as-promised';
 import chaiLike from 'chai-like';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
 import { afterEach, beforeEach, chai, describe, expect, it } from 'vitest';
 import type { SignalCommand } from '../src/commands.js';
 import { createSetCommand, createSnapshotCommand } from '../src/commands.js';
-import { NumberSignal } from '../src/index.js';
+import { effect, NumberSignal } from '../src/index.js';
 import { createSubscriptionStub, nextFrame, simulateReceivedChange, subscribeToSignalViaEffect } from './utils.js';
 
 chai.use(sinonChai);
 chai.use(chaiLike);
+chai.use(chaiAsPromised);
 
 describe('@vaadin/hilla-react-signals', () => {
   describe('FullStackSignal', () => {
@@ -344,6 +346,166 @@ describe('@vaadin/hilla-react-signals', () => {
       // Each signal talks to the server on its own connection
       expect(signal.tree).to.not.equal(other.tree);
       expect(signal.tree.connection.id).to.not.equal(other.tree.connection.id);
+    });
+
+    describe('connection', () => {
+      // The server answers each new subscription with a snapshot of its state
+      function receive(command: SignalCommand): void {
+        const [onNext] = subscription.onNext.lastCall.args;
+        onNext(command);
+      }
+
+      function serverSnapshot(value: number, lastUpdate: string | null = null): SignalCommand {
+        return createSnapshotCommand({
+          '': {
+            '@type': 'd',
+            parent: null,
+            lastUpdate,
+            scopeOwner: null,
+            value,
+            listChildren: [],
+            mapChildren: {},
+          },
+        });
+      }
+
+      let lastSeen: number | undefined;
+
+      function watch(): () => void {
+        return effect(() => {
+          lastSeen = signal.value;
+        });
+      }
+
+      function sentCommand(index = 0): SignalCommand {
+        const [, , params] = client.call.getCall(index).args;
+        return params!.command as SignalCommand;
+      }
+
+      it('should send a command only after the subscription has delivered its snapshot', () => {
+        watch();
+        signal.incrementBy(1);
+
+        expect(client.call).not.to.have.been.called;
+
+        receive(serverSnapshot(5));
+
+        expect(client.call).to.have.been.calledOnce;
+        expect(sentCommand()).to.include({ '@type': 'inc', delta: 1 });
+        expect(signal.value).to.equal(6);
+      });
+
+      it('should confirm a change made while unwatched through a subscription that ends with it', async () => {
+        const { result } = signal.incrementBy(1);
+        expect(client.subscribe).to.have.been.calledOnce;
+
+        receive(serverSnapshot(0));
+        expect(subscription.cancel).not.to.have.been.called;
+
+        receive({ ...sentCommand(), accepted: true });
+
+        await expect(result).to.be.fulfilled;
+        expect(signal.value).to.equal(1);
+        expect(signal.pending.value).to.be.false;
+        expect(subscription.cancel).to.have.been.calledOnce;
+      });
+
+      it('should reject a change made while unwatched when the server rejects it', async () => {
+        const { result } = signal.incrementBy(1);
+        receive(serverSnapshot(0));
+
+        receive({ ...sentCommand(), accepted: false, reason: 'Not allowed' });
+
+        await expect(result).to.be.rejectedWith('Not allowed');
+        expect(signal.value).to.equal(0);
+        expect(subscription.cancel).to.have.been.calledOnce;
+      });
+
+      it('should keep the subscription and apply a change once when a watcher arrives while it is in flight', () => {
+        signal.incrementBy(1);
+        receive(serverSnapshot(0));
+
+        subscribeToSignalViaEffect(signal);
+        receive({ ...sentCommand(), accepted: true });
+
+        expect(client.subscribe).to.have.been.calledOnce;
+        expect(subscription.cancel).not.to.have.been.called;
+        expect(signal.value).to.equal(1);
+      });
+
+      it('should stay subscribed until a change is settled when the last watcher leaves', () => {
+        const dispose = watch();
+        receive(serverSnapshot(0));
+        signal.incrementBy(1);
+
+        dispose();
+        expect(subscription.cancel).not.to.have.been.called;
+
+        const increment = sentCommand();
+        receive({ ...increment, accepted: true });
+        expect(subscription.cancel).to.have.been.calledOnce;
+
+        // Watching again gets the server's state, which contains the change
+        watch();
+        receive(serverSnapshot(1, increment.commandId));
+        expect(lastSeen).to.equal(1);
+      });
+
+      it('should settle a command that the snapshot of a restored subscription already contains', async () => {
+        watch();
+        receive(serverSnapshot(0));
+        const { result } = signal.incrementBy(1);
+        const increment = sentCommand();
+
+        const [onSubscriptionLost] = subscription.onSubscriptionLost.lastCall.args;
+        onSubscriptionLost();
+        receive(serverSnapshot(1, increment.commandId));
+
+        await expect(result).to.be.fulfilled;
+        expect(signal.pending.value).to.be.false;
+        expect(signal.value).to.equal(1);
+      });
+
+      it('should hold back commands while the subscription is restored', () => {
+        watch();
+        receive(serverSnapshot(0));
+
+        const [onSubscriptionLost] = subscription.onSubscriptionLost.lastCall.args;
+        onSubscriptionLost();
+        signal.incrementBy(1);
+        expect(client.call).not.to.have.been.called;
+
+        receive(serverSnapshot(0));
+        expect(client.call).to.have.been.calledOnce;
+      });
+
+      it('should reject the waiting commands when the subscription fails', async () => {
+        const { result } = signal.incrementBy(1);
+
+        const [onError] = subscription.onError.lastCall.args;
+        onError('Access denied');
+
+        await expect(result).to.be.rejectedWith('Access denied');
+        expect(signal.error.value?.message).to.equal('Access denied');
+        expect(signal.pending.value).to.be.false;
+        expect(client.call).not.to.have.been.called;
+      });
+
+      it('should load the state again when a confirmed command cannot be applied', () => {
+        const warn = sinon.stub(console, 'warn');
+        try {
+          watch();
+          receive(serverSnapshot(0));
+
+          receive({ ...createSetCommand('missing-node', 1), accepted: true });
+
+          expect(warn).to.have.been.calledOnce;
+          expect(subscription.cancel).to.have.been.calledOnce;
+          expect(client.subscribe).to.have.been.calledTwice;
+        } finally {
+          warn.restore();
+        }
+      });
     });
   });
 });

@@ -96,6 +96,7 @@ export type InsertCommand<V> = CreateCommandType<
   {
     value: V;
     position: ListPosition;
+    scopeOwner?: Id | null;
   }
 >;
 
@@ -248,10 +249,14 @@ export function createPositionCondition(
   };
 }
 
+/**
+ * A signal command that removes a node from its parent. A `null` expected
+ * parent means that the node is removed from whatever parent it has.
+ */
 export type RemoveCommand = CreateCommandType<
   'remove',
   {
-    expectedParentId: Id;
+    expectedParentId: Id | null;
   }
 >;
 
@@ -263,6 +268,41 @@ export function createRemoveCommand(targetNodeId: Id, expectedParentId: Id): Rem
     expectedParentId,
   };
 }
+
+/**
+ * A signal command that stores a value in a child node with a given map key
+ * unless the key is already in use. The client never sends this command, but
+ * it can be submitted on the server.
+ */
+export type PutIfAbsentCommand<V> = CreateCommandType<'putAbsent', { key: string; value: V; scopeOwner?: Id | null }>;
+
+/**
+ * A signal command that moves a child to a new key in a map. The client never
+ * sends this command, but it can be submitted on the server.
+ */
+export type AdoptAsCommand = CreateCommandType<'as', { childId: Id; key: string }>;
+
+/**
+ * A signal command that doesn't apply any change but only tests the child of
+ * a map key: `null` tests that the key is present, `''` that it is absent, and
+ * any other id that the key holds that child. The client never sends this
+ * command, but it can be submitted on the server.
+ */
+export type KeyCondition = CreateCommandType<'key', { key: string; expectedChild?: Id | null }>;
+
+/**
+ * A signal command that doesn't apply any change but only tests that a node
+ * was last updated by the command with the given id. The client never sends
+ * this command, but it can be submitted on the server.
+ */
+export type LastUpdateCondition = CreateCommandType<'last', { expectedLastUpdate: Id }>;
+
+/**
+ * A signal command that removes all nodes that belong to the given scope
+ * owner. The client never sends this command, but the server does when an
+ * owner of nodes goes away.
+ */
+export type ClearOwnerCommand = CreateCommandType<'clearOwner', { ownerId: Id }>;
 
 /**
  * A node in the signal tree, as used in SnapshotCommand.
@@ -358,4 +398,24 @@ export function isPutCommand<V>(command: unknown): command is PutCommand<V> {
 
 export function isRemoveByKeyCommand(command: unknown): command is RemoveByKeyCommand {
   return isSignalCommand(command) && command['@type'] === 'removeKey';
+}
+
+export function isPutIfAbsentCommand<V>(command: unknown): command is PutIfAbsentCommand<V> {
+  return isSignalCommand(command) && command['@type'] === 'putAbsent';
+}
+
+export function isAdoptAsCommand(command: unknown): command is AdoptAsCommand {
+  return isSignalCommand(command) && command['@type'] === 'as';
+}
+
+export function isKeyCondition(command: unknown): command is KeyCondition {
+  return isSignalCommand(command) && command['@type'] === 'key';
+}
+
+export function isLastUpdateCondition(command: unknown): command is LastUpdateCondition {
+  return isSignalCommand(command) && command['@type'] === 'last';
+}
+
+export function isClearOwnerCommand(command: unknown): command is ClearOwnerCommand {
+  return isSignalCommand(command) && command['@type'] === 'clearOwner';
 }
