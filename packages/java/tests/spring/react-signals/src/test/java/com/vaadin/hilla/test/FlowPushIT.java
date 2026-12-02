@@ -69,6 +69,9 @@ public class FlowPushIT extends ChromeBrowserTest {
                         + "long polling. Opened websockets: "
                         + openedWebSockets,
                 openedWebSockets.stream()
-                        .anyMatch(url -> url.contains("v-r=push")));
+                        // Dev tools opens its own websocket to the push URL
+                        // in development mode, without a UI id
+                        .anyMatch(url -> url.contains("v-r=push")
+                                && url.contains("v-uiId=")));
     }
 }
