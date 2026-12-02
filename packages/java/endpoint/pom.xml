@@ -127,9 +127,10 @@
             <groupId>org.springframework.data</groupId>
             <artifactId>spring-data-commons</artifactId>
         </dependency>
-        <!-- Not used by Hilla's code, but vaadin-spring only registers the
-             websocket endpoint for push in an embedded server when
-             spring-websocket is on the classpath, and declares it optional. -->
+        <!-- Not needed for push: PushConfigurer sets up the websocket
+             endpoints for both Hilla's and Flow's push. Without it,
+             vaadin-spring logs at startup that push can not use websockets,
+             which is wrong for Hilla applications. -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-websocket</artifactId>
