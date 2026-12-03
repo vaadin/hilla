@@ -28,7 +28,7 @@
     "lit": "3.3.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-router": "7.18.3"
+    "react-router": "7.18.7"
   },
   "devDependencies": {
     "@babel/preset-react": "7.29.7",
@@ -87,7 +87,7 @@
       "lit": "3.3.3",
       "react": "19.3.0",
       "react-dom": "19.3.0",
-      "react-router": "7.18.3"
+      "react-router": "7.18.7"
     },
     "devDependencies": {
       "@babel/preset-react": "7.29.7",
@@ -122,7 +122,7 @@
       "workbox-core": "7.4.1",
       "workbox-precaching": "7.4.1"
     },
-    "hash": "dfb94c3a5f0127cfe34d372cd00c734eacc7e5b44045aa7ec6b2bcc0bfc4d84e"
+    "hash": "dca98dab496ce60ebb87b38314104c85c658c4b8c3ea901020c50463996d79a5"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",
