@@ -16,7 +16,7 @@
 
     <properties>
         <vaadin.components.version>25.4-SNAPSHOT</vaadin.components.version>
-        <jetty.version>11.0.20</jetty.version>
+        <jetty.version>11.0.26</jetty.version>
         <jetty.scantrigger></jetty.scantrigger>
 
         <license.skipDownloadLicenses>true</license.skipDownloadLicenses>
