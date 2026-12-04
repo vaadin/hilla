@@ -6,12 +6,12 @@
     "@vaadin/common-frontend": "0.0.25",
     "@vaadin/hilla-frontend": "file:../../../../ts/frontend",
     "@vaadin/hilla-lit-form": "file:../../../../ts/lit-form",
-    "@vaadin/icon": "25.3.7",
-    "@vaadin/icons": "25.3.7",
+    "@vaadin/icon": "25.3.8",
+    "@vaadin/icons": "25.3.8",
     "@vaadin/router": "2.0.1",
-    "@vaadin/tooltip": "25.3.7",
-    "@vaadin/vaadin-lumo-styles": "25.3.7",
-    "@vaadin/vaadin-themable-mixin": "25.3.7",
+    "@vaadin/tooltip": "25.3.8",
+    "@vaadin/vaadin-lumo-styles": "25.3.8",
+    "@vaadin/vaadin-themable-mixin": "25.3.8",
     "lit": "3.3.3"
   },
   "devDependencies": {
@@ -52,12 +52,12 @@
       "@vaadin/common-frontend": "0.0.25",
       "@vaadin/hilla-frontend": "25.3.7",
       "@vaadin/hilla-lit-form": "25.3.7",
-      "@vaadin/icon": "25.3.7",
-      "@vaadin/icons": "25.3.7",
+      "@vaadin/icon": "25.3.8",
+      "@vaadin/icons": "25.3.8",
       "@vaadin/router": "2.0.1",
-      "@vaadin/tooltip": "25.3.7",
-      "@vaadin/vaadin-lumo-styles": "25.3.7",
-      "@vaadin/vaadin-themable-mixin": "25.3.7",
+      "@vaadin/tooltip": "25.3.8",
+      "@vaadin/vaadin-lumo-styles": "25.3.8",
+      "@vaadin/vaadin-themable-mixin": "25.3.8",
       "lit": "3.3.3"
     },
     "devDependencies": {
@@ -93,7 +93,7 @@
       "vite": "8.4.0",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "2a3eb421013e89fd3e0c9bb33452c2992b10ce312a7cc42e8f343cfda64d6a59"
+    "hash": "22893e657dbe4c2a091d070c909ee5b2920d0165130bf8993a9ff3f2bfbfbb9d"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",
