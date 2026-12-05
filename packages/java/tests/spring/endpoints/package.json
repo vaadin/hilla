@@ -99,7 +99,7 @@
       "workbox-routing": "7.4.1",
       "workbox-strategies": "7.4.1"
     },
-    "hash": "5388a6e88dd7767b682b7b3f3ecf464959bd463d8450fbd6bc3d257a96093777",
+    "hash": "f861729046c9547ebeff5742207cc3dede440ab6daba452cc0704e470749e955",
     "overrides": {
       "@polymer/polymer": "$@polymer/polymer",
       "@vaadin/common-frontend": "$@vaadin/common-frontend",
@@ -113,7 +113,7 @@
       "construct-style-sheets-polyfill": "$construct-style-sheets-polyfill",
       "lit": "$lit",
       "workbox-build": {
-        "glob": "13.0.6"
+        "glob": "15.0.0"
       }
     }
   },
@@ -132,7 +132,7 @@
     "@vaadin/vaadin-lumo-styles": "$@vaadin/vaadin-lumo-styles",
     "@vaadin/tooltip": "$@vaadin/tooltip",
     "workbox-build": {
-      "glob": "13.0.6"
+      "glob": "15.0.0"
     }
   }
 }
