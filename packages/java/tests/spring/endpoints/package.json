@@ -103,7 +103,7 @@
       "workbox-routing": "7.4.1",
       "workbox-strategies": "7.4.1"
     },
-    "hash": "47b55343f9dfbf9623d5a95fcac489b8fac480956a31842e81f035ab29e300e3"
+    "hash": "2d1b6bc74ca8340c4a8c81ea608ceb70b34fbe0550c1ef6cde744c727441bca5"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",
@@ -115,7 +115,7 @@
     "@vaadin/vaadin-themable-mixin": "$@vaadin/vaadin-themable-mixin",
     "lit": "$lit",
     "workbox-build": {
-      "glob": "13.0.6"
+      "glob": "15.0.0"
     }
   }
 }
