@@ -110,7 +110,7 @@ Configuration:
 
 | Name | Kind | Purpose |
 |---|---|---|
-| `CHERRY_PICK_ENABLED` | variable | Set to `true` to run both workflows. Without it they skip their jobs, so they can be switched on in the same step as the job that runs `scripts/cherryPick.cjs` is switched off. |
+| `CHERRY_PICK_ENABLED` | variable | Set to `true` to run both workflows. Without it they skip their jobs. |
 | `CHERRY_PICK_TOKEN` | secret | Token of `vaadin-bot` that pushes the picks and opens their pull requests, see the [action](https://github.com/vaadin/github-actions/tree/main/cherry-pick#token). |
 | `FLOW_ANTHROPIC_API_KEY` | secret | Lets Claude resolve conflicts. Without it, every conflicting pick is left for manual picking. |
 | `VAADIN_BOT_TOKEN` | secret | Reads the auto merge script from `vaadin/platform-build-script` and enables auto merge. |
