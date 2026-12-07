@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.maven.api.plugin.testing.InjectMojo;
+import org.apache.maven.api.plugin.testing.MojoParameter;
 import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
 import org.mockito.Mockito;
@@ -37,8 +39,16 @@ public class EngineGenerateMojoTest extends AbstractMojoTest {
     private static final Generation GENERATION = new Generation(List.of(),
             List.of(), List.of());
 
+    private static final String MAIN_CLASS = "com.vaadin.hilla.test.MainClass";
+
+    private static final List<String> SOURCE_CLASSES = List.of(
+            "com.vaadin.hilla.test.TestConfiguration",
+            "com.vaadin.hilla.test.TestLibraryConfiguration");
+
     @Test
-    public void should_RunParserAndGenerator() throws Exception {
+    @InjectMojo(goal = "generate")
+    public void should_RunParserAndGenerator(
+            EngineGenerateMojo engineGenerateMojo) throws Exception {
         try (var mockedConstructionParser = Mockito.mockConstruction(
                 ParserProcessor.class,
                 Mockito.withSettings().defaultAnswer(Answers.RETURNS_SELF),
@@ -72,9 +82,6 @@ public class EngineGenerateMojoTest extends AbstractMojoTest {
                                     getTemporaryDirectory());
                         }));) {
 
-            // Lookup and initialize mojo
-            var engineGenerateMojo = (EngineGenerateMojo) lookupMojo("generate",
-                    getTestConfiguration());
             engineGenerateMojo
                     .setPluginContext(Map.of("project", getMavenProject()));
             engineGenerateMojo.execute();
@@ -98,12 +105,12 @@ public class EngineGenerateMojoTest extends AbstractMojoTest {
     }
 
     @Test
-    public void should_setConfiguration() throws Exception {
-        var mainClass = "com.vaadin.hilla.test.MainClass";
-        var sourceClasses = new String[] {
-                "com.vaadin.hilla.test.TestConfiguration",
-                "com.vaadin.hilla.test.TestLibraryConfiguration", };
-
+    @InjectMojo(goal = "generate")
+    @MojoParameter(name = "mainClass", value = MAIN_CLASS)
+    @MojoParameter(name = "sourceClasses", value = "com.vaadin.hilla.test.TestConfiguration,"
+            + "com.vaadin.hilla.test.TestLibraryConfiguration")
+    public void should_setConfiguration(EngineGenerateMojo engineGenerateMojo)
+            throws Exception {
         try (var mockedConstructionParser = Mockito.mockConstruction(
                 ParserProcessor.class,
                 Mockito.withSettings().defaultAnswer(Answers.RETURNS_SELF),
@@ -115,9 +122,8 @@ public class EngineGenerateMojoTest extends AbstractMojoTest {
                     // Verify configuration argument
                     var conf = (EngineAutoConfiguration) context.arguments()
                             .getFirst();
-                    assertEquals(mainClass, conf.getMainClass());
-                    assertEquals(List.of(sourceClasses),
-                            conf.getSourceClasses());
+                    assertEquals(MAIN_CLASS, conf.getMainClass());
+                    assertEquals(SOURCE_CLASSES, conf.getSourceClasses());
                 });
                 var mockedConstructionGenerator = Mockito.mockConstruction(
                         TypeScriptProcessor.class, Mockito.withSettings()
@@ -130,21 +136,20 @@ public class EngineGenerateMojoTest extends AbstractMojoTest {
                             // Verify configuration argument
                             var conf = (EngineAutoConfiguration) context
                                     .arguments().getFirst();
-                            assertEquals(mainClass, conf.getMainClass());
-                            assertEquals(List.of(sourceClasses),
+                            assertEquals(MAIN_CLASS, conf.getMainClass());
+                            assertEquals(SOURCE_CLASSES,
                                     conf.getSourceClasses());
                         }));) {
 
-            // Lookup and initialize mojo
-            var engineGenerateMojo = (EngineGenerateMojo) lookupMojo("generate",
-                    getTestConfiguration());
-            setVariableValueToObject(engineGenerateMojo, "mainClass",
-                    mainClass);
-            setVariableValueToObject(engineGenerateMojo, "sourceClasses",
-                    sourceClasses);
             engineGenerateMojo
                     .setPluginContext(Map.of("project", getMavenProject()));
             engineGenerateMojo.execute();
+
+            // The checks above run only when the processors are constructed
+            assertEquals(1, mockedConstructionParser.constructed().size(),
+                    "expected to construct ParserProcessor");
+            assertEquals(1, mockedConstructionGenerator.constructed().size(),
+                    "expected to construct TypeScriptProcessor");
         }
     }
 }
