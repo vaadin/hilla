@@ -144,6 +144,12 @@ public class EngineGenerateMojoTest extends AbstractMojoTest {
             engineGenerateMojo
                     .setPluginContext(Map.of("project", getMavenProject()));
             engineGenerateMojo.execute();
+
+            // The checks above run only when the processors are constructed
+            assertEquals(1, mockedConstructionParser.constructed().size(),
+                    "expected to construct ParserProcessor");
+            assertEquals(1, mockedConstructionGenerator.constructed().size(),
+                    "expected to construct TypeScriptProcessor");
         }
     }
 }
