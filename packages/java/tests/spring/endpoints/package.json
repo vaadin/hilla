@@ -3,7 +3,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@vaadin/common-frontend": "0.0.22",
+    "@vaadin/common-frontend": "0.0.24",
     "@vaadin/hilla-frontend": "file:../../../../ts/frontend",
     "@vaadin/hilla-lit-form": "file:../../../../ts/lit-form",
     "@vaadin/icon": "25.0.13",
@@ -12,15 +12,16 @@
     "@vaadin/tooltip": "25.0.13",
     "@vaadin/vaadin-lumo-styles": "25.0.13",
     "@vaadin/vaadin-themable-mixin": "25.0.13",
-    "lit": "3.3.2"
+    "lit": "3.3.3"
   },
   "devDependencies": {
-    "@babel/preset-react": "7.28.5",
-    "@babel/types": "7.28.5",
-    "@preact/signals-react-transform": "0.6.0",
+    "@babel/preset-react": "7.29.7",
+    "@babel/types": "7.29.8",
+    "@preact/signals-react": "3.12.0",
+    "@preact/signals-react-transform": "0.8.2",
     "@rollup/plugin-replace": "6.0.3",
-    "@rollup/pluginutils": "5.3.0",
-    "@types/node": "25.0.10",
+    "@rollup/pluginutils": "5.4.0",
+    "@types/node": "25.9.8",
     "@vaadin/hilla-generator-cli": "file:../../../../ts/generator-cli",
     "@vaadin/hilla-generator-core": "file:../../../../ts/generator-core",
     "@vaadin/hilla-generator-plugin-backbone": "file:../../../../ts/generator-plugin-backbone",
@@ -32,24 +33,24 @@
     "@vaadin/hilla-generator-plugin-subtypes": "file:../../../../ts/generator-plugin-subtypes",
     "@vaadin/hilla-generator-plugin-transfertypes": "file:../../../../ts/generator-plugin-transfertypes",
     "@vaadin/hilla-generator-utils": "file:../../../../ts/generator-utils",
-    "@vitejs/plugin-react": "5.1.3",
+    "@vitejs/plugin-react": "5.2.0",
     "magic-string": "0.30.21",
     "rollup-plugin-brotli": "3.1.0",
-    "rollup-plugin-visualizer": "6.0.5",
+    "rollup-plugin-visualizer": "6.0.11",
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "5.9.3",
-    "vite": "7.3.2",
-    "vite-plugin-checker": "0.12.0",
-    "workbox-build": "7.4.0",
-    "workbox-core": "7.4.0",
-    "workbox-precaching": "7.4.0",
-    "workbox-routing": "7.4.0",
-    "workbox-strategies": "7.4.0"
+    "vite": "7.3.6",
+    "vite-plugin-checker": "0.14.5",
+    "workbox-build": "7.4.1",
+    "workbox-core": "7.4.1",
+    "workbox-precaching": "7.4.1",
+    "workbox-routing": "7.4.1",
+    "workbox-strategies": "7.4.1"
   },
   "vaadin": {
     "dependencies": {
-      "@vaadin/common-frontend": "0.0.22",
+      "@vaadin/common-frontend": "0.0.24",
       "@vaadin/hilla-frontend": "25.0.13",
       "@vaadin/hilla-lit-form": "25.0.13",
       "@vaadin/icon": "25.0.13",
@@ -58,15 +59,16 @@
       "@vaadin/tooltip": "25.0.13",
       "@vaadin/vaadin-lumo-styles": "25.0.13",
       "@vaadin/vaadin-themable-mixin": "25.0.13",
-      "lit": "3.3.2"
+      "lit": "3.3.3"
     },
     "devDependencies": {
-      "@babel/preset-react": "7.28.5",
-      "@babel/types": "7.28.5",
-      "@preact/signals-react-transform": "0.6.0",
+      "@babel/preset-react": "7.29.7",
+      "@babel/types": "7.29.8",
+      "@preact/signals-react": "3.12.0",
+      "@preact/signals-react-transform": "0.8.2",
       "@rollup/plugin-replace": "6.0.3",
-      "@rollup/pluginutils": "5.3.0",
-      "@types/node": "25.0.10",
+      "@rollup/pluginutils": "5.4.0",
+      "@types/node": "25.9.8",
       "@vaadin/hilla-generator-cli": "25.0.13",
       "@vaadin/hilla-generator-core": "25.0.13",
       "@vaadin/hilla-generator-plugin-backbone": "25.0.13",
@@ -78,22 +80,22 @@
       "@vaadin/hilla-generator-plugin-subtypes": "25.0.13",
       "@vaadin/hilla-generator-plugin-transfertypes": "25.0.13",
       "@vaadin/hilla-generator-utils": "25.0.13",
-      "@vitejs/plugin-react": "5.1.3",
+      "@vitejs/plugin-react": "5.2.0",
       "magic-string": "0.30.21",
       "rollup-plugin-brotli": "3.1.0",
-      "rollup-plugin-visualizer": "6.0.5",
+      "rollup-plugin-visualizer": "6.0.11",
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "5.9.3",
-      "vite": "7.3.2",
-      "vite-plugin-checker": "0.12.0",
-      "workbox-build": "7.4.0",
-      "workbox-core": "7.4.0",
-      "workbox-precaching": "7.4.0",
-      "workbox-routing": "7.4.0",
-      "workbox-strategies": "7.4.0"
+      "vite": "7.3.6",
+      "vite-plugin-checker": "0.14.5",
+      "workbox-build": "7.4.1",
+      "workbox-core": "7.4.1",
+      "workbox-precaching": "7.4.1",
+      "workbox-routing": "7.4.1",
+      "workbox-strategies": "7.4.1"
     },
-    "hash": "147748731336bf2cb36121ac24335bfac389900d018558bb3ecb4cda62c38267",
+    "hash": "df8d23ffbb0d10a3ab025d4596183162ad0e1394ee83737e125b025f3e9e4eea",
     "overrides": {
       "@vaadin/common-frontend": "$@vaadin/common-frontend",
       "@vaadin/icon": "$@vaadin/icon",
@@ -104,9 +106,7 @@
       "@vaadin/vaadin-themable-mixin": "$@vaadin/vaadin-themable-mixin",
       "lit": "$lit",
       "workbox-build": {
-        "@rollup/plugin-terser": "1.0.0",
-        "glob": "13.0.6",
-        "serialize-javascript": "7.0.4"
+        "glob": "15.0.0"
       }
     }
   },
@@ -122,9 +122,7 @@
     "@vaadin/vaadin-lumo-styles": "$@vaadin/vaadin-lumo-styles",
     "@vaadin/tooltip": "$@vaadin/tooltip",
     "workbox-build": {
-      "serialize-javascript": "7.0.4",
-      "glob": "13.0.6",
-      "@rollup/plugin-terser": "1.0.0"
+      "glob": "15.0.0"
     }
   }
 }
