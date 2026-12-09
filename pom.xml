@@ -64,7 +64,7 @@
     <classgraph.version>5.0.2</classgraph.version>
     <jsr305.version>3.0.2</jsr305.version>
     <jna.version>5.14.0</jna.version>
-    <jackson.version>3.1.8</jackson.version>
+    <jackson.version>3.1.9</jackson.version>
     <junit.version>5.10.1</junit.version>
     <mockito.version>5.2.0</mockito.version>
     <flow.version>25.5-SNAPSHOT</flow.version>
