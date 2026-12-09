@@ -28,6 +28,7 @@ import org.springframework.aot.hint.MemberCategory;
 import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.RuntimeHintsRegistrar;
 import org.springframework.aot.hint.TypeReference;
+import org.springframework.util.ClassUtils;
 
 import com.vaadin.flow.router.MenuData;
 import com.vaadin.flow.server.menu.AvailableViewInfo;
@@ -89,8 +90,12 @@ public class HillaHintsRegistrar implements RuntimeHintsRegistrar {
         var configuration = new EngineAutoConfiguration.Builder()
                 .withDefaultAnnotations().build();
 
+        // Spring passes no loader where the default one is meant
+        var loader = classLoader != null ? classLoader
+                : ClassUtils.getDefaultClassLoader();
+
         registerEndpointTypes(hints, configuration,
-                browserCallables(classLoader, configuration));
+                browserCallables(loader, configuration));
     }
 
     /**
@@ -171,13 +176,24 @@ public class HillaHintsRegistrar implements RuntimeHintsRegistrar {
         // has, which are not necessarily the ones the process was started with
         // An endpoint need not be public, while a scan only sees the public
         // classes unless told otherwise
-        try (var scan = new ClassGraph().overrideClassLoaders(classLoader)
+        try (var scan = new ClassGraph().enableClassLoaders(classLoader)
                 .enableAnnotationInfo().enableClassInfo()
                 .ignoreClassVisibility().scan()) {
             return configuration.getEndpointAnnotations().stream()
                     .map(Class::getName).map(scan::getClassesWithAnnotation)
-                    .flatMap(classes -> classes.loadClasses().stream())
-                    .distinct().toList();
+                    .flatMap(classes -> classes.getNames().stream()).distinct()
+                    .<Class<?>> map(name -> load(name, classLoader)).toList();
+        }
+    }
+
+    private static Class<?> load(String className, ClassLoader classLoader) {
+        // Loaded by the loader that was scanned, without initializing the
+        // class, as the scan itself does not run any code of the application
+        try {
+            return Class.forName(className, false, classLoader);
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(
+                    "Unable to load the class " + className, e);
         }
     }
 
