@@ -1,3 +1,4 @@
+import { $enum, type Enum, type EnumModel } from '@vaadin/hilla-models';
 import type { GridItemModel } from '@vaadin/react-components/Grid.js';
 import type { GridColumnElement } from '@vaadin/react-components/GridColumn.js';
 import { Icon } from '@vaadin/react-components/Icon.js';
@@ -39,7 +40,11 @@ export function AutoGridDecimalRenderer<TItem>({ item }: RendererOptions<TItem>)
 export function AutoGridEnumRenderer<TItem>({ item }: RendererOptions<TItem>): JSX.Element {
   const context = useContext(ColumnContext)!;
   const value = getColumnValue(context, item) ?? '';
-  return <span>{convertToTitleCase(value)}</span>;
+  // The value is what the server sends for a constant, which is not always
+  // its name; the label is built from the name, as in the form and the filter
+  const enumObject = (context.propertyInfo.model as EnumModel<typeof Enum>)[$enum];
+  const name = Object.entries(enumObject).find(([, constant]) => constant === value)?.[0] ?? String(value);
+  return <span>{convertToTitleCase(name)}</span>;
 }
 
 export function AutoGridBooleanRenderer<TItem>({ item }: RendererOptions<TItem>): JSX.Element {

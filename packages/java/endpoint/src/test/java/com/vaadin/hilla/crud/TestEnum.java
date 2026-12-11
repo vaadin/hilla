@@ -15,6 +15,9 @@
  */
 package com.vaadin.hilla.crud;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public enum TestEnum {
-    TEST1, TEST2, TEST3
+    TEST1, @JsonProperty("test-2")
+    TEST2, TEST3
 }

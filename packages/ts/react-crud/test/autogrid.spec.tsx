@@ -696,6 +696,14 @@ describe('@vaadin/hilla-react-crud', () => {
           expect(service.lastFilter).to.deep.equal(expectedFilter2);
         });
 
+        it('labels an enum cell by the name of its constant', async () => {
+          const service = createService([{ id: 1, version: 1, priority: Priority.VERY_LOW }]);
+          const grid = await GridController.init(render(<AutoGrid service={service} model={TaskModel} />), user);
+          const columnIndex = await grid.findColumnIndexByHeaderText('Priority');
+
+          expect(grid.getBodyCellContent(0, columnIndex)).to.have.rendered.text('Very Low');
+        });
+
         it('filters an enum column by the names of its constants', async () => {
           // The server resolves the filter by the name of the constant, which
           // here differs from the value the constant is sent as

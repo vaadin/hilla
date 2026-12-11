@@ -28,8 +28,10 @@ import java.time.LocalTime;
 import java.util.UUID;
 
 import org.springframework.data.jpa.domain.Specification;
+import tools.jackson.databind.ObjectMapper;
 
 import com.vaadin.hilla.crud.filter.PropertyStringFilter;
+import com.vaadin.hilla.parser.jackson.JacksonObjectMapperFactory;
 
 public class PropertyStringFilterSpecification<T> implements Specification<T> {
 
@@ -158,8 +160,7 @@ public class PropertyStringFilterSpecification<T> implements Specification<T> {
                 break;
             }
         } else if (javaType.isEnum()) {
-            var enumValue = Enum.valueOf(javaType.asSubclass(Enum.class),
-                    value);
+            var enumValue = toEnum(javaType.asSubclass(Enum.class), value);
 
             switch (filter.getMatcher()) {
             case EQUALS:
@@ -179,6 +180,31 @@ public class PropertyStringFilterSpecification<T> implements Specification<T> {
         }
         throw new IllegalArgumentException("No implementation for " + javaType
                 + " using " + filter.getMatcher() + ".");
+    }
+
+    /**
+     * Resolves a filter value to an enum constant. The value is the name of the
+     * constant, or what the constant is serialized as, which is the value a
+     * generated TypeScript enum holds for it.
+     */
+    private static <E extends Enum<E>> E toEnum(Class<E> enumType,
+            String value) {
+        try {
+            return Enum.valueOf(enumType, value);
+        } catch (IllegalArgumentException e) {
+            try {
+                return SerializedEnum.MAPPER.convertValue(value, enumType);
+            } catch (RuntimeException conversionFailure) {
+                e.addSuppressed(conversionFailure);
+                throw e;
+            }
+        }
+    }
+
+    // Built on first use only, as most filters never need it
+    private static final class SerializedEnum {
+        private static final ObjectMapper MAPPER = new JacksonObjectMapperFactory.Json()
+                .build();
     }
 
     private boolean isNumber(Class<?> javaType) {

@@ -214,8 +214,8 @@ export function EnumHeaderFilter(): ReactElement {
       value: '',
       label: '',
     },
-    // A filter is resolved on the server by the name of the constant, not by
-    // the value the constant is sent as
+    // The server resolves a filter by the name of the constant whatever mapper
+    // the application uses, which is not true of the value it is sent as
     ...Object.keys(model[$enum]).map((name) => ({
       label: convertToTitleCase(name),
       value: name,
