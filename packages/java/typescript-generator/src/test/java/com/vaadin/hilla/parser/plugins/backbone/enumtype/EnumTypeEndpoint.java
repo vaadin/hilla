@@ -16,6 +16,10 @@
 package com.vaadin.hilla.parser.plugins.backbone.enumtype;
 
 import java.util.List;
+import java.util.Locale;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import com.vaadin.hilla.parser.testutils.annotations.Endpoint;
 
@@ -37,6 +41,110 @@ public class EnumTypeEndpoint {
 
     public void setEnum(EnumEntity value) {
         this.value = value;
+    }
+
+    public RenamedEnum echoRenamed(RenamedEnum value) {
+        return value;
+    }
+
+    public NumberedEnum echoNumbered(NumberedEnum value) {
+        return value;
+    }
+
+    public LabelledEnum echoLabelled(LabelledEnum value) {
+        return value;
+    }
+
+    public RuntimeLabelledEnum echoRuntimeLabelled(RuntimeLabelledEnum value) {
+        return value;
+    }
+
+    public RuntimeConfiguredEnum echoRuntimeConfigured(
+            RuntimeConfiguredEnum value) {
+        return value;
+    }
+
+    public AmbiguousEnum echoAmbiguous(AmbiguousEnum value) {
+        return value;
+    }
+
+    /**
+     * Constants Jackson writes under a name of their own, one of which
+     * TypeScript only accepts as a string.
+     */
+    public enum RenamedEnum {
+        @JsonProperty("very-low")
+        VERY_LOW, @JsonProperty("it's high")
+        HIGH, UNCHANGED;
+
+        // A public field of the enum class which is not one of its constants
+        public static final RenamedEnum DEFAULT = UNCHANGED;
+    }
+
+    /**
+     * Constants with a label of their own, which Jackson writes them as unless
+     * the mapper is told otherwise.
+     */
+    public enum LabelledEnum {
+        LOW, HIGH;
+
+        @Override
+        public String toString() {
+            return name().charAt(0)
+                    + name().substring(1).toLowerCase(Locale.ROOT)
+                    + " priority";
+        }
+    }
+
+    /**
+     * Constants whose label can only be read at runtime. Writing them fails at
+     * build time, so they keep their names instead of failing the generation.
+     */
+    public enum RuntimeLabelledEnum {
+        LOW, HIGH;
+
+        @Override
+        public String toString() {
+            throw new IllegalStateException("No labels before runtime");
+        }
+    }
+
+    /**
+     * Constants created from a setting only the running application has.
+     * Initializing the enum fails at build time, so the constants keep their
+     * names instead of failing the generation.
+     */
+    public enum RuntimeConfiguredEnum {
+        LOW, HIGH;
+
+        RuntimeConfiguredEnum() {
+            if (System.getProperty("enumtype.runtime.setting") == null) {
+                throw new IllegalStateException("Not configured at build time");
+            }
+        }
+    }
+
+    /**
+     * Constants a client cannot tell apart: two written as the same value, and
+     * one written as another constant's name. They are generated as written,
+     * with a warning.
+     */
+    public enum AmbiguousEnum {
+        @JsonProperty("same")
+        FIRST, @JsonProperty("same")
+        SECOND, @JsonProperty("FIRST")
+        THIRD
+    }
+
+    /**
+     * Constants Jackson writes as numbers. The generated enum holds strings, so
+     * they keep their names, which is a known limitation: the server sends 0
+     * and 1, not these names. What is pinned here is only that such an enum
+     * does not break the generation.
+     */
+    @JsonFormat(shape = JsonFormat.Shape.NUMBER)
+    public enum NumberedEnum {
+        FIRST, SECOND
     }
 
     public enum EnumEntity {
