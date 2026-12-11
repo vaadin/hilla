@@ -55,7 +55,7 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.scm.id>github</project.scm.id>
-    <properties-maven-plugin.version>1.4.0</properties-maven-plugin.version>
+    <properties-maven-plugin.version>1.5.0</properties-maven-plugin.version>
     <maven.compiler.release>21</maven.compiler.release>
     <maven.compiler.source>${maven.compiler.release}</maven.compiler.source>
     <maven.compiler.target>${maven.compiler.release}</maven.compiler.target>
