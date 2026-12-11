@@ -29,7 +29,11 @@ import tools.jackson.databind.json.JsonMapper;
  * constant the mapper writes as a string is generated as that string. A
  * constant written as anything else, such as a number with
  * {@code @JsonFormat(shape = NUMBER)}, keeps its name, so the generated enum
- * does not match what the server sends for it. A setting that changes how enums
+ * does not match what the server sends for it. So does a constant whose
+ * serialization fails at build time, for example a {@code toString()} that
+ * needs something only the running application has; the generator logs a
+ * warning for it. It also warns when two constants are written as the same
+ * value, or one as another constant's name. A setting that changes how enums
  * are written, such as {@code EnumFeature.WRITE_ENUMS_TO_LOWERCASE}, therefore
  * changes the generated enum values, and client code comparing against the
  * previous values has to follow. The mapper should then also read those values

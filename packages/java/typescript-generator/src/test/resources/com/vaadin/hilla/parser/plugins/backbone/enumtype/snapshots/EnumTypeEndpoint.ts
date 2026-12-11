@@ -3,6 +3,7 @@ import type EnumEntity from './com/vaadin/hilla/parser/plugins/backbone/enumtype
 import type LabelledEnum from './com/vaadin/hilla/parser/plugins/backbone/enumtype/EnumTypeEndpoint/LabelledEnum.js';
 import type NumberedEnum from './com/vaadin/hilla/parser/plugins/backbone/enumtype/EnumTypeEndpoint/NumberedEnum.js';
 import type RenamedEnum from './com/vaadin/hilla/parser/plugins/backbone/enumtype/EnumTypeEndpoint/RenamedEnum.js';
+import type RuntimeLabelledEnum from './com/vaadin/hilla/parser/plugins/backbone/enumtype/EnumTypeEndpoint/RuntimeLabelledEnum.js';
 import client from './connect-client.default.js';
 
 async function echoEnum(value: EnumEntity | undefined, init?: EndpointRequestInit): Promise<EnumEntity | undefined> {
@@ -25,6 +26,10 @@ async function echoRenamed(value: RenamedEnum | undefined, init?: EndpointReques
   return client.call('EnumTypeEndpoint', 'echoRenamed', { value }, init);
 }
 
+async function echoRuntimeLabelled(value: RuntimeLabelledEnum | undefined, init?: EndpointRequestInit): Promise<RuntimeLabelledEnum | undefined> {
+  return client.call('EnumTypeEndpoint', 'echoRuntimeLabelled', { value }, init);
+}
+
 async function getEnum(init?: EndpointRequestInit): Promise<EnumEntity | undefined> {
   return client.call('EnumTypeEndpoint', 'getEnum', {}, init);
 }
@@ -33,4 +38,4 @@ async function setEnum(value: EnumEntity | undefined, init?: EndpointRequestInit
   return client.call('EnumTypeEndpoint', 'setEnum', { value }, init);
 }
 
-export { echoEnum, echoLabelled, echoListEnum, echoNumbered, echoRenamed, getEnum, setEnum };
+export { echoEnum, echoLabelled, echoListEnum, echoNumbered, echoRenamed, echoRuntimeLabelled, getEnum, setEnum };

@@ -55,6 +55,10 @@ public class EnumTypeEndpoint {
         return value;
     }
 
+    public RuntimeLabelledEnum echoRuntimeLabelled(RuntimeLabelledEnum value) {
+        return value;
+    }
+
     /**
      * Constants Jackson writes under a name of their own, one of which
      * TypeScript only accepts as a string.
@@ -80,6 +84,19 @@ public class EnumTypeEndpoint {
             return name().charAt(0)
                     + name().substring(1).toLowerCase(Locale.ROOT)
                     + " priority";
+        }
+    }
+
+    /**
+     * Constants whose label can only be read at runtime. Writing them fails at
+     * build time, so they keep their names instead of failing the generation.
+     */
+    public enum RuntimeLabelledEnum {
+        LOW, HIGH;
+
+        @Override
+        public String toString() {
+            throw new IllegalStateException("No labels before runtime");
         }
     }
 

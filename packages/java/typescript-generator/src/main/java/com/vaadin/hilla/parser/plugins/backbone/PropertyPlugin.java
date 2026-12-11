@@ -18,14 +18,18 @@ package com.vaadin.hilla.parser.plugins.backbone;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import org.jspecify.annotations.NonNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tools.jackson.databind.BeanDescription;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
@@ -45,6 +49,9 @@ import com.vaadin.hilla.parser.plugins.backbone.nodes.PropertyNode;
 
 public final class PropertyPlugin
         extends AbstractPlugin<BackbonePluginConfiguration> {
+    private static final Logger logger = LoggerFactory
+            .getLogger(PropertyPlugin.class);
+
     // Create a mapper with visibility configuration and get its serialization
     // config
     // Disable alphabetical sorting to preserve declaration order
@@ -78,17 +85,63 @@ public final class PropertyPlugin
     /**
      * What each constant of an enum is serialized as, which is its name unless
      * the enum says otherwise, such as with {@code @JsonProperty} on the
-     * constant. A constant written as something else than a string keeps its
-     * name, since the generated enum holds strings.
+     * constant. A constant written as something else than a string, or one that
+     * cannot be written at build time, keeps its name, since the generated enum
+     * holds strings.
      */
     private List<EntityModel.Constant> enumConstants(Class<?> cls) {
-        return Arrays.stream(cls.getEnumConstants()).map(constant -> {
-            var name = ((Enum<?>) constant).name();
-            var value = mapper.valueToTree(constant);
+        var constants = Arrays.stream(cls.getEnumConstants())
+                .map(constant -> new EntityModel.Constant(
+                        ((Enum<?>) constant).name(), serialize(constant)))
+                .toList();
+        warnAboutAmbiguousValues(cls, constants);
+        return constants;
+    }
 
-            return new EntityModel.Constant(name,
-                    value.isString() ? value.stringValue() : name);
-        }).toList();
+    private String serialize(Object constant) {
+        var name = ((Enum<?>) constant).name();
+        try {
+            var value = mapper.valueToTree(constant);
+            return value.isString() ? value.stringValue() : name;
+        } catch (RuntimeException e) {
+            // A toString() or serializer may depend on what only exists at
+            // runtime, such as a message bundle or a Spring bean
+            logger.warn(
+                    "Could not serialize the enum constant {}.{}; the generated "
+                            + "enum uses its name instead",
+                    constant.getClass().getName(), name, e);
+            return name;
+        }
+    }
+
+    /**
+     * Warns about values a client cannot tell apart: two constants sent as the
+     * same value, and a value that is another constant's name, which a filter
+     * resolves to that other constant.
+     */
+    private static void warnAboutAmbiguousValues(Class<?> cls,
+            List<EntityModel.Constant> constants) {
+        var byValue = new LinkedHashMap<String, String>();
+        var names = constants.stream().map(EntityModel.Constant::name)
+                .collect(Collectors.toSet());
+        for (var constant : constants) {
+            var other = byValue.putIfAbsent(constant.value(), constant.name());
+            if (other != null) {
+                logger.warn(
+                        "The enum constants {} and {} of {} are both "
+                                + "serialized as '{}', so a client cannot "
+                                + "tell them apart",
+                        other, constant.name(), cls.getName(),
+                        constant.value());
+            }
+            if (!constant.value().equals(constant.name())
+                    && names.contains(constant.value())) {
+                logger.warn(
+                        "The enum constant {} of {} is serialized as '{}', "
+                                + "which is the name of another constant",
+                        constant.name(), cls.getName(), constant.value());
+            }
+        }
     }
 
     @NonNull
