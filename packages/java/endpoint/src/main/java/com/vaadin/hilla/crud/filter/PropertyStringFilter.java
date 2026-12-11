@@ -30,12 +30,12 @@ package com.vaadin.hilla.crud.filter;
  * {@link #getMatcher()}</li>
  * </ul>
  * <p>
- * The value of an enum property is the name of the constant, as in
- * {@code "VERY_LOW"}, or what the constant is serialized as, which is the value
- * a generated TypeScript enum holds for it, as in {@code "very-low"} for a
- * constant renamed with {@code @JsonProperty}. The built-in filtering tries the
- * name first, then reads the value with Hilla's default endpoint object mapper,
- * so a value only an application's own mapper factory writes is not resolved.
+ * The value of an enum property is either the constant name
+ * ({@code "VERY_LOW"}) or its serialized value, which a generated TypeScript
+ * enum holds ({@code "very-low"} for a {@code @JsonProperty} rename). The
+ * built-in filtering tries the name first. A serialized value is matched as
+ * Hilla's default object mapper writes the constant. Values written only by an
+ * application's own mapper factory are not resolved.
  */
 public class PropertyStringFilter extends Filter {
     public enum Matcher {

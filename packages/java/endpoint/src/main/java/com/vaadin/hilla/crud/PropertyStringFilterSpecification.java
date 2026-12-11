@@ -184,20 +184,24 @@ public class PropertyStringFilterSpecification<T> implements Specification<T> {
 
     /**
      * Resolves a filter value to an enum constant. The value is the name of the
-     * constant, or what the constant is serialized as, which is the value a
-     * generated TypeScript enum holds for it.
+     * constant or the value it is serialized as, which is what a generated
+     * TypeScript enum holds. A name wins over a serialized value.
      */
     private static <E extends Enum<E>> E toEnum(Class<E> enumType,
             String value) {
         try {
             return Enum.valueOf(enumType, value);
         } catch (IllegalArgumentException e) {
-            try {
-                return SerializedEnum.MAPPER.convertValue(value, enumType);
-            } catch (RuntimeException conversionFailure) {
-                e.addSuppressed(conversionFailure);
-                throw e;
+            // Compared as written, so that neither an ordinal nor an unknown
+            // value the enum reads leniently resolves to a constant
+            var serialized = SerializedEnum.MAPPER.writeValueAsString(value);
+            for (E constant : enumType.getEnumConstants()) {
+                if (serialized.equals(
+                        SerializedEnum.MAPPER.writeValueAsString(constant))) {
+                    return constant;
+                }
             }
+            throw e;
         }
     }
 

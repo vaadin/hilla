@@ -372,6 +372,14 @@ public class FilterTest {
     }
 
     @Test(expected = InvalidDataAccessApiUsageException.class)
+    public void filterEnumPropertyUsingAnOrdinal() {
+        setupEnums();
+        PropertyStringFilter filter = new PropertyStringFilter("enumValue",
+                Matcher.EQUALS, "1");
+        executeFilter(filter);
+    }
+
+    @Test(expected = InvalidDataAccessApiUsageException.class)
     public void filterUnknownEnumValue() {
         setupBooleans();
         PropertyStringFilter filter = new PropertyStringFilter("enumValue",
