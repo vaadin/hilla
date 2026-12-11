@@ -59,6 +59,15 @@ public class EnumTypeEndpoint {
         return value;
     }
 
+    public RuntimeConfiguredEnum echoRuntimeConfigured(
+            RuntimeConfiguredEnum value) {
+        return value;
+    }
+
+    public AmbiguousEnum echoAmbiguous(AmbiguousEnum value) {
+        return value;
+    }
+
     /**
      * Constants Jackson writes under a name of their own, one of which
      * TypeScript only accepts as a string.
@@ -98,6 +107,33 @@ public class EnumTypeEndpoint {
         public String toString() {
             throw new IllegalStateException("No labels before runtime");
         }
+    }
+
+    /**
+     * Constants created from a setting only the running application has.
+     * Initializing the enum fails at build time, so the constants keep their
+     * names instead of failing the generation.
+     */
+    public enum RuntimeConfiguredEnum {
+        LOW, HIGH;
+
+        RuntimeConfiguredEnum() {
+            if (System.getProperty("enumtype.runtime.setting") == null) {
+                throw new IllegalStateException("Not configured at build time");
+            }
+        }
+    }
+
+    /**
+     * Constants a client cannot tell apart: two written as the same value, and
+     * one written as another constant's name. They are generated as written,
+     * with a warning.
+     */
+    public enum AmbiguousEnum {
+        @JsonProperty("same")
+        FIRST, @JsonProperty("same")
+        SECOND, @JsonProperty("FIRST")
+        THIRD
     }
 
     /**

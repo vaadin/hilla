@@ -15,10 +15,10 @@
  */
 package com.vaadin.hilla.parser.plugins.backbone;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -90,7 +90,21 @@ public final class PropertyPlugin
      * holds strings.
      */
     private List<EntityModel.Constant> enumConstants(Class<?> cls) {
-        var constants = Arrays.stream(cls.getEnumConstants())
+        Object[] values;
+        try {
+            values = cls.getEnumConstants();
+        } catch (RuntimeException | LinkageError e) {
+            // Reading the constants initializes the enum, which may depend on
+            // what only exists at runtime; its fields still name them
+            logger.warn(
+                    "Could not initialize the enum {}; the generated enum "
+                            + "uses the names of its constants instead",
+                    cls.getName(), e);
+            return Arrays.stream(cls.getDeclaredFields())
+                    .filter(Field::isEnumConstant).map(Field::getName)
+                    .map(name -> new EntityModel.Constant(name, name)).toList();
+        }
+        var constants = Arrays.stream(values)
                 .map(constant -> new EntityModel.Constant(
                         ((Enum<?>) constant).name(), serialize(constant)))
                 .toList();
@@ -103,7 +117,7 @@ public final class PropertyPlugin
         try {
             var value = mapper.valueToTree(constant);
             return value.isString() ? value.stringValue() : name;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | LinkageError e) {
             // A toString() or serializer may depend on what only exists at
             // runtime, such as a message bundle or a Spring bean
             logger.warn(
@@ -121,7 +135,7 @@ public final class PropertyPlugin
      */
     private static void warnAboutAmbiguousValues(Class<?> cls,
             List<EntityModel.Constant> constants) {
-        var byValue = new LinkedHashMap<String, String>();
+        var byValue = new HashMap<String, String>();
         var names = constants.stream().map(EntityModel.Constant::name)
                 .collect(Collectors.toSet());
         for (var constant : constants) {
