@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.vaadin</groupId>
         <artifactId>tests</artifactId>
-        <version>25.4-SNAPSHOT</version>
+        <version>25.5-SNAPSHOT</version>
     </parent>
 
     <artifactId>tests-spring</artifactId>
@@ -18,7 +18,7 @@
         <maven.deploy.skip>true</maven.deploy.skip>
         <maven.javadoc.skip>true</maven.javadoc.skip>
         <formatter.basedir>${project.parent.parent.basedir}</formatter.basedir>
-        <nimbus-jose-jwt.version>10.3.1</nimbus-jose-jwt.version>
+        <nimbus-jose-jwt.version>10.11</nimbus-jose-jwt.version>
     </properties>
 
     <dependencyManagement>
@@ -171,6 +171,9 @@
                             <vaadin.devmode.vite.options>
                                 ${vaadin.devmode.vite.options}
                             </vaadin.devmode.vite.options>
+                            <vaadin.contentSecurityPolicy>
+                                ${vaadin.contentSecurityPolicy}
+                            </vaadin.contentSecurityPolicy>
                         </systemPropertyVariables>
                     </configuration>
                 </plugin>
@@ -196,7 +199,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
-                <version>3.3.1</version>
+                <version>3.5.0</version>
             </plugin>
         </plugins>
     </build>
@@ -214,10 +217,6 @@
                 <module>endpoints-contextpath</module>
                 <module>endpoints discovery</module>
                 <module>endpoints-custom-client</module>
-                <!--
-        TODO: Reenable when https://github.com/vaadin/flow/issues/16763 is fixed
-        <module>endpoints-maven-engine</module>
-        -->
                 <module>endpoints-latest-java</module>
 
                 <module>security</module>
@@ -255,10 +254,6 @@ TODO: Re-enable when postinstall script to copy Vite isn't needed
                 <module>endpoints-contextpath</module>
                 <module>endpoints discovery</module>
                 <module>endpoints-custom-client</module>
-                <!--
-        TODO: Reenable when https://github.com/vaadin/flow/issues/16763 is fixed
-        <module>endpoints-maven-engine</module>
-        -->
                 <module>endpoints-latest-java</module>
             </modules>
         </profile>

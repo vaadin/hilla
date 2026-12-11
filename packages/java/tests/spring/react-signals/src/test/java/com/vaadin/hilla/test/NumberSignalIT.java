@@ -17,7 +17,6 @@ package com.vaadin.hilla.test;
 
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.BlockJUnit4ClassRunner;
@@ -28,9 +27,6 @@ import com.vaadin.flow.component.button.testbench.ButtonElement;
 import com.vaadin.flow.testutil.ChromeBrowserTest;
 import com.vaadin.testbench.parallel.Browser;
 
-// Tests are disabled due to unstable signal implementation.
-// Re-enable when there is a new signal implementation.
-@Ignore
 @RunWith(BlockJUnit4ClassRunner.class)
 public class NumberSignalIT extends ChromeBrowserTest {
 
@@ -117,6 +113,50 @@ public class NumberSignalIT extends ChromeBrowserTest {
         } finally {
             secondWindowDriver.close();
         }
+    }
+
+    @Test
+    public void incrementsFromTwoClients_areAllCounted() {
+        var firstWindow = getDriver().getWindowHandle();
+        clickButton("reset");
+        // The increments must not reach the server before the reset does
+        waitUntil(driver -> $("span").id("resetStatus").getText()
+                .equals("confirmed"));
+
+        getDriver().switchTo().newWindow(WindowType.WINDOW);
+        getDriver().get(getRootURL() + "/SharedNumberSignal");
+        waitForElementPresent(By.id("incrementCounter"));
+        var secondWindow = getDriver().getWindowHandle();
+
+        // Each client sends its increments in one go, so they wait for
+        // confirmation while the ones of the other client arrive. Unlike
+        // setting the value, an increment is relative to the value on the
+        // server, so none of them is lost.
+        clickTenTimes("incrementCounterBy");
+        getDriver().switchTo().window(firstWindow);
+        clickTenTimes("incrementCounterBy");
+
+        waitForCounter("20");
+        waitForCounterFromServer("20");
+        getDriver().switchTo().window(secondWindow);
+        waitForCounter("20");
+    }
+
+    private void clickTenTimes(String id) {
+        executeScript("for (let i = 0; i < 10; i++) { arguments[0].click(); }",
+                $(ButtonElement.class).id(id));
+    }
+
+    private void waitForCounter(String expected) {
+        waitUntil(driver -> $("span").id("counter").getText().equals(expected));
+    }
+
+    private void waitForCounterFromServer(String expected) {
+        waitUntil(driver -> {
+            clickButton("fetchCounterValue");
+            return $("span").id("counterValueFromServer").getText()
+                    .equals(expected);
+        });
     }
 
     private double getSharedValue() {

@@ -19,12 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
-import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -129,9 +128,9 @@ public class NodeTasksEndpointTest extends EndpointsTaskTest {
                 const router = new Router(document.querySelector('#outlet'));
                 router.setRoutes([ { path: '', component: 'hilla-view' } ]);
                 """;
-        File indexFile = new File(options.getFrontendDirectory(), "index.ts");
-        FileUtils.forceMkdirParent(indexFile);
-        FileUtils.writeStringToFile(indexFile, indexContent,
-                StandardCharsets.UTF_8);
+        var indexFile = options.getFrontendDirectory().toPath()
+                .resolve("index.ts");
+        Files.createDirectories(indexFile.getParent());
+        Files.writeString(indexFile, indexContent);
     }
 }

@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.vaadin</groupId>
         <artifactId>tests-spring</artifactId>
-        <version>25.4-SNAPSHOT</version>
+        <version>25.5-SNAPSHOT</version>
     </parent>
     <artifactId>tests-spring-native</artifactId>
     <name>ITs for Hilla compiled to native</name>
@@ -30,8 +30,8 @@
              build tools, so the version lives here. Keep it in step with the
              native-build-tools-plugin.version of the Spring Boot release in
              the root pom. -->
-        <native-maven-plugin.version>1.1.8</native-maven-plugin.version>
-        <exec-maven-plugin.version>3.1.0</exec-maven-plugin.version>
+        <native-maven-plugin.version>1.1.20</native-maven-plugin.version>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
         <!-- No coverage is collected from this module, and the agent runs on
              the GraalVM that builds the image, whose class files JaCoCo 0.8.10
              cannot read: it answered every JDK class it was handed with an
@@ -156,6 +156,7 @@
                             <executable>${project.build.directory}/${project.artifactId}</executable>
                             <arguments>
                                 <argument>--server.port=${server.port}</argument>
+                                <argument>--vaadin.contentSecurityPolicy=${vaadin.contentSecurityPolicy}</argument>
                             </arguments>
                             <async>true</async>
                             <asyncDestroyOnShutdown>true</asyncDestroyOnShutdown>
