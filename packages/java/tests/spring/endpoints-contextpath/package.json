@@ -23,11 +23,11 @@
   "devDependencies": {
     "@babel/core": "7.29.17",
     "@babel/plugin-transform-react-jsx-development": "7.29.17",
-    "@babel/types": "7.29.17",
-    "@preact/signals-react": "3.12.0",
+    "@babel/types": "7.29.18",
+    "@preact/signals-react": "3.13.0",
     "@preact/signals-react-transform": "0.8.3",
     "@rolldown/plugin-babel": "0.3.2",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.0.2",
     "@vaadin/hilla-generator-utils": "file:../../../../ts/generator-utils",
     "@vitejs/plugin-react": "6.3.1",
@@ -37,7 +37,7 @@
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vite-plugin-checker": "1.1.0"
   },
   "vaadin": {
@@ -62,11 +62,11 @@
     "devDependencies": {
       "@babel/core": "7.29.17",
       "@babel/plugin-transform-react-jsx-development": "7.29.17",
-      "@babel/types": "7.29.17",
-      "@preact/signals-react": "3.12.0",
+      "@babel/types": "7.29.18",
+      "@preact/signals-react": "3.13.0",
       "@preact/signals-react-transform": "0.8.3",
       "@rolldown/plugin-babel": "0.3.2",
-      "@types/node": "26.6.11",
+      "@types/node": "26.6.12",
       "@typescript/native": "npm:typescript@7.0.2",
       "@vaadin/hilla-generator-utils": "25.4.0-rc5",
       "@vitejs/plugin-react": "6.3.1",
@@ -76,10 +76,10 @@
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "npm:@typescript/typescript6@6.0.2",
-      "vite": "8.4.1",
+      "vite": "8.4.2",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "8d23462889acb7067ba662b842eb380743845bd1f06db31cb5783b8749c9b022"
+    "hash": "9cb96b7499558c085c6ed48e46fa794d8446530cfa65bcb1eef0d2c90f15a172"
   },
   "overrides": {
     "@vaadin/a11y-base": "$@vaadin/a11y-base",

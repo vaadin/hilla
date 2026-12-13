@@ -21,16 +21,16 @@
     "lit": "3.3.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router": "8.5.3"
+    "react-router": "8.5.4"
   },
   "devDependencies": {
     "@babel/core": "7.29.17",
     "@babel/plugin-transform-react-jsx-development": "7.29.17",
-    "@babel/types": "7.29.17",
-    "@preact/signals-react": "3.12.0",
+    "@babel/types": "7.29.18",
+    "@preact/signals-react": "3.13.0",
     "@preact/signals-react-transform": "0.8.3",
     "@rolldown/plugin-babel": "0.3.2",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@typescript/native": "npm:typescript@7.0.2",
@@ -42,7 +42,7 @@
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vite-plugin-checker": "1.1.0"
   },
   "vaadin": {
@@ -65,16 +65,16 @@
       "lit": "3.3.3",
       "react": "19.3.1",
       "react-dom": "19.3.1",
-      "react-router": "8.5.3"
+      "react-router": "8.5.4"
     },
     "devDependencies": {
       "@babel/core": "7.29.17",
       "@babel/plugin-transform-react-jsx-development": "7.29.17",
-      "@babel/types": "7.29.17",
-      "@preact/signals-react": "3.12.0",
+      "@babel/types": "7.29.18",
+      "@preact/signals-react": "3.13.0",
       "@preact/signals-react-transform": "0.8.3",
       "@rolldown/plugin-babel": "0.3.2",
-      "@types/node": "26.6.11",
+      "@types/node": "26.6.12",
       "@types/react": "19.3.3",
       "@types/react-dom": "19.3.0",
       "@typescript/native": "npm:typescript@7.0.2",
@@ -86,10 +86,10 @@
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "npm:@typescript/typescript6@6.0.2",
-      "vite": "8.4.1",
+      "vite": "8.4.2",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "d7147600f1e7230d5b822c5c20ab11aa21ec6b6f5cb74ad4a0896f456d15858b"
+    "hash": "4da8b0057622f52d12e797ab38a135c3453447c1f33c7fc5eb85aa33ae08cef0"
   },
   "overrides": {
     "@vaadin/a11y-base": "$@vaadin/a11y-base",
