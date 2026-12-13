@@ -3,7 +3,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@vaadin/common-frontend": "0.0.24",
+    "@vaadin/common-frontend": "0.0.25",
     "@vaadin/hilla-frontend": "file:../../../ts/frontend",
     "@vaadin/hilla-lit-form": "file:../../../ts/lit-form",
     "@vaadin/icon": "25.0.13",
@@ -15,13 +15,13 @@
     "lit": "3.3.3"
   },
   "devDependencies": {
-    "@babel/preset-react": "7.29.7",
-    "@babel/types": "7.29.8",
-    "@preact/signals-react": "3.12.0",
-    "@preact/signals-react-transform": "0.8.2",
-    "@rollup/plugin-replace": "6.0.3",
-    "@rollup/pluginutils": "5.4.0",
-    "@types/node": "25.9.8",
+    "@babel/preset-react": "7.29.17",
+    "@babel/types": "7.29.18",
+    "@preact/signals-react": "3.13.0",
+    "@preact/signals-react-transform": "0.8.3",
+    "@rollup/plugin-replace": "6.1.0",
+    "@rollup/pluginutils": "5.6.1",
+    "@types/node": "25.9.13",
     "@vaadin/hilla-generator-cli": "file:../../../ts/generator-cli",
     "@vaadin/hilla-generator-core": "file:../../../ts/generator-core",
     "@vaadin/hilla-generator-plugin-backbone": "file:../../../ts/generator-plugin-backbone",
@@ -40,12 +40,12 @@
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "5.9.3",
-    "vite": "7.3.6",
+    "vite": "7.3.8",
     "vite-plugin-checker": "0.14.5"
   },
   "vaadin": {
     "dependencies": {
-      "@vaadin/common-frontend": "0.0.24",
+      "@vaadin/common-frontend": "0.0.25",
       "@vaadin/hilla-frontend": "25.0.13",
       "@vaadin/hilla-lit-form": "25.0.13",
       "@vaadin/icon": "25.0.13",
@@ -57,13 +57,13 @@
       "lit": "3.3.3"
     },
     "devDependencies": {
-      "@babel/preset-react": "7.29.7",
-      "@babel/types": "7.29.8",
-      "@preact/signals-react": "3.12.0",
-      "@preact/signals-react-transform": "0.8.2",
-      "@rollup/plugin-replace": "6.0.3",
-      "@rollup/pluginutils": "5.4.0",
-      "@types/node": "25.9.8",
+      "@babel/preset-react": "7.29.17",
+      "@babel/types": "7.29.18",
+      "@preact/signals-react": "3.13.0",
+      "@preact/signals-react-transform": "0.8.3",
+      "@rollup/plugin-replace": "6.1.0",
+      "@rollup/pluginutils": "5.6.1",
+      "@types/node": "25.9.13",
       "@vaadin/hilla-generator-cli": "25.0.13",
       "@vaadin/hilla-generator-core": "25.0.13",
       "@vaadin/hilla-generator-plugin-backbone": "25.0.13",
@@ -82,10 +82,10 @@
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "5.9.3",
-      "vite": "7.3.6",
+      "vite": "7.3.8",
       "vite-plugin-checker": "0.14.5"
     },
-    "hash": "04d0ac313c07e2045d16dd5bc8b113e305d9d8d03027ce798b354fe0b6a42b5a",
+    "hash": "cf1f874c875efa5fa4e9728a9a3fa38b7901f65640cd73dc967fc7d4cf0dfee1",
     "overrides": {
       "@vaadin/common-frontend": "$@vaadin/common-frontend",
       "@vaadin/icon": "$@vaadin/icon",
