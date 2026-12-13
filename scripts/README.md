@@ -140,8 +140,6 @@ the latest Flow.
 
 - [`link-npm.sh`](link-npm.sh): run in an application to install the Hilla
   npm packages from this checkout.
-- [`cherryPick.cjs`](cherryPick.cjs): backports merged pull requests labelled
-  `target/<branch>` and labels them with the outcome.
 - [`bump/`](bump/): remaps branch protection settings for a new branch.
 - [`polyfills.ts`](polyfills.ts): `Array.fromAsync` for `build.ts`, on Node
   versions without it.

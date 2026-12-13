@@ -54,6 +54,11 @@ function isLockFile(path) {
  * @return {Promise<string[]>} the file paths relative to the repository root
  */
 async function getModifiedPackageJsonOrLockFiles() {
+  // `git diff-files` compares against the cached stat info without refreshing
+  // it, so a file rewritten with unchanged content (e.g. by
+  // `regenerateLockFile`) would be listed as modified. Refresh the index first
+  // so that only content changes are listed.
+  await exec('git update-index -q --refresh').catch(() => {});
   const modifiedPaths = (await exec('git diff-files --name-only --diff-filter=M')).stdout.trim().split('\n');
   return modifiedPaths.filter(isPackageJsonOrLockFile);
 }
