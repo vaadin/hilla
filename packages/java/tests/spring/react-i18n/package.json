@@ -29,11 +29,11 @@
     "react-router-dom": "6.30.6"
   },
   "devDependencies": {
-    "@babel/preset-react": "7.29.7",
-    "@babel/types": "7.29.8",
-    "@rollup/plugin-replace": "5.0.7",
-    "@rollup/pluginutils": "5.4.0",
-    "@types/react": "18.3.31",
+    "@babel/preset-react": "7.29.17",
+    "@babel/types": "7.29.18",
+    "@rollup/plugin-replace": "6.1.0",
+    "@rollup/pluginutils": "5.6.1",
+    "@types/react": "18.3.32",
     "@types/react-dom": "18.3.7",
     "@vaadin/hilla-generator-cli": "file:../../../../ts/generator-cli",
     "@vaadin/hilla-generator-core": "file:../../../../ts/generator-core",
@@ -51,7 +51,7 @@
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "5.9.3",
-    "vite": "5.4.21",
+    "vite": "6.4.6",
     "vite-plugin-checker": "0.14.5",
     "workbox-build": "7.4.1",
     "workbox-core": "7.4.1",
@@ -85,11 +85,11 @@
       "react-router-dom": "6.30.6"
     },
     "devDependencies": {
-      "@babel/preset-react": "7.29.7",
-      "@babel/types": "7.29.8",
-      "@rollup/plugin-replace": "5.0.7",
-      "@rollup/pluginutils": "5.4.0",
-      "@types/react": "18.3.31",
+      "@babel/preset-react": "7.29.17",
+      "@babel/types": "7.29.18",
+      "@rollup/plugin-replace": "6.1.0",
+      "@rollup/pluginutils": "5.6.1",
+      "@types/react": "18.3.32",
       "@types/react-dom": "18.3.7",
       "@vaadin/hilla-generator-cli": "24.4.30",
       "@vaadin/hilla-generator-core": "24.4.30",
@@ -107,13 +107,13 @@
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "5.9.3",
-      "vite": "5.4.21",
+      "vite": "6.4.6",
       "vite-plugin-checker": "0.14.5",
       "workbox-build": "7.4.1",
       "workbox-core": "7.4.1",
       "workbox-precaching": "7.4.1"
     },
-    "hash": "fdabdf02e5c3a925e866f9a084cc10ab7b3e830900d7b85e80076bf9cabc790c"
+    "hash": "671548bd50ea0e4c864e498654a1645b257b10b136c6861085755935e1b92c32"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",
