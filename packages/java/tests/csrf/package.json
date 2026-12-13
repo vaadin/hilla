@@ -18,10 +18,10 @@
     "lit": "3.3.3"
   },
   "devDependencies": {
-    "@babel/preset-react": "7.29.7",
-    "@babel/types": "7.29.8",
-    "@rollup/plugin-replace": "5.0.7",
-    "@rollup/pluginutils": "5.4.0",
+    "@babel/preset-react": "7.29.17",
+    "@babel/types": "7.29.18",
+    "@rollup/plugin-replace": "6.1.0",
+    "@rollup/pluginutils": "5.6.1",
     "@vaadin/hilla-generator-cli": "file:../../../ts/generator-cli",
     "@vaadin/hilla-generator-core": "file:../../../ts/generator-core",
     "@vaadin/hilla-generator-plugin-backbone": "file:../../../ts/generator-plugin-backbone",
@@ -38,7 +38,7 @@
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "5.9.3",
-    "vite": "5.4.21",
+    "vite": "6.4.6",
     "vite-plugin-checker": "0.14.5",
     "workbox-build": "7.4.1",
     "workbox-core": "7.4.1",
@@ -61,10 +61,10 @@
       "lit": "3.3.3"
     },
     "devDependencies": {
-      "@babel/preset-react": "7.29.7",
-      "@babel/types": "7.29.8",
-      "@rollup/plugin-replace": "5.0.7",
-      "@rollup/pluginutils": "5.4.0",
+      "@babel/preset-react": "7.29.17",
+      "@babel/types": "7.29.18",
+      "@rollup/plugin-replace": "6.1.0",
+      "@rollup/pluginutils": "5.6.1",
       "@vaadin/hilla-generator-cli": "24.4.30",
       "@vaadin/hilla-generator-core": "24.4.30",
       "@vaadin/hilla-generator-plugin-backbone": "24.4.30",
@@ -81,13 +81,13 @@
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "5.9.3",
-      "vite": "5.4.21",
+      "vite": "6.4.6",
       "vite-plugin-checker": "0.14.5",
       "workbox-build": "7.4.1",
       "workbox-core": "7.4.1",
       "workbox-precaching": "7.4.1"
     },
-    "hash": "40a8d56b6ad5404d09bec4332d821f6793cc714096d54992b7e2312786d9e026"
+    "hash": "eb3634df93352c89e915420ad88808d15302fd044ebe5126af0a1c65201c8d9a"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",
