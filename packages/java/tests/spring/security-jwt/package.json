@@ -99,7 +99,7 @@
     "@rolldown/plugin-babel": "0.3.2",
     "@rollup/plugin-replace": "6.1.0",
     "@rollup/pluginutils": "5.6.1",
-    "@types/node": "25.9.12",
+    "@types/node": "25.9.13",
     "@vaadin/hilla-generator-cli": "file:../../../../ts/generator-cli",
     "@vaadin/hilla-generator-core": "file:../../../../ts/generator-core",
     "@vaadin/hilla-generator-plugin-backbone": "file:../../../../ts/generator-plugin-backbone",
@@ -118,7 +118,7 @@
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "6.0.3",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vite-plugin-checker": "0.14.5"
   },
   "vaadin": {
