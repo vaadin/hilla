@@ -95,7 +95,7 @@
       "workbox-routing": "7.4.1",
       "workbox-strategies": "7.4.1"
     },
-    "hash": "acc34a5103d3f2bda1ed19bdc18e50031097885ff1d2708d03fb30ecb372819a",
+    "hash": "ca1a159635064d4d9e892617e5428a2ece5b18b80f52e101ee9e72120de9a6cb",
     "overrides": {
       "@vaadin/common-frontend": "$@vaadin/common-frontend",
       "@vaadin/icon": "$@vaadin/icon",
@@ -106,7 +106,7 @@
       "@vaadin/vaadin-themable-mixin": "$@vaadin/vaadin-themable-mixin",
       "lit": "$lit",
       "workbox-build": {
-        "glob": "13.0.6"
+        "glob": "15.0.0"
       }
     }
   },
@@ -122,7 +122,7 @@
     "@vaadin/vaadin-lumo-styles": "$@vaadin/vaadin-lumo-styles",
     "@vaadin/tooltip": "$@vaadin/tooltip",
     "workbox-build": {
-      "glob": "13.0.6"
+      "glob": "15.0.0"
     }
   }
 }
