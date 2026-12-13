@@ -29,10 +29,10 @@
   },
   "devDependencies": {
     "@babel/preset-react": "7.29.17",
-    "@babel/types": "7.29.17",
+    "@babel/types": "7.29.18",
     "@preact/signals-react-transform": "0.8.3",
-    "@rollup/plugin-replace": "6.0.3",
-    "@rollup/pluginutils": "5.6.0",
+    "@rollup/plugin-replace": "6.1.0",
+    "@rollup/pluginutils": "5.6.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vaadin/hilla-generator-cli": "file:../../../../ts/generator-cli",
@@ -85,10 +85,10 @@
     },
     "devDependencies": {
       "@babel/preset-react": "7.29.17",
-      "@babel/types": "7.29.17",
+      "@babel/types": "7.29.18",
       "@preact/signals-react-transform": "0.8.3",
-      "@rollup/plugin-replace": "6.0.3",
-      "@rollup/pluginutils": "5.6.0",
+      "@rollup/plugin-replace": "6.1.0",
+      "@rollup/pluginutils": "5.6.1",
       "@types/react": "19.3.3",
       "@types/react-dom": "19.3.0",
       "@vaadin/hilla-generator-cli": "24.9.29",
@@ -113,7 +113,7 @@
       "vite": "7.3.8",
       "vite-plugin-checker": "0.14.5"
     },
-    "hash": "a7b8d1225da91954fabb08ab68d2ed4e002824fa026c25a2d3ea9c4bae28ca45",
+    "hash": "e43d07903ae40e9f75f8d3bcabb21fb1d9ad1a0f4a468be5c957bddc8b8b54d8",
     "overrides": {
       "@polymer/polymer": "$@polymer/polymer",
       "@vaadin/a11y-base": "24.9.23",
