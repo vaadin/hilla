@@ -21,7 +21,7 @@
     "lit": "3.3.3"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "7.29.19",
     "@babel/plugin-transform-react-jsx-development": "7.29.17",
     "@babel/types": "7.29.18",
     "@preact/signals-react": "3.13.0",
