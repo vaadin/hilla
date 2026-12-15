@@ -15,7 +15,7 @@
     "lit": "3.3.3"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "7.29.19",
     "@babel/plugin-transform-react-jsx-development": "7.29.17",
     "@babel/preset-react": "7.29.17",
     "@babel/types": "7.29.18",
@@ -66,7 +66,7 @@
       "lit": "3.3.3"
     },
     "devDependencies": {
-      "@babel/core": "7.29.17",
+      "@babel/core": "7.29.19",
       "@babel/plugin-transform-react-jsx-development": "7.29.17",
       "@babel/preset-react": "7.29.17",
       "@babel/types": "7.29.18",
@@ -103,7 +103,7 @@
       "workbox-routing": "7.4.1",
       "workbox-strategies": "7.4.1"
     },
-    "hash": "ceca8f8264d0f3c5c79f7532457df7f3eaff99c52d05903f582e6ea6370af800"
+    "hash": "42f85f488d08b1235fe086bd408c04929b0c86f1409dfcae23c36fac5d07e71a"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",

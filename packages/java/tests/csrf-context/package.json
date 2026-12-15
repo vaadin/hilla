@@ -15,7 +15,7 @@
     "lit": "3.3.3"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "7.29.19",
     "@babel/plugin-transform-react-jsx-development": "7.29.17",
     "@babel/preset-react": "7.29.17",
     "@babel/types": "7.29.18",
@@ -61,7 +61,7 @@
       "lit": "3.3.3"
     },
     "devDependencies": {
-      "@babel/core": "7.29.17",
+      "@babel/core": "7.29.19",
       "@babel/plugin-transform-react-jsx-development": "7.29.17",
       "@babel/preset-react": "7.29.17",
       "@babel/types": "7.29.18",
@@ -93,7 +93,7 @@
       "vite": "8.4.2",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "5c4352caa609bae4872ce7314f1a5dfef59e54d7227f8c0313ba6885ded82b27"
+    "hash": "fcbb2e1ffb706fff264c00eb4ab51a98d65f138a98812b622e5cb2a10aeb74c0"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",
