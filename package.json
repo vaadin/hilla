@@ -42,7 +42,7 @@
     "prettier": "$prettier"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "7.29.19",
     "@nx/js": "20.4.5",
     "@open-wc/testing": "4.0.0",
     "@preact/signals-react-transform": "0.8.3",

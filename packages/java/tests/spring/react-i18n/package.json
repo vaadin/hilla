@@ -23,7 +23,7 @@
     "react-router": "8.5.4"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "7.29.19",
     "@babel/plugin-transform-react-jsx-development": "7.29.17",
     "@babel/preset-react": "7.29.17",
     "@babel/types": "7.29.18",
@@ -79,7 +79,7 @@
       "react-router": "8.5.4"
     },
     "devDependencies": {
-      "@babel/core": "7.29.17",
+      "@babel/core": "7.29.19",
       "@babel/plugin-transform-react-jsx-development": "7.29.17",
       "@babel/preset-react": "7.29.17",
       "@babel/types": "7.29.18",
@@ -113,7 +113,7 @@
       "vite": "8.4.2",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "12eeeca72e4f3e5e0264922dc66ef3631da952cf36c6fc629f2c47012d20153a"
+    "hash": "0cd2ffcfbbcbb0ee52c855259eca8a55060f480a2a946a0277a18fe8bd73ec8b"
   },
   "overrides": {
     "@vaadin/a11y-base": "25.3.0-beta1",
