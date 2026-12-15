@@ -93,6 +93,9 @@ public class EndpointHintsAotProcessorTest {
         assertTrue(registered.contains(Hinted.class.getName()),
                 "The types those endpoints send are registered as well: "
                         + registered);
+        assertTrue(registered.contains(PersonEndpoint.class.getName()),
+                "An endpoint the parser refuses is still registered itself: "
+                        + registered);
     }
 
     @Test

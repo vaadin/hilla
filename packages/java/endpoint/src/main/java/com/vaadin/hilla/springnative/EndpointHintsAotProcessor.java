@@ -39,9 +39,9 @@ import com.vaadin.hilla.generator.model.EntityModel;
 import com.vaadin.hilla.generator.model.Generation;
 
 /**
- * Registers the runtime hints of a native image for the classes the browser
- * reaches: the browser callable beans and the types their methods send and
- * take, which are what the values are serialized from and into at runtime.
+ * Registers the native image runtime hints for the browser callable beans and
+ * the types their methods send and take. Values are serialized from and into
+ * these types at runtime.
  *
  * <p>
  * The browser callable classes are the beans annotated as such, which are the
@@ -77,8 +77,8 @@ class EndpointHintsAotProcessor
     }
 
     /**
-     * Registers the given browser callable classes and the types they expose,
-     * which is what walking them says.
+     * Registers the given browser callable classes and the types their methods
+     * send and take, as found by the parser.
      */
     void registerEndpointTypes(RuntimeHints hints,
             EngineAutoConfiguration configuration,
@@ -99,10 +99,9 @@ class EndpointHintsAotProcessor
     }
 
     /**
-     * What the walk finds about the browser callable classes, which is what it
-     * finds about each of them on its own where one of them is a class the
-     * parser refuses: such a class says nothing about the others, and the types
-     * of the rest are worth registering all the same.
+     * Walks the browser callable classes together. If the parser refuses one of
+     * them, walks each class on its own instead, so that the types of the other
+     * classes are still registered.
      */
     private Generation walk(EngineAutoConfiguration configuration,
             List<Class<?>> browserCallables) {
