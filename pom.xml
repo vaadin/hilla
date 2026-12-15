@@ -60,7 +60,7 @@
     <maven.compiler.source>${maven.compiler.release}</maven.compiler.source>
     <maven.compiler.target>${maven.compiler.release}</maven.compiler.target>
     <formatter.basedir>${project.basedir}</formatter.basedir>
-    <spotless.plugin.version>3.10.4</spotless.plugin.version>
+    <spotless.plugin.version>3.12.0</spotless.plugin.version>
     <jsr305.version>3.0.2</jsr305.version>
     <jna.version>5.14.0</jna.version>
     <jackson.version>3.1.9</jackson.version>
