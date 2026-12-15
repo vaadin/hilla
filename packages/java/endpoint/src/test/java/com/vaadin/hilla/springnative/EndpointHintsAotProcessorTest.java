@@ -32,6 +32,7 @@ import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.beans.factory.support.RootBeanDefinition;
 
 import com.vaadin.hilla.BrowserCallable;
+import com.vaadin.hilla.endpoints.IterableEndpoint;
 import com.vaadin.hilla.endpoints.PersonEndpoint;
 
 /**
@@ -79,6 +80,9 @@ public class EndpointHintsAotProcessorTest {
                         + registered);
         assertFalse(registered.contains(NotAnEndpoint.class.getName()),
                 "A bean the browser does not call is left out: " + registered);
+        assertFalse(registered.contains(IterableEndpoint.class.getName()),
+                "An endpoint class which is not a bean is not served, and is"
+                        + " left out: " + registered);
     }
 
     @Test
