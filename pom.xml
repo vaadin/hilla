@@ -237,11 +237,6 @@
         <version>${jakarta.validation.version}</version>
       </dependency>
       <dependency>
-        <groupId>one.util</groupId>
-        <artifactId>streamex</artifactId>
-        <version>0.8.4</version>
-      </dependency>
-      <dependency>
         <groupId>jakarta.servlet</groupId>
         <artifactId>jakarta.servlet-api</artifactId>
         <version>${jakarta.servlet.api.version}</version>
