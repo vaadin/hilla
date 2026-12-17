@@ -20,6 +20,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -274,14 +275,15 @@ public final class PropertyPlugin
 
         /**
          * The properties in the order Jackson finds them, except for those it
-         * has nothing to order by: without a field, a constructor parameter, an
-         * index or a place in the {@code @JsonPropertyOrder} of the class, a
-         * property comes after the others in the order the JVM lists the
-         * methods of the class in. That order is not the one they are declared
-         * in, and changes from one run to another, so such properties are put
-         * in the order of their names instead: what is generated from the same
-         * classes is then the same every time. A class ordering all of its
-         * properties by name is left as Jackson orders it.
+         * has nothing to order by: without a field of that name in the class, a
+         * constructor parameter, an index or a place in the
+         * {@code @JsonPropertyOrder} of the class, a property comes after the
+         * others in the order the JVM lists the methods of the class in. That
+         * order is not the one they are declared in, and changes from one run
+         * to another, so such properties are put in the order of their names
+         * instead: what is generated from the same classes is then the same
+         * every time. A class ordering all of its properties by name is left as
+         * Jackson orders it.
          */
         private Stream<BeanPropertyDefinition> inStableOrder(
                 List<BeanPropertyDefinition> properties) {
@@ -294,6 +296,12 @@ public final class PropertyPlugin
                 return properties.stream();
             }
 
+            // Jackson places a property by its field even when it leaves the
+            // field out of the property, e.g. a private one whose getter is
+            // ignored, so the field the class declares is what counts
+            var fields = new HashSet<String>();
+            annotatedClass.fields()
+                    .forEach(field -> fields.add(field.getName()));
             var named = Optional
                     .ofNullable(introspector.findSerializationPropertyOrder(
                             serializationConfig, annotatedClass))
@@ -301,8 +309,9 @@ public final class PropertyPlugin
                     .orElseGet(Set::of);
             // The order may name a property by its Java name as well as by
             // the name it is serialized under, which Jackson accepts both of
-            Predicate<BeanPropertyDefinition> ordered = property -> property
-                    .hasField() || property.hasConstructorParameter()
+            Predicate<BeanPropertyDefinition> ordered = property -> fields
+                    .contains(property.getInternalName())
+                    || property.hasConstructorParameter()
                     || property.getMetadata().hasIndex()
                     || named.contains(property.getName())
                     || named.contains(property.getInternalName());
