@@ -26,6 +26,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import com.vaadin.flow.function.DeploymentConfiguration;
 import com.vaadin.flow.internal.FrontendUtils;
@@ -67,6 +68,19 @@ public class RouteUnifyingServiceInitListenerTest {
         var frontendGeneratedDir = projectRoot.newFolder("frontend/generated");
         Mockito.when(mockDeploymentConfiguration.getFrontendFolder())
                 .thenReturn(frontendGeneratedDir.getParentFile());
+    }
+
+    @Test
+    public void should_beCreatedBySpring_when_noNavigationAccessControlBean() {
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.registerBean(RouteUtil.class);
+            context.registerBean(RouteUnifyingConfigurationProperties.class);
+            context.registerBean(RouteUnifyingServiceInitListener.class);
+            context.refresh();
+
+            Assert.assertNotNull(
+                    context.getBean(RouteUnifyingServiceInitListener.class));
+        }
     }
 
     @Test

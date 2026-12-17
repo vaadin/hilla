@@ -19,7 +19,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 import org.junit.AfterClass;
 import org.junit.Before;
@@ -34,6 +41,8 @@ import tools.jackson.databind.node.ObjectNode;
 
 import com.vaadin.flow.signals.Id;
 import com.vaadin.flow.signals.shared.SharedNumberSignal;
+import com.vaadin.hilla.EndpointInvoker;
+import com.vaadin.hilla.EndpointRegistry;
 import com.vaadin.hilla.signals.internal.InternalSignal;
 import com.vaadin.hilla.signals.internal.SecureSignalsRegistry;
 
@@ -69,6 +78,14 @@ public class SignalsHandlerTest {
                 .thenAnswer(invocation -> new InternalSignal(numberSignal,
                         new ObjectMapper()));
         when(signalsRegistry.get(CLIENT_SIGNAL_ID_2))
+                .thenAnswer(invocation -> new InternalSignal(numberSignal,
+                        new ObjectMapper()));
+        when(signalsRegistry.subscribe(eq(CLIENT_SIGNAL_ID_1), any(), any(),
+                any()))
+                .thenAnswer(invocation -> new InternalSignal(numberSignal,
+                        new ObjectMapper()));
+        when(signalsRegistry.subscribe(eq(CLIENT_SIGNAL_ID_2), any(), any(),
+                any()))
                 .thenAnswer(invocation -> new InternalSignal(numberSignal,
                         new ObjectMapper()));
 
@@ -132,6 +149,10 @@ public class SignalsHandlerTest {
         when(signalsRegistry.get(CLIENT_SIGNAL_ID_1))
                 .thenAnswer(invocation -> new InternalSignal(numberSignal,
                         new ObjectMapper()));
+        when(signalsRegistry.subscribe(eq(CLIENT_SIGNAL_ID_1), any(), any(),
+                any()))
+                .thenAnswer(invocation -> new InternalSignal(numberSignal,
+                        new ObjectMapper()));
         Flux<JsonNode> firstFlux = signalsHandler.subscribe("endpoint",
                 "method", CLIENT_SIGNAL_ID_1, null);
 
@@ -170,6 +191,57 @@ public class SignalsHandlerTest {
                     && jsonNode.get("nodes").get("").get("value")
                             .asDouble() == 42.0;
         }).thenCancel().verify();
+    }
+
+    @Test
+    public void when_previousSubscriptionEndsAfterResubscribing_newSubscriptionKeepsWorking()
+            throws Exception {
+        SharedNumberSignal numberSignal = new SharedNumberSignal(0.0);
+        signalsHandler = new SignalsHandler(new SecureSignalsRegistry(
+                endpointInvokerProviding(numberSignal), mapper));
+
+        var oldSubscription = signalsHandler
+                .subscribe("endpoint", "method", CLIENT_SIGNAL_ID_1, null)
+                .subscribe();
+        List<JsonNode> received = new ArrayList<>();
+        var newSubscription = signalsHandler
+                .subscribe("endpoint", "method", CLIENT_SIGNAL_ID_1, null)
+                .subscribe(received::add);
+
+        // The client subscribed again before the end of its previous
+        // subscription was processed
+        oldSubscription.dispose();
+        signalsHandler.update(CLIENT_SIGNAL_ID_1,
+                new ObjectNode(mapper.getNodeFactory())
+                        .put("commandId", Id.random().asBase64())
+                        .put("targetNodeId", Id.ZERO.asBase64())
+                        .put("@type", "set").put("value", 42));
+
+        assertEquals(2, received.size());
+        assertTrue(received.get(1).get("accepted").asBoolean());
+
+        // The registration ends with the last subscription
+        newSubscription.dispose();
+        assertThrows(IllegalStateException.class,
+                () -> signalsHandler.update(CLIENT_SIGNAL_ID_1,
+                        new ObjectNode(mapper.getNodeFactory())));
+    }
+
+    private static EndpointInvoker endpointInvokerProviding(
+            SharedNumberSignal signal) throws Exception {
+        EndpointInvoker invoker = Mockito.mock(EndpointInvoker.class);
+        when(invoker.invoke(anyString(), anyString(), any(), any(), any()))
+                .thenReturn(signal);
+        EndpointRegistry.VaadinEndpointData endpointData = Mockito
+                .mock(EndpointRegistry.VaadinEndpointData.class);
+        when(endpointData.getMethod(anyString())).thenReturn(Optional
+                .of(SignalsHandlerTest.class.getMethod("providerMethod")));
+        when(invoker.getVaadinEndpointData(anyString()))
+                .thenReturn(endpointData);
+        return invoker;
+    }
+
+    public void providerMethod() {
     }
 
     @Test

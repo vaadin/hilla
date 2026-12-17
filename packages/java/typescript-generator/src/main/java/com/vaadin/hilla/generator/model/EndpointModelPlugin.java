@@ -17,8 +17,6 @@ package com.vaadin.hilla.generator.model;
 
 import java.lang.reflect.AnnotatedArrayType;
 import java.lang.reflect.AnnotatedElement;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.lang.reflect.TypeVariable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -98,7 +96,8 @@ public final class EndpointModelPlugin
                     com.vaadin.hilla.runtime.transfertypes.Signal.class,
                     com.vaadin.hilla.runtime.transfertypes.NumberSignal.class,
                     com.vaadin.hilla.runtime.transfertypes.ValueSignal.class,
-                    com.vaadin.hilla.runtime.transfertypes.ListSignal.class)
+                    com.vaadin.hilla.runtime.transfertypes.ListSignal.class,
+                    com.vaadin.hilla.runtime.transfertypes.MapSignal.class)
             .collect(java.util.stream.Collectors.toMap(Class::getName,
                     EndpointModelPlugin::providedType));
 
@@ -109,7 +108,8 @@ public final class EndpointModelPlugin
     private static final Map<String, MethodModel.Kind> SIGNAL_KINDS = Map.of(
             "NumberSignal", MethodModel.Kind.NUMBER_SIGNAL, "ValueSignal",
             MethodModel.Kind.VALUE_SIGNAL, "ListSignal",
-            MethodModel.Kind.LIST_SIGNAL);
+            MethodModel.Kind.LIST_SIGNAL, "MapSignal",
+            MethodModel.Kind.MAP_SIGNAL);
 
     /**
      * The Java types an endpoint sends a series of values through, which the
@@ -336,10 +336,7 @@ public final class EndpointModelPlugin
         var cls = node.getSource();
 
         if (cls.isEnum()) {
-            return new EntityModel.Enumeration(cls.getName(),
-                    Arrays.stream(cls.getDeclaredFields()).filter(
-                            field -> Modifier.isPublic(field.getModifiers()))
-                            .map(Field::getName).toList());
+            return node.getTarget().enumeration(cls.getName());
         }
 
         return node.getTarget().bean(cls.getName(), typeParameters(cls),

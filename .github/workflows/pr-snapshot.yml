@@ -48,6 +48,9 @@ env:
   # in front of it. This is the one the pull request comment hands out, and the
   # one the Flow and Flow Components snapshots are looked up in.
   MAVEN_SNAPSHOT_READ_URL: ${{ vars.MAVEN_SNAPSHOT_READ_URL || 'https://maven.vaadin.com/vaadin-prereleases' }}
+  # Central is read through Google's mirror of it, as in validation.yml. See
+  # the comment in the settings file.
+  MAVEN_ARGS: -gs ${{ github.workspace }}/.github/maven/settings.xml
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
   _HEAD_REF: ${{ github.head_ref }}
   _HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -63,14 +66,19 @@ jobs:
     # be triggered from the outside. Fork pull requests are skipped entirely -
     # labeling one does nothing.
     #
+    # Only in vaadin/hilla: the snapshot is published to the shared targets, the
+    # Maven repository and pkg.pr.new, so a copy of this repository inside the
+    # organization must not publish one, even with the secrets configured.
+    #
     # The label has to be present for both event types, and a `labeled` event
     # for some other label must not start a build of its own.
     if: >-
-      !github.event.pull_request.head.repo.fork
+      github.repository == 'vaadin/hilla'
+      && !github.event.pull_request.head.repo.fork
       && contains(github.event.pull_request.labels.*.name, 'snapshot build')
       && (github.event.action != 'labeled' || github.event.label.name == 'snapshot build')
     timeout-minutes: 90
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Check configuration
         # The address is a variable and the credentials are secrets, but an

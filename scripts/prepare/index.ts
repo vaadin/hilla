@@ -18,6 +18,7 @@ import {
   findNpmVersion,
   npmPackagesIn,
   reactComponentsIn,
+  updatedPackageJsonContents,
   withNpmPackages,
   withReactComponents,
 } from './npmPackages.js';
@@ -123,7 +124,7 @@ function updateDependencyVersion(json: PackageJson, npmName: string, versionSpec
 
 async function getPackageJsonWithUpdates(file: string): Promise<PackageJson> {
   const fileUrl = new URL(file, root);
-  const originalContents = (await readFile(fileUrl, 'utf-8')).trim();
+  const originalContents = await readFile(fileUrl, 'utf-8');
   const json = JSON.parse(originalContents) as PackageJson;
   for (const packages of Object.values(versions)) {
     for (const { npmName, jsVersion } of Object.values(
@@ -147,8 +148,8 @@ async function getPackageJsonWithUpdates(file: string): Promise<PackageJson> {
     }
   }
 
-  const contents = JSON.stringify(json, undefined, 2).trim();
-  if (contents !== originalContents) {
+  const contents = updatedPackageJsonContents(originalContents, json);
+  if (contents !== undefined) {
     console.log(`Updating ${file}.`);
     await writeFile(fileUrl, contents, 'utf-8');
   } else {

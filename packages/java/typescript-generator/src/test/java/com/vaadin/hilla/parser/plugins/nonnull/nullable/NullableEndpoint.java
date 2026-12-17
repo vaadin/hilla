@@ -18,6 +18,7 @@ package com.vaadin.hilla.parser.plugins.nonnull.nullable;
 import jakarta.persistence.Id;
 import jakarta.persistence.Version;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 
 import com.vaadin.hilla.parser.plugins.nonnull.nullable.nullmarked.NullMarkedEndpoint.NullMarkedModel;
@@ -53,7 +54,7 @@ public class NullableEndpoint {
         @jakarta.annotation.Nonnull
         public String jakartaNonnull;
 
-        @org.jspecify.annotations.NonNull
+        @NonNull
         public String jspecifyNonnull;
 
         @org.springframework.lang.NonNull
