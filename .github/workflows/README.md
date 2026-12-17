@@ -68,7 +68,8 @@ warning.
 Publishing needs the credentials, and GitHub only hands secrets to pull
 requests from a branch of this repository. That is also what limits who can
 trigger a snapshot: pushing such a branch takes write access. Labeling a pull
-request from a fork does nothing.
+request from a fork does nothing. The build also runs only in `vaadin/hilla`:
+a copy of the repository publishes no snapshot, even with the credentials.
 
 Configuration:
 
@@ -82,3 +83,35 @@ Configuration:
 The [pkg.pr.new GitHub App](https://github.com/apps/pkg-pr-new) has to be
 installed for this repository, or the npm publish fails. The `snapshot build`
 label has to exist in the repository for it to be selectable.
+
+## Cherry-picks
+
+`cherry-pick.yml` picks every merged pull request labelled `target/<branch>`
+onto that branch and opens a `(CP: <branch>)` pull request for it, using the
+cherry-pick action of
+[vaadin/github-actions](https://github.com/vaadin/github-actions/tree/main/cherry-pick).
+It runs on every merge into `main` and every three hours, which catches pull
+requests merged into a maintenance branch and labels added after the merge.
+Claude resolves conflicts; a pick it resolved gets the `ai-resolved-conflict`
+label, and one that cannot be done gets `need to pick manually <branch>`.
+A pick can be stacked on another pick that is still open, in which case its
+pull request targets that pick's `cherry-pick-*` branch, and GitHub moves it to
+the maintenance branch once the pick below it is merged.
+
+`auto-merge.yml` runs every hour and approves and enables auto merge for the
+picks that went through cleanly and whose checks have passed. It leaves out
+picks with `ai-resolved-conflict`, which need a review by a person, and picks
+still stacked on another one, which the next run takes once they have moved to
+their maintenance branch. Both workflows are adopted from
+[vaadin/flow](https://github.com/vaadin/flow/blob/main/.github/workflows/cherry-pick.yml)
+and the other Vaadin repositories.
+
+Configuration:
+
+| Name | Kind | Purpose |
+|---|---|---|
+| `CHERRY_PICK_ENABLED` | variable | Set to `true` to run both workflows. Without it they skip their jobs. |
+| `CHERRY_PICK_TOKEN` | secret | Token of `vaadin-bot` that pushes the picks and opens their pull requests, see the [action](https://github.com/vaadin/github-actions/tree/main/cherry-pick#token). |
+| `FLOW_ANTHROPIC_API_KEY` | secret | Lets Claude resolve conflicts. Without it, every conflicting pick is left for manual picking. |
+| `VAADIN_BOT_TOKEN` | secret | Reads the auto merge script from `vaadin/platform-build-script` and enables auto merge. |
+| `VAADIN_REVIEW_BOT` | secret | Approves the picks, from an account other than `vaadin-bot`. |

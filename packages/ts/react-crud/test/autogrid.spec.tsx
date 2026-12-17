@@ -38,6 +38,8 @@ import {
   PersonModel,
   personService,
   PersonWithSimpleIdPropertyModel,
+  Priority,
+  TaskModel,
 } from './test-models-and-services.js';
 import { nextFrame } from './test-utils.js';
 import TextFieldController from './TextFieldController.js';
@@ -295,7 +297,7 @@ describe('@vaadin/hilla-react-crud', () => {
             .map((i) => ({ ...personData[i % 2], id: i }) satisfies Person);
           sinon.stub(service, 'list').resolves(personTestData);
           sinon.stub(service, 'count').resolves(personTestData.length);
-          const result = render(<TestAutoGridNoHeaderFilters service={service} filteredCount />);
+          const result = render(<TestAutoGridNoHeaderFilters service={service} totalCount={false} filteredCount />);
           const grid = await GridController.init(result, user);
 
           expect(grid.getRowCount()).to.equal(156);
@@ -464,6 +466,40 @@ describe('@vaadin/hilla-react-crud', () => {
           const result = render(<TestAutoGrid service={service} model={PersonModel} filteredCount totalCount />);
           await GridController.init(result, user);
 
+          expect(console.error).to.have.been.calledWith(
+            '"totalCount" and "filteredCount" props require the provided service to implement the CountService interface.',
+          );
+        });
+
+        it('does not render an estimated count when the service does not implement CountService', async () => {
+          const service = personListService();
+          const personTestData: Person[] = Array(387)
+            .fill(null)
+            .map((i) => ({ ...personData[i % 2], id: i }) satisfies Person);
+          sinon
+            .stub(service, 'list')
+            .callsFake(async ({ pageNumber, pageSize }) =>
+              Promise.resolve(personTestData.slice(pageNumber * pageSize, (pageNumber + 1) * pageSize)),
+            );
+
+          const result = render(
+            <TestAutoGridNoHeaderFilters
+              service={service}
+              totalCount={false}
+              filteredCount
+              footerCountRenderer={({ filteredCount, totalCount }) => (
+                <p>
+                  Custom: {String(filteredCount)} / {String(totalCount)}
+                </p>
+              )}
+            />,
+          );
+          const grid = await GridController.init(result, user);
+
+          expect(grid.getRowCount()).to.be.greaterThan(0);
+          await waitFor(() =>
+            expect(grid.getFooterCellContent(1, 0)).to.have.rendered.text('Custom: undefined / undefined'),
+          );
           expect(console.error).to.have.been.calledWith(
             '"totalCount" and "filteredCount" props require the provided service to implement the CountService interface.',
           );
@@ -658,6 +694,36 @@ describe('@vaadin/hilla-react-crud', () => {
 
           const expectedFilter2: AndFilter = { '@type': 'and', children: [expectedPropertyFilter2] };
           expect(service.lastFilter).to.deep.equal(expectedFilter2);
+        });
+
+        it('labels an enum cell by the name of its constant', async () => {
+          const service = createService([{ id: 1, version: 1, priority: Priority.VERY_LOW }]);
+          const grid = await GridController.init(render(<AutoGrid service={service} model={TaskModel} />), user);
+          const columnIndex = await grid.findColumnIndexByHeaderText('Priority');
+
+          expect(grid.getBodyCellContent(0, columnIndex)).to.have.rendered.text('Very Low');
+        });
+
+        it('filters an enum column by the names of its constants', async () => {
+          // The server resolves the filter by the name of the constant, which
+          // here differs from the value the constant is sent as
+          const service = createService([{ id: 1, version: 1, priority: Priority.VERY_LOW }]);
+          const grid = await GridController.init(render(<AutoGrid service={service} model={TaskModel} />), user);
+          const columnIndex = await grid.findColumnIndexByHeaderText('Priority');
+          const controller = await SelectController.init(grid.getHeaderCellContent(1, columnIndex), user);
+
+          expect(controller.instance.items).to.deep.include({ label: 'Very Low', value: 'VERY_LOW' });
+
+          await controller.select('VERY_LOW');
+
+          const expectedPropertyFilter: FilterUnion = {
+            '@type': 'propertyString',
+            filterValue: 'VERY_LOW',
+            propertyId: 'priority',
+            matcher: Matcher.EQUALS,
+            key: 'priority',
+          };
+          expect(service.lastFilter).to.deep.equal({ '@type': 'and', children: [expectedPropertyFilter] });
         });
 
         it('filters for a boolean column', async () => {

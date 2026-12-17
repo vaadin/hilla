@@ -109,7 +109,6 @@ public class Hotswapper implements VaadinHotswapper {
                 || changedClass.startsWith("io.gprc.")
                 || changedClass.startsWith("io.netty.")
                 || changedClass.startsWith("com.google.gson.")
-                || changedClass.startsWith("nonapi.io.github.classgraph.")
                 || changedClass.startsWith("jdk.") || changedClass.equals(
                         "com.vaadin.base.devserver.viteproxy.ViteWebsocketProxy");
     }

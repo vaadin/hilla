@@ -214,9 +214,11 @@ export function EnumHeaderFilter(): ReactElement {
       value: '',
       label: '',
     },
-    ...Object.keys(model[$enum]).map((value) => ({
-      label: convertToTitleCase(value),
-      value,
+    // The server resolves a filter by the name of the constant whatever mapper
+    // the application uses, which is not true of the value it is sent as
+    ...Object.keys(model[$enum]).map((name) => ({
+      label: convertToTitleCase(name),
+      value: name,
     })),
   ];
   return (

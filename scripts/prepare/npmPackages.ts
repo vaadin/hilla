@@ -177,3 +177,18 @@ export function withReactComponents(versions: Versions, react: Versions['react']
 
   return { ...versions, react: merged };
 }
+
+/**
+ * Returns the text to write for a `package.json` file with the given contents
+ * and updated JSON, or `undefined` when the JSON is unchanged. The text keeps
+ * the final newline of the original contents, or the lack of one: npm and the
+ * Flow alignment step write the root `package.json` with one, Flow writes the
+ * test applications' without, and changing it makes a diff of its own.
+ */
+export function updatedPackageJsonContents(originalContents: string, json: unknown): string | undefined {
+  const contents = JSON.stringify(json, undefined, 2);
+  if (contents === originalContents.trim()) {
+    return undefined;
+  }
+  return originalContents.endsWith('\n') ? `${contents}\n` : contents;
+}

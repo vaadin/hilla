@@ -19,6 +19,8 @@ import jakarta.annotation.Nonnull;
 import jakarta.persistence.Id;
 import jakarta.persistence.Version;
 
+import org.jspecify.annotations.Nullable;
+
 import com.vaadin.hilla.parser.testutils.annotations.Endpoint;
 
 @Endpoint
@@ -43,7 +45,7 @@ public class NullableNonNullEndpoint {
         @jakarta.annotation.Nullable
         public String jakartaNullable;
 
-        @org.jspecify.annotations.Nullable
+        @Nullable
         public String jspecifyNullable;
 
         @org.springframework.lang.Nullable

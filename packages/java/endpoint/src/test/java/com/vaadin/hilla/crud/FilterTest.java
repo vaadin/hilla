@@ -345,6 +345,14 @@ public class FilterTest {
 
         assertEquals(1, testObjects.size());
         Assert.assertEquals(TestEnum.TEST2, testObjects.get(0).getEnumValue());
+
+        // What a generated TypeScript enum holds for a renamed constant
+        filter = new PropertyStringFilter("enumValue", Matcher.EQUALS,
+                "test-2");
+        testObjects = executeFilter(filter);
+
+        assertEquals(1, testObjects.size());
+        Assert.assertEquals(TestEnum.TEST2, testObjects.get(0).getEnumValue());
     }
 
     @Test(expected = InvalidDataAccessApiUsageException.class)
@@ -360,6 +368,14 @@ public class FilterTest {
         setupBooleans();
         PropertyStringFilter filter = new PropertyStringFilter("enumValue",
                 Matcher.GREATER_THAN, TestEnum.TEST1.name());
+        executeFilter(filter);
+    }
+
+    @Test(expected = InvalidDataAccessApiUsageException.class)
+    public void filterEnumPropertyUsingAnOrdinal() {
+        setupEnums();
+        PropertyStringFilter filter = new PropertyStringFilter("enumValue",
+                Matcher.EQUALS, "1");
         executeFilter(filter);
     }
 

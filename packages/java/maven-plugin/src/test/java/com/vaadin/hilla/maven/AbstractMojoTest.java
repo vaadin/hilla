@@ -15,20 +15,16 @@
  */
 package com.vaadin.hilla.maven;
 
-import java.io.File;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
+import org.apache.maven.api.plugin.testing.MojoTest;
 import org.apache.maven.artifact.DefaultArtifact;
 import org.apache.maven.artifact.handler.DefaultArtifactHandler;
 import org.apache.maven.model.Build;
-import org.apache.maven.plugin.Mojo;
-import org.apache.maven.plugin.testing.AbstractMojoTestCase;
 import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,12 +32,13 @@ import org.junit.jupiter.api.BeforeEach;
 import com.vaadin.hilla.engine.EngineAutoConfiguration;
 
 /**
- * Base class for Engine Maven plugin tests. Delegates to
- * {@link AbstractMojoTestCase} from
- * {@code "org.apache.maven.plugin-testing:maven-plugin-testing-harness"}.
+ * Base class for Engine Maven plugin tests. Mojos are created by the
+ * {@link MojoTest} extension of
+ * {@code "org.apache.maven.plugin-testing:maven-plugin-testing-harness"};
+ * inject them with {@code @InjectMojo} on a test method parameter.
  */
+@MojoTest
 public class AbstractMojoTest {
-    private final DelegateMojoTestCase testCase = new DelegateMojoTestCase();
     private Path buildDirectory;
     private EngineAutoConfiguration engineConfiguration;
     private Path outputDirectory;
@@ -50,8 +47,6 @@ public class AbstractMojoTest {
 
     @BeforeEach
     public void setUpMojoTest() throws Exception {
-        testCase.setUp();
-
         temporaryDirectory = Files.createTempDirectory(getClass().getName());
         buildDirectory = temporaryDirectory.resolve("build");
         outputDirectory = buildDirectory.resolve("classes");
@@ -74,8 +69,6 @@ public class AbstractMojoTest {
 
     @AfterEach
     public void tearDownMojoTest() throws Exception {
-        testCase.tearDown();
-
         try (var paths = Files.walk(temporaryDirectory)) {
             var pathList = paths.sorted(Comparator.reverseOrder()).toList();
             for (var path : pathList) {
@@ -98,43 +91,6 @@ public class AbstractMojoTest {
 
     protected Path getTemporaryDirectory() {
         return temporaryDirectory;
-    }
-
-    protected File getTestConfiguration() throws URISyntaxException {
-        return new File(Objects
-                .requireNonNull(getClass()
-                        .getResource(getClass().getSimpleName() + ".xml"))
-                .toURI());
-    }
-
-    protected Mojo lookupMojo(String name, File pom) throws Exception {
-        return testCase.lookupMojo(name, pom);
-    }
-
-    protected void setVariableValueToObject(Object object, String variable,
-            Object value) throws IllegalAccessException {
-        testCase.setVariableValueToObject(object, variable, value);
-    }
-
-    public static class DelegateMojoTestCase extends AbstractMojoTestCase {
-        @Override
-        protected Mojo lookupMojo(String goal, File pom) throws Exception {
-            return super.lookupMojo(goal, pom);
-        }
-
-        protected void setUp() throws Exception {
-            super.setUp();
-        }
-
-        @Override
-        protected void setVariableValueToObject(Object object, String variable,
-                Object value) throws IllegalAccessException {
-            super.setVariableValueToObject(object, variable, value);
-        }
-
-        protected void tearDown() throws Exception {
-            super.tearDown();
-        }
     }
 
     MavenProject createMavenProject() {
