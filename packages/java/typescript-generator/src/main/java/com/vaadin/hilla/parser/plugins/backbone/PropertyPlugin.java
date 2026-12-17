@@ -275,15 +275,15 @@ public final class PropertyPlugin
 
         /**
          * The properties in the order Jackson finds them, except for those it
-         * has nothing to order by: without a field of that name in the class, a
-         * constructor parameter, an index or a place in the
-         * {@code @JsonPropertyOrder} of the class, a property comes after the
-         * others in the order the JVM lists the methods of the class in. That
-         * order is not the one they are declared in, and changes from one run
-         * to another, so such properties are put in the order of their names
-         * instead: what is generated from the same classes is then the same
-         * every time. A class ordering all of its properties by name is left as
-         * Jackson orders it.
+         * has nothing to order by: without a field of that name in the class
+         * (other than a transient one Jackson does not name), a constructor
+         * parameter, an index or a place in the {@code @JsonPropertyOrder} of
+         * the class, a property comes after the others in the order the JVM
+         * lists the methods of the class in. That order is not the one they are
+         * declared in, and changes from one run to another, so such properties
+         * are put in the order of their names instead: what is generated from
+         * the same classes is then the same every time. A class ordering all of
+         * its properties by name is left as Jackson orders it.
          */
         private Stream<BeanPropertyDefinition> inStableOrder(
                 List<BeanPropertyDefinition> properties) {
@@ -298,10 +298,16 @@ public final class PropertyPlugin
 
             // Jackson places a property by its field even when it leaves the
             // field out of the property, e.g. a private one whose getter is
-            // ignored, so the field the class declares is what counts
+            // ignored, so the field the class declares is what counts. A
+            // transient field without a name of its own places nothing.
             var fields = new HashSet<String>();
-            annotatedClass.fields()
-                    .forEach(field -> fields.add(field.getName()));
+            annotatedClass.fields().forEach(field -> {
+                if (!field.isTransient()
+                        || introspector.findNameForSerialization(
+                                serializationConfig, field) != null) {
+                    fields.add(field.getName());
+                }
+            });
             var named = Optional
                     .ofNullable(introspector.findSerializationPropertyOrder(
                             serializationConfig, annotatedClass))

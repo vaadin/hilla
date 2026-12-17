@@ -16,6 +16,7 @@
 package com.vaadin.hilla.parser.plugins.backbone.accessororder;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -42,10 +43,36 @@ public class AccessorOrderEndpoint {
     /**
      * Properties without a field, declared out of the order of their names: the
      * JVM lists methods in no particular order, so they are written in the
-     * order of their names, after the one backed by a field.
+     * order of their names, after the ones placed by a field. A private field
+     * whose getter is ignored still places a property written only through its
+     * setter, while a transient field places nothing.
      */
     public static class Ordered {
         public String field;
+
+        private String omega;
+
+        private transient String yankee;
+
+        private transient String beta;
+
+        @JsonIgnore
+        public String getOmega() {
+            return omega;
+        }
+
+        @JsonProperty
+        public void setOmega(String omega) {
+            this.omega = omega;
+        }
+
+        public String getYankee() {
+            return yankee;
+        }
+
+        public String getBeta() {
+            return beta;
+        }
 
         public String getZeta() {
             return "";
