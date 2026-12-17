@@ -3,21 +3,21 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@vaadin/a11y-base": "25.4.0",
-    "@vaadin/component-base": "25.4.0",
-    "@vaadin/field-base": "25.4.0",
+    "@vaadin/a11y-base": "25.5.0-alpha1",
+    "@vaadin/component-base": "25.5.0-alpha1",
+    "@vaadin/field-base": "25.5.0-alpha1",
     "@vaadin/hilla-frontend": "file:../../../ts/frontend",
     "@vaadin/hilla-lit-form": "file:../../../ts/lit-form",
     "@vaadin/hilla-models": "file:../../../ts/models",
-    "@vaadin/icon": "25.4.0",
-    "@vaadin/icons": "25.4.0",
-    "@vaadin/input-container": "25.4.0",
-    "@vaadin/lit-renderer": "25.4.0",
-    "@vaadin/overlay": "25.4.0",
+    "@vaadin/icon": "25.5.0-alpha1",
+    "@vaadin/icons": "25.5.0-alpha1",
+    "@vaadin/input-container": "25.5.0-alpha1",
+    "@vaadin/lit-renderer": "25.5.0-alpha1",
+    "@vaadin/overlay": "25.5.0-alpha1",
     "@vaadin/router": "2.0.1",
-    "@vaadin/tooltip": "25.4.0",
-    "@vaadin/vaadin-lumo-styles": "25.4.0",
-    "@vaadin/vaadin-themable-mixin": "25.4.0",
+    "@vaadin/tooltip": "25.5.0-alpha1",
+    "@vaadin/vaadin-lumo-styles": "25.5.0-alpha1",
+    "@vaadin/vaadin-themable-mixin": "25.5.0-alpha1",
     "lit": "3.3.3"
   },
   "devDependencies": {
@@ -79,7 +79,7 @@
       "vite": "8.4.2",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "9d0711c0b88f1d6290fb476b14506543d5099af32b7ebab33ebe653ec476ec6c"
+    "hash": "d0dff767da48defb997c2c6bdd90e71ef0100954d6db6e6e576063624dbaf4c7"
   },
   "overrides": {
     "@vaadin/a11y-base": "$@vaadin/a11y-base",

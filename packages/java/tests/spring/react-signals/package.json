@@ -3,8 +3,8 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@vaadin/a11y-base": "25.4.0",
-    "@vaadin/field-base": "25.4.0",
+    "@vaadin/a11y-base": "25.5.0-alpha1",
+    "@vaadin/field-base": "25.5.0-alpha1",
     "@vaadin/hilla-file-router": "file:../../../../ts/file-router",
     "@vaadin/hilla-frontend": "file:../../../../ts/frontend",
     "@vaadin/hilla-lit-form": "file:../../../../ts/lit-form",
@@ -14,10 +14,10 @@
     "@vaadin/hilla-react-form": "file:../../../../ts/react-form",
     "@vaadin/hilla-react-i18n": "file:../../../../ts/react-i18n",
     "@vaadin/hilla-react-signals": "file:../../../../ts/react-signals",
-    "@vaadin/react-components": "25.4.0",
-    "@vaadin/react-components-pro": "25.4.0",
-    "@vaadin/vaadin-lumo-styles": "25.4.0",
-    "@vaadin/vaadin-themable-mixin": "25.4.0",
+    "@vaadin/react-components": "25.5.0-alpha1",
+    "@vaadin/react-components-pro": "25.5.0-alpha1",
+    "@vaadin/vaadin-lumo-styles": "25.5.0-alpha1",
+    "@vaadin/vaadin-themable-mixin": "25.5.0-alpha1",
     "lit": "3.3.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -89,7 +89,7 @@
       "vite": "8.4.2",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "af8f5e945c7972b3e87ad24b2544b090bd2b83563004e7ae6a1ae7bf1c645b0e"
+    "hash": "9adc56b3c04aa92fdd4be2105c80ad7367e36ae97cecc7dee1a50db623a89956"
   },
   "overrides": {
     "@vaadin/a11y-base": "$@vaadin/a11y-base",
