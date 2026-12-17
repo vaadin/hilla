@@ -4,21 +4,21 @@
   "type": "module",
   "dependencies": {
     "@adobe/lit-mobx": "2.0.0-rc.4",
-    "@vaadin/a11y-base": "25.4.0",
-    "@vaadin/component-base": "25.4.0",
-    "@vaadin/field-base": "25.4.0",
+    "@vaadin/a11y-base": "25.5.0-alpha1",
+    "@vaadin/component-base": "25.5.0-alpha1",
+    "@vaadin/field-base": "25.5.0-alpha1",
     "@vaadin/hilla-frontend": "file:../../../../ts/frontend",
     "@vaadin/hilla-lit-form": "file:../../../../ts/lit-form",
     "@vaadin/hilla-models": "file:../../../../ts/models",
-    "@vaadin/icon": "25.4.0",
-    "@vaadin/icons": "25.4.0",
-    "@vaadin/input-container": "25.4.0",
-    "@vaadin/lit-renderer": "25.4.0",
-    "@vaadin/overlay": "25.4.0",
+    "@vaadin/icon": "25.5.0-alpha1",
+    "@vaadin/icons": "25.5.0-alpha1",
+    "@vaadin/input-container": "25.5.0-alpha1",
+    "@vaadin/lit-renderer": "25.5.0-alpha1",
+    "@vaadin/overlay": "25.5.0-alpha1",
     "@vaadin/router": "2.0.1",
-    "@vaadin/tooltip": "25.4.0",
-    "@vaadin/vaadin-lumo-styles": "25.4.0",
-    "@vaadin/vaadin-themable-mixin": "25.4.0",
+    "@vaadin/tooltip": "25.5.0-alpha1",
+    "@vaadin/vaadin-lumo-styles": "25.5.0-alpha1",
+    "@vaadin/vaadin-themable-mixin": "25.5.0-alpha1",
     "lit": "3.3.3",
     "mobx": "6.3.3"
   },
@@ -83,7 +83,7 @@
       "vite": "8.4.2",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "5492fd1b296ce2e682dec03e319d8b5e05dfb88e6ac085925526014bb576b24b"
+    "hash": "f67c76433b66113c032c07980d40870f88c000aa1eec12c422ffe4ddf671126b"
   },
   "overrides": {
     "@adobe/lit-mobx": "$@adobe/lit-mobx",
