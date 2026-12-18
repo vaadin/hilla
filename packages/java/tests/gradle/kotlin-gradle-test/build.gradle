@@ -51,7 +51,7 @@ dependencies {
     implementation 'com.vaadin:vaadin-dev-server'
     implementation 'org.springframework.boot:spring-boot-webmvc'
     implementation 'org.springframework.boot:spring-boot-data-commons'
-    runtimeOnly 'jakarta.servlet:jakarta.servlet-api:6.0.0'
+    runtimeOnly 'jakarta.servlet:jakarta.servlet-api'
 
 	implementation 'org.jetbrains.kotlin:kotlin-reflect'
 	implementation 'org.jetbrains.kotlin:kotlin-stdlib'

@@ -69,7 +69,7 @@
     <mockito.version>4.5.0</mockito.version>
     <flow.version>25.4-SNAPSHOT</flow.version>
     <slf4j.version>2.0.20</slf4j.version>
-    <spring.boot.version>4.2.0</spring.boot.version>
+    <spring.boot.version>4.2.1</spring.boot.version>
     <license-checker.version>3.1.6</license-checker.version>
     <testbench.version>25.4.0</testbench.version>
     <jakarta.validation.version>3.1.1</jakarta.validation.version>
