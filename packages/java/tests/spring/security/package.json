@@ -83,7 +83,7 @@
   },
   "devDependencies": {
     "@babel/preset-react": "7.29.17",
-    "@babel/types": "7.29.18",
+    "@babel/types": "7.29.20",
     "@preact/signals-react": "3.13.0",
     "@preact/signals-react-transform": "0.8.3",
     "@rollup/plugin-replace": "6.1.0",
@@ -192,7 +192,7 @@
     },
     "devDependencies": {
       "@babel/preset-react": "7.29.17",
-      "@babel/types": "7.29.18",
+      "@babel/types": "7.29.20",
       "@preact/signals-react": "3.13.0",
       "@preact/signals-react-transform": "0.8.3",
       "@rollup/plugin-replace": "6.1.0",
@@ -219,7 +219,7 @@
       "vite": "7.3.8",
       "vite-plugin-checker": "0.14.5"
     },
-    "hash": "846cf01fce72097a4fc7750601d5e3929b0d7fedf800ce4e5ee79c9515687125",
+    "hash": "46e7d38b7ed63960b84a557719fc4080dd5d799a98c54f6199dc73fcf509731b",
     "overrides": {
       "@adobe/lit-mobx": "$@adobe/lit-mobx",
       "@vaadin/a11y-base": "$@vaadin/a11y-base",
