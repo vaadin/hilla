@@ -16,10 +16,10 @@
     "lit": "3.3.3"
   },
   "devDependencies": {
-    "@babel/core": "7.29.19",
+    "@babel/core": "7.29.21",
     "@babel/plugin-transform-react-jsx-development": "7.29.17",
     "@babel/preset-react": "7.29.17",
-    "@babel/types": "7.29.18",
+    "@babel/types": "7.29.20",
     "@preact/signals-react": "3.13.0",
     "@preact/signals-react-transform": "0.8.3",
     "@rolldown/plugin-babel": "0.3.2",
@@ -44,7 +44,7 @@
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "6.0.3",
-    "vite": "8.4.2",
+    "vite": "8.4.4",
     "vite-plugin-checker": "0.14.5"
   },
   "vaadin": {
@@ -61,10 +61,10 @@
       "lit": "3.3.3"
     },
     "devDependencies": {
-      "@babel/core": "7.29.19",
+      "@babel/core": "7.29.21",
       "@babel/plugin-transform-react-jsx-development": "7.29.17",
       "@babel/preset-react": "7.29.17",
-      "@babel/types": "7.29.18",
+      "@babel/types": "7.29.20",
       "@preact/signals-react": "3.13.0",
       "@preact/signals-react-transform": "0.8.3",
       "@rolldown/plugin-babel": "0.3.2",
@@ -89,10 +89,10 @@
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "6.0.3",
-      "vite": "8.4.2",
+      "vite": "8.4.4",
       "vite-plugin-checker": "0.14.5"
     },
-    "hash": "916175f211d097aff43fb8cebb9abea7d0847ecfef815561c1b335499ec8e6be"
+    "hash": "41d1088cdd38010a6501affad0b4a22c538441d83a11752d0380cd37602a7618"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",
