@@ -7,7 +7,7 @@ const ANNOTATION = /@NpmPackage\(\s*value\s*=\s*"([^"]+)"\s*,\s*version\s*=\s*"(
 // The packages are declared for the Lit mode, as the platform declared them
 // and as the component jars pin them: the web components of a Flow component
 // are what a Lit application installs, while a React application gets them
-// from `@vaadin/react-components`.
+// from the React component packages.
 const MODE = 'lit';
 
 /**
@@ -110,55 +110,65 @@ export function withNpmPackages(versions: Versions, packages: ReadonlyMap<string
   return { ...versions, core };
 }
 
-const REACT_COMPONENTS = /REACT_COMPONENTS\s*=\s*Map\.of\(([\s\S]*?)\);/u;
+// The npm packages of the React components, which are released with the web
+// components and at their version.
+export const REACT_PACKAGES = ['@vaadin/react-components', '@vaadin/react-components-pro'] as const;
 
-const REACT_COMPONENT = /"([^"]+)"\s*,\s*List\.of\(([^)]*)\)/gu;
+// The packages a React component package depends on that an application still
+// declares itself: the theme, which the theme modules of vaadin/flow-components
+// declare and which no React package brings for them.
+const NOT_EXCLUDED = new Set(['@vaadin/vaadin-lumo-styles', '@vaadin/vaadin-themable-mixin']);
 
-const STRING = /"([^"]+)"/gu;
+type PackageManifest = Readonly<{
+  dependencies?: Readonly<Record<string, string>>;
+  name?: string;
+  version?: string;
+}>;
 
 /**
- * Reads the React component packages a Java source declares in its
- * `REACT_COMPONENTS` map, each with the web component packages it brings,
- * which a React application leaves out of its `package.json`. They are
- * released with the components, so their version is the one the annotations
- * of the same source declare, which have to agree on it.
+ * Makes the entry of a React component package from its published npm
+ * manifest. Its `exclusions` are the web component packages it brings, which
+ * a React application leaves out of its `package.json`: the `@vaadin`
+ * packages it depends on, except the other React packages and the theme.
  */
-export function parseReactComponents(source: string, origin = 'the source'): Versions['react'] {
-  const map = REACT_COMPONENTS.exec(source);
-  if (!map) {
-    return {};
+export function reactComponentFrom(manifest: PackageManifest): Version {
+  const { name: npmName, version: jsVersion } = manifest;
+  if (!npmName || !jsVersion) {
+    throw new Error(`The npm manifest declares no name or version: ${JSON.stringify({ npmName, jsVersion })}`);
   }
 
-  const versions = new Set(parseNpmPackages(source, origin).values());
-  if (versions.size !== 1) {
-    throw new Error(
-      `The React components in ${origin} take the version of its annotations, which declare ${versions.size === 0 ? 'none' : [...versions].join(', ')}`,
-    );
-  }
-  const [jsVersion] = versions;
+  const reactPackages: ReadonlySet<string> = new Set(REACT_PACKAGES);
+  const exclusions = Object.keys(manifest.dependencies ?? {})
+    .filter((dep) => dep.startsWith('@vaadin/') && !reactPackages.has(dep) && !NOT_EXCLUDED.has(dep))
+    .sort();
 
-  const react: Versions['react'] = {};
-
-  for (const [, npmName, packages] of map[1].matchAll(REACT_COMPONENT)) {
-    react[npmName.replace(/^@[^/]+\//u, '')] = {
-      exclusions: [...packages.matchAll(STRING)].map(([, excluded]) => excluded),
-      jsVersion,
-      mode: 'react',
-      npmName,
-    };
-  }
-
-  return react;
+  return { exclusions, jsVersion, mode: 'react', npmName };
 }
 
 /**
- * Reads the React component packages the given Java sources declare.
+ * Reads the React component packages at the given version from the npm
+ * registry. vaadin/flow-components no longer lists what they bring in one
+ * place, as each component module names its React package in its own pom, so
+ * the published packages, which declare it as their dependencies, are read.
  */
-export function reactComponentsIn(sources: ReadonlyArray<readonly [URL, string]>): Versions['react'] {
-  return Object.assign(
-    {},
-    ...sources.map(([url, contents]) => parseReactComponents(contents, url.toString())),
-  ) as Versions['react'];
+export async function fetchReactComponents(
+  npmNames: readonly string[],
+  version: string,
+  registry: URL,
+): Promise<Versions['react']> {
+  const entries = await Promise.all(
+    npmNames.map(async (npmName) => {
+      const url = new URL(`${npmName}/${version}`, registry);
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Could not read ${url.toString()}: ${res.status} ${res.statusText}`);
+      }
+      const entry = reactComponentFrom((await res.json()) as PackageManifest);
+      return [npmName.replace(/^@[^/]+\//u, ''), entry] as const;
+    }),
+  );
+
+  return Object.fromEntries(entries);
 }
 
 /**
