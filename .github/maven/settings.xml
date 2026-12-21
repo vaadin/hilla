@@ -1,16 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Global Maven settings for CI, passed with -gs in MAVEN_ARGS so that every
      mvn a workflow starts reads it. The user settings setup-java writes still
-     apply on top.
+     apply on top. This follows .github/maven/settings.xml in vaadin/flow.
 
      Central rate-limits by client IP, and GitHub-hosted runners share their IP
      ranges with every other project on GitHub, so a validation run's parallel
-     jobs get 429 answers from repo.maven.apache.org. Central is read through
-     Google's mirror of it instead, which serves the same artifacts without
-     that limit. The mirror keeps the id central so that the
-     _remote.repositories records in the cached ~/.m2/repository still name the
-     repository a build resolves through; under another id Maven would no
-     longer trust the cached copies and download them again. -->
+     jobs get 429 answers from repo.maven.apache.org. Artifacts are therefore
+     read from Google's mirror of Central first, which serves the same
+     artifacts without that limit.
+
+     Google syncs from Central with a delay, so an artifact that was released
+     minutes ago is missing there, as a TestBench or Flow version a version
+     bump PR moves to. An active settings profile therefore redefines the
+     repository central with the mirror's URL and adds Central itself after it
+     as central-direct, so Maven asks the mirror first and falls back to
+     Central when the mirror answers 404. The <mirror> of central below does
+     not replace this profile: a mirror has no fallback, so only
+     central-direct reaches Central when the mirror lacks an artifact.
+
+     Two more pieces keep everything else on the mirror. Maven reads some BOMs
+     through other BOMs, such as the ones spring-boot-dependencies imports.
+     For these it puts back the super POM's central, which points at Central
+     itself. It also moves that repository behind central-direct and behind
+     the repositories the poms declare. The <mirror> of central sends that
+     repository to Google too. The groupId filter lets central-direct serve
+     only the groups listed in
+     remote-repository-filters/groupId-central-direct.txt, so the BOMs are not
+     read from Central ahead of the mirror. Without both, a job with an empty
+     cache reads dozens of BOMs from Central and stalls on its 429 answers.
+     Only the listed groups can fall back to Central: those are the ones
+     released together with the code that tests them. Maven 3.9 matches
+     them exactly; Maven 4 (resolver 2.0.11+) also allows their subgroups.
+     Keep the file to plain groupIds while CI runs 3.9: resolver 1.9 reads
+     a "=" or "!" prefix as part of the groupId.
+
+     The resolver does not filter a repository it finds no file for, and it
+     reports nothing. So the filter can stop working, and the only signs are
+     slower jobs and 429 warnings in their logs. That happens when the file
+     name no longer matches the id central-direct, when the directory is
+     renamed or moved away from $GITHUB_WORKSPACE, or when the runner's Maven
+     stops passing settings profile properties to the resolver. Check with -X
+     after such a change: imported BOMs must resolve from central, not from
+     central-direct.
+
+     The mirror keeps the id central because Maven records in
+     _remote.repositories which repository id each cached file came from, and
+     trusts a cached file only when a repository with that id is configured.
+     Files from the mirror are recorded as central, so the cached
+     ~/.m2/repository stays valid for builds that do not read this file. -->
 <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
           xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
@@ -22,4 +59,64 @@
       <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
     </mirror>
   </mirrors>
+  <profiles>
+    <profile>
+      <id>google-mirror-first</id>
+      <properties>
+        <aether.remoteRepositoryFilter.groupId>true</aether.remoteRepositoryFilter.groupId>
+        <aether.remoteRepositoryFilter.groupId.basedir>${env.GITHUB_WORKSPACE}/.github/maven/remote-repository-filters</aether.remoteRepositoryFilter.groupId.basedir>
+      </properties>
+      <repositories>
+        <repository>
+          <id>central</id>
+          <name>Google Cloud Storage mirror of Maven Central</name>
+          <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+          <releases>
+            <enabled>true</enabled>
+          </releases>
+          <snapshots>
+            <enabled>false</enabled>
+          </snapshots>
+        </repository>
+        <repository>
+          <id>central-direct</id>
+          <name>Maven Central, for artifacts the mirror does not have yet</name>
+          <url>https://repo.maven.apache.org/maven2/</url>
+          <releases>
+            <enabled>true</enabled>
+          </releases>
+          <snapshots>
+            <enabled>false</enabled>
+          </snapshots>
+        </repository>
+      </repositories>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>central</id>
+          <name>Google Cloud Storage mirror of Maven Central</name>
+          <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+          <releases>
+            <enabled>true</enabled>
+          </releases>
+          <snapshots>
+            <enabled>false</enabled>
+          </snapshots>
+        </pluginRepository>
+        <pluginRepository>
+          <id>central-direct</id>
+          <name>Maven Central, for plugins the mirror does not have yet</name>
+          <url>https://repo.maven.apache.org/maven2/</url>
+          <releases>
+            <enabled>true</enabled>
+          </releases>
+          <snapshots>
+            <enabled>false</enabled>
+          </snapshots>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+  <activeProfiles>
+    <activeProfile>google-mirror-first</activeProfile>
+  </activeProfiles>
 </settings>
