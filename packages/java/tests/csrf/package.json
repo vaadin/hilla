@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@babel/preset-react": "7.29.17",
-    "@babel/types": "7.29.18",
+    "@babel/types": "7.29.20",
     "@preact/signals-react": "3.13.0",
     "@preact/signals-react-transform": "0.8.3",
     "@rollup/plugin-replace": "6.1.0",
@@ -58,7 +58,7 @@
     },
     "devDependencies": {
       "@babel/preset-react": "7.29.17",
-      "@babel/types": "7.29.18",
+      "@babel/types": "7.29.20",
       "@preact/signals-react": "3.13.0",
       "@preact/signals-react-transform": "0.8.3",
       "@rollup/plugin-replace": "6.1.0",
@@ -85,7 +85,7 @@
       "vite": "7.3.8",
       "vite-plugin-checker": "0.14.5"
     },
-    "hash": "b03a308584e4f5bfeda4aef94a994367edaf1e0fa7a5ee1852df4c1d8001e922",
+    "hash": "08e8298336d4c351415a3e373263b29676df701848726dbf58c7aac11a4022fb",
     "overrides": {
       "@vaadin/common-frontend": "$@vaadin/common-frontend",
       "@vaadin/icon": "$@vaadin/icon",
