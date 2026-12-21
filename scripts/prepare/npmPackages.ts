@@ -140,7 +140,7 @@ export function reactComponentFrom(manifest: PackageManifest): Version {
   const reactPackages: ReadonlySet<string> = new Set(REACT_PACKAGES);
   const exclusions = Object.keys(manifest.dependencies ?? {})
     .filter((dep) => dep.startsWith('@vaadin/') && !reactPackages.has(dep) && !NOT_EXCLUDED.has(dep))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
 
   return { exclusions, jsVersion, mode: 'react', npmName };
 }
