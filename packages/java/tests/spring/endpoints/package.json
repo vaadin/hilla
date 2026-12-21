@@ -47,21 +47,21 @@
   },
   "vaadin": {
     "dependencies": {
-      "@vaadin/a11y-base": "25.4.0",
-      "@vaadin/component-base": "25.4.0",
-      "@vaadin/field-base": "25.4.0",
+      "@vaadin/a11y-base": "25.4.1",
+      "@vaadin/component-base": "25.4.1",
+      "@vaadin/field-base": "25.4.1",
       "@vaadin/hilla-frontend": "25.4.0",
       "@vaadin/hilla-lit-form": "25.4.0",
       "@vaadin/hilla-models": "25.4.0",
-      "@vaadin/icon": "25.4.0",
-      "@vaadin/icons": "25.4.0",
-      "@vaadin/input-container": "25.4.0",
-      "@vaadin/lit-renderer": "25.4.0",
-      "@vaadin/overlay": "25.4.0",
+      "@vaadin/icon": "25.4.1",
+      "@vaadin/icons": "25.4.1",
+      "@vaadin/input-container": "25.4.1",
+      "@vaadin/lit-renderer": "25.4.1",
+      "@vaadin/overlay": "25.4.1",
       "@vaadin/router": "2.0.1",
-      "@vaadin/tooltip": "25.4.0",
-      "@vaadin/vaadin-lumo-styles": "25.4.0",
-      "@vaadin/vaadin-themable-mixin": "25.4.0",
+      "@vaadin/tooltip": "25.4.1",
+      "@vaadin/vaadin-lumo-styles": "25.4.1",
+      "@vaadin/vaadin-themable-mixin": "25.4.1",
       "lit": "3.3.3"
     },
     "devDependencies": {
@@ -89,7 +89,7 @@
       "workbox-routing": "7.4.1",
       "workbox-strategies": "7.4.1"
     },
-    "hash": "5734adce50d293e7d73d60b7c0cea2f68ab32d01b0c0cecbda4e5a4ebbcb803f"
+    "hash": "ec34fb6de3008f95ca13b6b7f9597d4b206f3a47e33fdd9368df987cf8b2817a"
   },
   "overrides": {
     "@vaadin/a11y-base": "$@vaadin/a11y-base",
@@ -100,8 +100,8 @@
     "@vaadin/input-container": "$@vaadin/input-container",
     "@vaadin/lit-renderer": "$@vaadin/lit-renderer",
     "@vaadin/overlay": "$@vaadin/overlay",
-    "@vaadin/react-components": "25.4.0",
-    "@vaadin/react-components-pro": "25.4.0",
+    "@vaadin/react-components": "25.4.1",
+    "@vaadin/react-components-pro": "25.4.1",
     "@vaadin/router": "$@vaadin/router",
     "@vaadin/tooltip": "$@vaadin/tooltip",
     "@vaadin/vaadin-lumo-styles": "$@vaadin/vaadin-lumo-styles",
