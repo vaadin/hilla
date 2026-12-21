@@ -48,9 +48,9 @@
       "@vaadin/a11y-base": "25.4.1",
       "@vaadin/component-base": "25.4.1",
       "@vaadin/field-base": "25.4.1",
-      "@vaadin/hilla-frontend": "25.4.0",
-      "@vaadin/hilla-lit-form": "25.4.0",
-      "@vaadin/hilla-models": "25.4.0",
+      "@vaadin/hilla-frontend": "25.4.1",
+      "@vaadin/hilla-lit-form": "25.4.1",
+      "@vaadin/hilla-models": "25.4.1",
       "@vaadin/icon": "25.4.1",
       "@vaadin/icons": "25.4.1",
       "@vaadin/input-container": "25.4.1",
@@ -72,7 +72,7 @@
       "@rolldown/plugin-babel": "0.3.2",
       "@types/node": "26.6.12",
       "@typescript/native": "npm:typescript@7.1.2",
-      "@vaadin/hilla-generator-utils": "25.4.0",
+      "@vaadin/hilla-generator-utils": "25.4.1",
       "@vitejs/plugin-react": "6.3.1",
       "magic-string": "1.5.1",
       "rollup-plugin-brotli": "3.1.0",
@@ -83,7 +83,7 @@
       "vite": "8.4.4",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "076e672cf6b38a93e28b8f1cf96c2e5901c8dca9d8650e2860d121a67bb6c061"
+    "hash": "694c4a27b48fd03b7a381ee4ecfa47cc2043ba7618e3760c1369218a3a7c52ed"
   },
   "overrides": {
     "@adobe/lit-mobx": "$@adobe/lit-mobx",
