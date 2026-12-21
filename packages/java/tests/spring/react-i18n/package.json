@@ -21,17 +21,17 @@
     "lit": "3.3.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router": "7.18.7"
+    "react-router": "7.18.8"
   },
   "devDependencies": {
     "@babel/preset-react": "7.29.17",
-    "@babel/types": "7.29.18",
+    "@babel/types": "7.29.20",
     "@preact/signals-react": "3.13.0",
     "@preact/signals-react-transform": "0.8.3",
     "@rollup/plugin-replace": "6.1.0",
     "@rollup/pluginutils": "5.6.1",
     "@types/node": "25.9.13",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vaadin/hilla-generator-cli": "file:../../../../ts/generator-cli",
     "@vaadin/hilla-generator-core": "file:../../../../ts/generator-core",
@@ -74,17 +74,17 @@
       "lit": "3.3.3",
       "react": "19.3.1",
       "react-dom": "19.3.1",
-      "react-router": "7.18.7"
+      "react-router": "7.18.8"
     },
     "devDependencies": {
       "@babel/preset-react": "7.29.17",
-      "@babel/types": "7.29.18",
+      "@babel/types": "7.29.20",
       "@preact/signals-react": "3.13.0",
       "@preact/signals-react-transform": "0.8.3",
       "@rollup/plugin-replace": "6.1.0",
       "@rollup/pluginutils": "5.6.1",
       "@types/node": "25.9.13",
-      "@types/react": "19.3.3",
+      "@types/react": "19.3.4",
       "@types/react-dom": "19.3.0",
       "@vaadin/hilla-generator-cli": "25.0.13",
       "@vaadin/hilla-generator-core": "25.0.13",
@@ -107,7 +107,7 @@
       "vite": "7.3.8",
       "vite-plugin-checker": "0.14.5"
     },
-    "hash": "aa5a9f64ccd80d0546d0da46650fe97a41f1951e6e4723f44f10344f6b12b787",
+    "hash": "1deb09c39e0db8d29f5048a9fefb58163a83c588b917e1a764f8179b208457b4",
     "overrides": {
       "@vaadin/a11y-base": "25.0.13",
       "@vaadin/accordion": "25.0.13",
