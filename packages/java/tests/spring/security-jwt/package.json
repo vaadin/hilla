@@ -50,21 +50,21 @@
   "vaadin": {
     "dependencies": {
       "@adobe/lit-mobx": "2.0.0-rc.4",
-      "@vaadin/a11y-base": "25.4.0",
-      "@vaadin/component-base": "25.4.0",
-      "@vaadin/field-base": "25.4.0",
+      "@vaadin/a11y-base": "25.4.1",
+      "@vaadin/component-base": "25.4.1",
+      "@vaadin/field-base": "25.4.1",
       "@vaadin/hilla-frontend": "25.4.0",
       "@vaadin/hilla-lit-form": "25.4.0",
       "@vaadin/hilla-models": "25.4.0",
-      "@vaadin/icon": "25.4.0",
-      "@vaadin/icons": "25.4.0",
-      "@vaadin/input-container": "25.4.0",
-      "@vaadin/lit-renderer": "25.4.0",
-      "@vaadin/overlay": "25.4.0",
+      "@vaadin/icon": "25.4.1",
+      "@vaadin/icons": "25.4.1",
+      "@vaadin/input-container": "25.4.1",
+      "@vaadin/lit-renderer": "25.4.1",
+      "@vaadin/overlay": "25.4.1",
       "@vaadin/router": "2.0.1",
-      "@vaadin/tooltip": "25.4.0",
-      "@vaadin/vaadin-lumo-styles": "25.4.0",
-      "@vaadin/vaadin-themable-mixin": "25.4.0",
+      "@vaadin/tooltip": "25.4.1",
+      "@vaadin/vaadin-lumo-styles": "25.4.1",
+      "@vaadin/vaadin-themable-mixin": "25.4.1",
       "lit": "3.3.3",
       "mobx": "6.3.3"
     },
@@ -88,7 +88,7 @@
       "vite": "8.4.4",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "aaaaa3397c487d596b6983548b307e61a371fb91c6836190b10f7c1df501d2b6"
+    "hash": "7e8779bc5fc19c52f5dd2b1761e09fabaa9d480039a9863fda1252bcb0fc4cc0"
   },
   "overrides": {
     "@adobe/lit-mobx": "$@adobe/lit-mobx",
@@ -105,8 +105,8 @@
     "@vaadin/input-container": "$@vaadin/input-container",
     "@vaadin/lit-renderer": "$@vaadin/lit-renderer",
     "@vaadin/overlay": "$@vaadin/overlay",
-    "@vaadin/react-components": "25.4.0",
-    "@vaadin/react-components-pro": "25.4.0",
+    "@vaadin/react-components": "25.4.1",
+    "@vaadin/react-components-pro": "25.4.1",
     "@vaadin/router": "$@vaadin/router",
     "@vaadin/tooltip": "$@vaadin/tooltip",
     "@vaadin/vaadin-lumo-styles": "$@vaadin/vaadin-lumo-styles",
