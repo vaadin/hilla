@@ -31,7 +31,9 @@ export interface Transformer {
   transformVersions(versions: Versions, version: string, isPrerelease: boolean): Versions;
 }
 
-const branch = 'main';
+// The platform branch this Hilla branch is released with, unless
+// PLATFORM_BRANCH or --platform-branch names another one.
+const branch = '25.4';
 
 // Parse CLI arguments for branch parameter
 const args = argv.slice(2);
