@@ -74,9 +74,7 @@ export const local = {
 // moves to another module has to be listed here under its new path.
 const componentSources = [
   // `@vaadin/a11y-base`, `@vaadin/component-base`, `@vaadin/field-base`,
-  // `@vaadin/input-container`, `@vaadin/lit-renderer`, `@vaadin/overlay`,
-  // and the React components `@vaadin/react-components` and
-  // `@vaadin/react-components-pro`, in its `REACT_COMPONENTS` map
+  // `@vaadin/input-container`, `@vaadin/lit-renderer`, `@vaadin/overlay`
   'vaadin-flow-components-shared-parent/vaadin-flow-components-base/src/main/java/com/vaadin/flow/component/shared/internal/TransitiveNpmPackages.java',
   // `@vaadin/vaadin-lumo-styles`, `@vaadin/vaadin-themable-mixin`
   'vaadin-lumo-theme-flow-parent/vaadin-lumo-theme-flow/src/main/java/com/vaadin/flow/theme/lumo/Lumo.java',
@@ -94,6 +92,10 @@ export const remote = {
   versions: new URL(`platform/${platformBranch}/versions.json`, repoUrl),
   // https://raw.githubusercontent.com/vaadin/flow-components/main/vaadin-lumo-theme-flow-parent/vaadin-lumo-theme-flow/src/main/java/com/vaadin/flow/theme/lumo/Lumo.java
   componentSources: componentSources.map((file) => new URL(`flow-components/${flowComponentsBranch}/${file}`, repoUrl)),
+  // The React components `@vaadin/react-components` and
+  // `@vaadin/react-components-pro`, whose published manifests list the web
+  // components they bring
+  npmRegistry: new URL('https://registry.npmjs.org/'),
 };
 
 export const destination = {
