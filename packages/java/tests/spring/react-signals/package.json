@@ -3,8 +3,6 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@vaadin/a11y-base": "25.5.0-alpha1",
-    "@vaadin/field-base": "25.5.0-alpha1",
     "@vaadin/hilla-file-router": "file:../../../../ts/file-router",
     "@vaadin/hilla-frontend": "file:../../../../ts/frontend",
     "@vaadin/hilla-lit-form": "file:../../../../ts/lit-form",
@@ -15,7 +13,6 @@
     "@vaadin/hilla-react-i18n": "file:../../../../ts/react-i18n",
     "@vaadin/hilla-react-signals": "file:../../../../ts/react-signals",
     "@vaadin/react-components": "25.5.0-alpha1",
-    "@vaadin/react-components-pro": "25.5.0-alpha1",
     "@vaadin/vaadin-lumo-styles": "25.5.0-alpha1",
     "@vaadin/vaadin-themable-mixin": "25.5.0-alpha1",
     "lit": "3.3.3",
@@ -47,8 +44,6 @@
   },
   "vaadin": {
     "dependencies": {
-      "@vaadin/a11y-base": "25.5.0-alpha1",
-      "@vaadin/field-base": "25.5.0-alpha1",
       "@vaadin/hilla-file-router": "25.5.0-alpha1",
       "@vaadin/hilla-frontend": "25.5.0-alpha1",
       "@vaadin/hilla-lit-form": "25.5.0-alpha1",
@@ -59,7 +54,6 @@
       "@vaadin/hilla-react-i18n": "25.5.0-alpha1",
       "@vaadin/hilla-react-signals": "25.5.0-alpha1",
       "@vaadin/react-components": "25.4.0-alpha3",
-      "@vaadin/react-components-pro": "25.4.0-alpha3",
       "@vaadin/vaadin-lumo-styles": "25.5.0-alpha1",
       "@vaadin/vaadin-themable-mixin": "25.5.0-alpha1",
       "lit": "3.3.3",
@@ -89,10 +83,10 @@
       "vite": "8.4.4",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "db619c45879fe562ec1030ac8703ad757329bf7ad00f93d3eef4efd676f50cbc"
+    "hash": "f6229d9edb9b8890fd5b2a2ac2434e4bee3935511031c953310fbfd04ad650e2"
   },
   "overrides": {
-    "@vaadin/a11y-base": "$@vaadin/a11y-base",
+    "@vaadin/a11y-base": "25.5.0-alpha1",
     "@vaadin/accordion": "25.3.0-beta1",
     "@vaadin/app-layout": "25.3.0-beta1",
     "@vaadin/aura": "25.3.0-beta1",
@@ -119,7 +113,7 @@
     "@vaadin/details": "25.3.0-beta1",
     "@vaadin/dialog": "25.3.0-beta1",
     "@vaadin/email-field": "25.3.0-beta1",
-    "@vaadin/field-base": "$@vaadin/field-base",
+    "@vaadin/field-base": "25.5.0-alpha1",
     "@vaadin/field-highlighter": "25.3.0-beta1",
     "@vaadin/form-layout": "25.3.0-beta1",
     "@vaadin/grid": "25.3.0-beta1",
@@ -148,7 +142,6 @@
     "@vaadin/progress-bar": "25.3.0-beta1",
     "@vaadin/radio-group": "25.3.0-beta1",
     "@vaadin/react-components": "$@vaadin/react-components",
-    "@vaadin/react-components-pro": "$@vaadin/react-components-pro",
     "@vaadin/rich-text-editor": "25.3.0-beta1",
     "@vaadin/router": "2.0.1",
     "@vaadin/scroller": "25.3.0-beta1",
