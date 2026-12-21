@@ -45,9 +45,9 @@
       "@vaadin/a11y-base": "25.4.1",
       "@vaadin/component-base": "25.4.1",
       "@vaadin/field-base": "25.4.1",
-      "@vaadin/hilla-frontend": "25.4.0",
-      "@vaadin/hilla-lit-form": "25.4.0",
-      "@vaadin/hilla-models": "25.4.0",
+      "@vaadin/hilla-frontend": "25.4.1",
+      "@vaadin/hilla-lit-form": "25.4.1",
+      "@vaadin/hilla-models": "25.4.1",
       "@vaadin/icon": "25.4.1",
       "@vaadin/icons": "25.4.1",
       "@vaadin/input-container": "25.4.1",
@@ -68,7 +68,7 @@
       "@rolldown/plugin-babel": "0.3.2",
       "@types/node": "26.6.12",
       "@typescript/native": "npm:typescript@7.1.2",
-      "@vaadin/hilla-generator-utils": "25.4.0",
+      "@vaadin/hilla-generator-utils": "25.4.1",
       "@vitejs/plugin-react": "6.3.1",
       "magic-string": "1.5.1",
       "rollup-plugin-brotli": "3.1.0",
@@ -79,7 +79,7 @@
       "vite": "8.4.4",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "f213bf109b14a44f14e719ae8504d45390c6f17d85468cf0b1091588ed80573c"
+    "hash": "c1fd89fde91e2b482545d137300078664a8eeceefe99fa159deb9b96cdd87b85"
   },
   "overrides": {
     "@vaadin/a11y-base": "$@vaadin/a11y-base",
