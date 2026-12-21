@@ -25,7 +25,7 @@
   "devDependencies": {
     "@babel/core": "7.29.21",
     "@babel/plugin-transform-react-jsx-development": "7.29.17",
-    "@babel/types": "7.29.18",
+    "@babel/types": "7.29.20",
     "@preact/signals-react": "3.13.0",
     "@preact/signals-react-transform": "0.8.3",
     "@rolldown/plugin-babel": "0.3.2",
@@ -64,26 +64,26 @@
       "mobx": "6.3.3"
     },
     "devDependencies": {
-      "@babel/core": "7.29.19",
+      "@babel/core": "7.29.21",
       "@babel/plugin-transform-react-jsx-development": "7.29.17",
-      "@babel/types": "7.29.18",
+      "@babel/types": "7.29.20",
       "@preact/signals-react": "3.13.0",
       "@preact/signals-react-transform": "0.8.3",
       "@rolldown/plugin-babel": "0.3.2",
       "@types/node": "26.6.12",
-      "@typescript/native": "npm:typescript@7.0.2",
+      "@typescript/native": "npm:typescript@7.1.2",
       "@vaadin/hilla-generator-utils": "25.5.0-alpha1",
       "@vitejs/plugin-react": "6.3.1",
-      "magic-string": "1.4.5",
+      "magic-string": "1.5.1",
       "rollup-plugin-brotli": "3.1.0",
       "rollup-plugin-visualizer": "7.3.0",
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "npm:@typescript/typescript6@6.0.2",
-      "vite": "8.4.2",
+      "vite": "8.4.4",
       "vite-plugin-checker": "1.1.0"
     },
-    "hash": "3d979eeea3f66e6afc41737213053dbe05e868d08e06df8a227f103bf64e5977"
+    "hash": "85450afaa2d76e9ebfee0f918f3751aabe45d0d6b76619ef71d456a87e1cb2b3"
   },
   "overrides": {
     "@adobe/lit-mobx": "$@adobe/lit-mobx",
