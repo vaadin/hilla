@@ -28,15 +28,15 @@
     "lit": "3.3.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router": "7.18.7"
+    "react-router": "7.18.8"
   },
   "devDependencies": {
     "@babel/preset-react": "7.29.17",
-    "@babel/types": "7.29.18",
+    "@babel/types": "7.29.20",
     "@preact/signals-react-transform": "0.8.3",
     "@rollup/plugin-replace": "6.1.0",
     "@rollup/pluginutils": "5.6.1",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vaadin/hilla-generator-cli": "file:../../../../ts/generator-cli",
     "@vaadin/hilla-generator-core": "file:../../../../ts/generator-core",
@@ -87,15 +87,15 @@
       "lit": "3.3.3",
       "react": "19.3.1",
       "react-dom": "19.3.1",
-      "react-router": "7.18.7"
+      "react-router": "7.18.8"
     },
     "devDependencies": {
       "@babel/preset-react": "7.29.17",
-      "@babel/types": "7.29.18",
+      "@babel/types": "7.29.20",
       "@preact/signals-react-transform": "0.8.3",
       "@rollup/plugin-replace": "6.1.0",
       "@rollup/pluginutils": "5.6.1",
-      "@types/react": "19.3.3",
+      "@types/react": "19.3.4",
       "@types/react-dom": "19.3.0",
       "@vaadin/hilla-generator-cli": "24.7.22",
       "@vaadin/hilla-generator-core": "24.7.22",
@@ -122,7 +122,7 @@
       "workbox-core": "7.4.1",
       "workbox-precaching": "7.4.1"
     },
-    "hash": "439aebde0f5a87ddb6b5c15c7062a68db8222f9a14fd7513c09957c34972401d"
+    "hash": "328439ef99b6ceeee65f545ce5dd5ebf36de5d52403ea985f9f4e0320ca75069"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",

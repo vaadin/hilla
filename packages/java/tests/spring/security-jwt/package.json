@@ -94,7 +94,7 @@
   },
   "devDependencies": {
     "@babel/preset-react": "7.29.17",
-    "@babel/types": "7.29.18",
+    "@babel/types": "7.29.20",
     "@preact/signals-react-transform": "0.8.3",
     "@rollup/plugin-replace": "6.1.0",
     "@rollup/pluginutils": "5.6.1",
@@ -208,7 +208,7 @@
     },
     "devDependencies": {
       "@babel/preset-react": "7.29.17",
-      "@babel/types": "7.29.18",
+      "@babel/types": "7.29.20",
       "@preact/signals-react-transform": "0.8.3",
       "@rollup/plugin-replace": "6.1.0",
       "@rollup/pluginutils": "5.6.1",
@@ -237,7 +237,7 @@
       "workbox-core": "7.4.1",
       "workbox-precaching": "7.4.1"
     },
-    "hash": "a8262dbaf7d91b12b0e947a63dd9e28b38c7ad6c64729ffcd27c0fa42abedb7d"
+    "hash": "e506defbaa0080d60e99e2f6f9ae1810fdfb9b20b74536bd802c30e268a932e3"
   },
   "overrides": {
     "@vaadin/bundles": "$@vaadin/bundles",
