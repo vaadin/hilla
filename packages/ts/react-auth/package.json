@@ -1,6 +1,6 @@
 {
   "name": "@vaadin/hilla-react-auth",
-  "version": "24.4.30",
+  "version": "24.4.31",
   "description": "Hilla auth utils for React",
   "main": "index.js",
   "module": "index.js",
@@ -46,7 +46,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@vaadin/hilla-frontend": "24.4.30"
+    "@vaadin/hilla-frontend": "24.4.31"
   },
   "peerDependencies": {
     "react": "^18",

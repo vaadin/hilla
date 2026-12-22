@@ -1,6 +1,6 @@
 {
   "name": "@vaadin/hilla-generator-utils",
-  "version": "24.4.30",
+  "version": "24.4.31",
   "description": "A set of utils for developing Hilla generator plugins",
   "main": "index.js",
   "type": "module",
