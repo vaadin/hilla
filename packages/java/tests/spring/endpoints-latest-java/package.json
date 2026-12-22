@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@babel/preset-react": "7.29.17",
-    "@babel/types": "7.29.18",
+    "@babel/types": "7.29.20",
     "@rollup/plugin-replace": "6.1.0",
     "@rollup/pluginutils": "5.6.1",
     "@vaadin/hilla-generator-cli": "file:../../../../ts/generator-cli",
@@ -62,7 +62,7 @@
     },
     "devDependencies": {
       "@babel/preset-react": "7.29.17",
-      "@babel/types": "7.29.18",
+      "@babel/types": "7.29.20",
       "@rollup/plugin-replace": "6.1.0",
       "@rollup/pluginutils": "5.6.1",
       "@vaadin/hilla-generator-cli": "24.4.30",
@@ -87,7 +87,7 @@
       "workbox-core": "7.4.1",
       "workbox-precaching": "7.4.1"
     },
-    "hash": "db97ba6eb7626e05a07d8c49f1c46b47dba8bf6472704370fa68288d5d4e45aa"
+    "hash": "3ad2e4159f0220071294cfccabd91eb6e7f41c1ceac1a2fb60862b6ee045b5ba"
   },
   "overrides": {
     "@vaadin/common-frontend": "$@vaadin/common-frontend",
