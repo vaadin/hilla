@@ -1,6 +1,6 @@
 {
   "name": "@vaadin/hilla-frontend",
-  "version": "24.7.22",
+  "version": "24.7.23",
   "description": "Hilla core frontend utils",
   "main": "index.js",
   "module": "index.js",
