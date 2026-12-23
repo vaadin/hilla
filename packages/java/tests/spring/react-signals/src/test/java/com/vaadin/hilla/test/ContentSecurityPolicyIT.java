@@ -40,9 +40,8 @@ import com.vaadin.flow.testutil.ChromeBrowserTest;
  * {@code -Dvaadin.contentSecurityPolicy=off} or {@code warn}, so that losing
  * the property fails the test rather than skipping it. The test reads the mode
  * from the {@code vaadin.contentSecurityPolicyOverride} system property, which
- * the tests pom sets to the same value. Flow sends the
- * policy in production mode only, so the checks are skipped in development
- * mode.
+ * the tests pom sets to the same value. Flow sends the policy in production
+ * mode only, so the checks are skipped in development mode.
  */
 public class ContentSecurityPolicyIT extends ChromeBrowserTest {
 
