@@ -65,8 +65,8 @@ jobs:
       # workspace, so the copy of main is taken out of it first: Maven fails
       # when -gs names a file that a target branch does not have. The groupId
       # filter directory is copied too, and the basedir property points at
-      # the copy: when the directory is missing the resolver does not filter
-      # central-direct at all, and reports nothing.
+      # the copy. Without the directory, the resolver silently stops
+      # filtering central-direct.
       - name: Copy Maven settings
         run: |
           cp .github/maven/settings.xml "$RUNNER_TEMP/maven-settings.xml"
