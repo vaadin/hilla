@@ -172,7 +172,7 @@
                                 ${vaadin.devmode.vite.options}
                             </vaadin.devmode.vite.options>
                             <vaadin.contentSecurityPolicyOverride>
-                                ${vaadin.contentSecurityPolicyOverride}
+                                ${vaadin.contentSecurityPolicy}
                             </vaadin.contentSecurityPolicyOverride>
                         </systemPropertyVariables>
                     </configuration>

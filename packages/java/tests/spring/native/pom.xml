@@ -156,7 +156,7 @@
                             <executable>${project.build.directory}/${project.artifactId}</executable>
                             <arguments>
                                 <argument>--server.port=${server.port}</argument>
-                                <argument>--vaadin.contentSecurityPolicyOverride=${vaadin.contentSecurityPolicyOverride}</argument>
+                                <argument>--vaadin.contentSecurityPolicyOverride=${vaadin.contentSecurityPolicy}</argument>
                             </arguments>
                             <async>true</async>
                             <asyncDestroyOnShutdown>true</asyncDestroyOnShutdown>

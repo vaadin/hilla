@@ -78,7 +78,7 @@
                         </goals>
                         <configuration>
                             <!-- The application runs with this mode as the override -->
-                            <contentSecurityPolicy>${vaadin.contentSecurityPolicyOverride}</contentSecurityPolicy>
+                            <contentSecurityPolicy>${vaadin.contentSecurityPolicy}</contentSecurityPolicy>
                         </configuration>
                     </execution>
                 </executions>

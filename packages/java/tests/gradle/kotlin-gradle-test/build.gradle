@@ -106,9 +106,9 @@ tasks.register('bootStart') {
             throw new GradleException("The bootJar output file not found at: ${bootJarFile.absolutePath}")
         }
 		// Run in Flow's strict Content Security Policy mode, like the Maven
-		// test applications. Pass -Pvaadin.contentSecurityPolicyOverride=off
+		// test applications. Pass -Pvaadin.contentSecurityPolicy=off
 		// to turn it off.
-		def cspMode = project.findProperty('vaadin.contentSecurityPolicyOverride') ?: 'strict'
+		def cspMode = project.findProperty('vaadin.contentSecurityPolicy') ?: 'strict'
 		def processBuilder = new ProcessBuilder('java',
 				"-Dvaadin.contentSecurityPolicyOverride=${cspMode}", '-jar',
 				bootJarFile.absolutePath)
