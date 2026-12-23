@@ -41,6 +41,10 @@ public class CustomFactory extends JacksonObjectMapperFactory.Json {
                 .enable(MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS)
                 .addMixIn(CustomConfigEndpoint.CustomConfigEntity.class,
                         VisibilityMixIn.class)
+                .addMixIn(CustomConfigEndpoint.ConfiguredKindBase.class,
+                        VisibilityMixIn.class)
+                .addMixIn(CustomConfigEndpoint.ConfiguredKindSub.class,
+                        VisibilityMixIn.class)
                 .build();
     }
 }
