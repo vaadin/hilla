@@ -38,7 +38,9 @@
      reports nothing. So the filter can stop working, and the only signs are
      slower jobs and 429 warnings in their logs. That happens when the file
      name no longer matches the id central-direct, when the directory is
-     renamed or moved away from $GITHUB_WORKSPACE, or when the runner's Maven
+     renamed or moved away from $GITHUB_WORKSPACE (cherry-pick.yml copies it
+     out of the workspace and overrides the basedir property with
+     -Daether.remoteRepositoryFilter.groupId.basedir), or when the runner's Maven
      stops passing settings profile properties to the resolver. Check with -X
      after such a change: imported BOMs must resolve from central, not from
      central-direct.

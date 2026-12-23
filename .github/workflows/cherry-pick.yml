@@ -63,14 +63,21 @@ jobs:
       # The settings file reads Maven Central through a mirror, see MAVEN_ARGS
       # in validation.yml. The action checks out each target branch in the
       # workspace, so the copy of main is taken out of it first: Maven fails
-      # when -gs names a file that a target branch does not have.
+      # when -gs names a file that a target branch does not have. The groupId
+      # filter directory is copied too, and the basedir property points at
+      # the copy: when the directory is missing the resolver does not filter
+      # central-direct at all, and reports nothing.
       - name: Copy Maven settings
-        run: cp .github/maven/settings.xml "$RUNNER_TEMP/maven-settings.xml"
+        run: |
+          cp .github/maven/settings.xml "$RUNNER_TEMP/maven-settings.xml"
+          cp -r .github/maven/remote-repository-filters "$RUNNER_TEMP/"
 
       - name: Cherry-pick
         uses: vaadin/github-actions/cherry-pick@dae51f28ce103bdcde199e609ab14e25c39b7887 # main
         env:
-          MAVEN_ARGS: -ntp -B -gs ${{ runner.temp }}/maven-settings.xml
+          MAVEN_ARGS: >-
+            -ntp -B -gs ${{ runner.temp }}/maven-settings.xml
+            -Daether.remoteRepositoryFilter.groupId.basedir=${{ runner.temp }}/remote-repository-filters
         with:
           github-token: ${{ secrets.CHERRY_PICK_TOKEN }}
           anthropic-api-key: ${{ secrets.FLOW_ANTHROPIC_API_KEY }}
