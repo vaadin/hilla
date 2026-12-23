@@ -76,6 +76,10 @@
                             (on a mac) -->
                             <goal>build-frontend</goal>
                         </goals>
+                        <configuration>
+                            <!-- The application runs with this mode as the override -->
+                            <contentSecurityPolicy>${vaadin.contentSecurityPolicy}</contentSecurityPolicy>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

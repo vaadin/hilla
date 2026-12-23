@@ -32,8 +32,10 @@
              under it. In production mode the applications send a nonce-based
              policy without 'unsafe-inline' and 'unsafe-eval'; in both modes
              the APIs that send JavaScript as a string throw. Pass
-             -Dvaadin.contentSecurityPolicyOverride=off to turn it off. -->
-        <vaadin.contentSecurityPolicyOverride>strict</vaadin.contentSecurityPolicyOverride>
+             -Dvaadin.contentSecurityPolicy=off to turn it off. The
+             applications get it as vaadin.contentSecurityPolicyOverride, and
+             production builds use it as their contentSecurityPolicy setting. -->
+        <vaadin.contentSecurityPolicy>strict</vaadin.contentSecurityPolicy>
         <!-- make sure we do not leave webpack-dev-server running after IT -->
         <vaadin.reuseDevServer>false</vaadin.reuseDevServer>
 
@@ -172,7 +174,7 @@
                     <!-- export test server port to integration tests -->
                     <systemPropertyVariables>
                         <serverPort>${server.port}</serverPort>
-                        <vaadin.contentSecurityPolicyOverride>${vaadin.contentSecurityPolicyOverride}</vaadin.contentSecurityPolicyOverride>
+                        <vaadin.contentSecurityPolicyOverride>${vaadin.contentSecurityPolicy}</vaadin.contentSecurityPolicyOverride>
                     </systemPropertyVariables>
                     <excludes>
                         <exclude>**/*$*</exclude>
@@ -274,7 +276,7 @@
                                         ${vaadin.reuseDevServer}
                                     </vaadin.reuseDevServer>
                                     <vaadin.contentSecurityPolicyOverride>
-                                        ${vaadin.contentSecurityPolicyOverride}
+                                        ${vaadin.contentSecurityPolicy}
                                     </vaadin.contentSecurityPolicyOverride>
                                     <vaadin.devmode.liveReload.enabled>
                                         ${vaadin.devmode.liveReload.enabled}
@@ -311,6 +313,10 @@
                                     <goals>
                                         <goal>build-frontend</goal>
                                     </goals>
+                                    <configuration>
+                                        <!-- The application runs with this mode as the override -->
+                                        <contentSecurityPolicy>${vaadin.contentSecurityPolicy}</contentSecurityPolicy>
+                                    </configuration>
                                 </execution>
                             </executions>
                         </plugin>
