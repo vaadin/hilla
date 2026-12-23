@@ -37,9 +37,10 @@ import com.vaadin.flow.testutil.ChromeBrowserTest;
  * a file-router React view of a Hilla application works under the policy.
  * <p>
  * The checks are skipped only when the mode is explicitly turned off, with
- * {@code -Dvaadin.contentSecurityPolicy=off} or {@code warn}, so that losing
- * the property fails the test rather than skipping it. Flow sends the policy in
- * production mode only, so the checks are skipped in development mode.
+ * {@code -Dvaadin.contentSecurityPolicyOverride=off} or {@code warn}, so that
+ * losing the property fails the test rather than skipping it. Flow sends the
+ * policy in production mode only, so the checks are skipped in development
+ * mode.
  */
 public class ContentSecurityPolicyIT extends ChromeBrowserTest {
 
@@ -54,7 +55,8 @@ public class ContentSecurityPolicyIT extends ChromeBrowserTest {
     @Override
     @Before
     public void setup() throws Exception {
-        String mode = System.getProperty("vaadin.contentSecurityPolicy");
+        String mode = System
+                .getProperty("vaadin.contentSecurityPolicyOverride");
         // Skip only on the documented modes other than strict: a missing or
         // unresolved property must fail the test, not skip it
         Assume.assumeFalse("The Content Security Policy mode is set to " + mode,
