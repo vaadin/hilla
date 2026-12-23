@@ -116,6 +116,7 @@ public sealed interface EntityModel {
     final class Builder {
         private Discriminator discriminator;
         private List<Constant> constants = List.of();
+        private EntityModel declaration;
 
         /**
          * The property saying which subtype of a polymorphic type a value is,
@@ -142,6 +143,19 @@ public sealed interface EntityModel {
          */
         public Enumeration enumeration(String javaClass) {
             return new Enumeration(javaClass, constants);
+        }
+
+        /**
+         * The declaration built once the walk has left the node, which is what
+         * the files of the entity are rendered from. There is none for a type
+         * the generated TypeScript refers to by name rather than declaring it.
+         */
+        public Optional<EntityModel> getDeclaration() {
+            return Optional.ofNullable(declaration);
+        }
+
+        public void setDeclaration(EntityModel declaration) {
+            this.declaration = declaration;
         }
 
         /**
