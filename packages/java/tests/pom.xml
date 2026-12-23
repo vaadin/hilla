@@ -34,10 +34,6 @@
              the APIs that send JavaScript as a string throw. Pass
              -Dvaadin.contentSecurityPolicyOverride=off to turn it off. -->
         <vaadin.contentSecurityPolicyOverride>strict</vaadin.contentSecurityPolicyOverride>
-        <!-- A production build runs only with the policy mode it is built
-             for, unless it is built with warn, so build-frontend builds for
-             the same mode as the override -->
-        <vaadin.contentSecurityPolicy>${vaadin.contentSecurityPolicyOverride}</vaadin.contentSecurityPolicy>
         <!-- make sure we do not leave webpack-dev-server running after IT -->
         <vaadin.reuseDevServer>false</vaadin.reuseDevServer>
 
@@ -315,6 +311,10 @@
                                     <goals>
                                         <goal>build-frontend</goal>
                                     </goals>
+                                    <configuration>
+                                        <!-- The application runs with this mode as the override -->
+                                        <contentSecurityPolicy>${vaadin.contentSecurityPolicyOverride}</contentSecurityPolicy>
+                                    </configuration>
                                 </execution>
                             </executions>
                         </plugin>
