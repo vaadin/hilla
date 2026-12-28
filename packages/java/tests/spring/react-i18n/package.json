@@ -47,14 +47,14 @@
     "@vaadin/hilla-generator-plugin-subtypes": "file:../../../../ts/generator-plugin-subtypes",
     "@vaadin/hilla-generator-plugin-transfertypes": "file:../../../../ts/generator-plugin-transfertypes",
     "@vaadin/hilla-generator-utils": "file:../../../../ts/generator-utils",
-    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-react": "6.4.0",
     "magic-string": "0.30.21",
     "rollup-plugin-brotli": "3.1.0",
     "rollup-plugin-visualizer": "7.3.0",
     "strip-css-comments": "5.0.0",
     "transform-ast": "2.4.4",
     "typescript": "6.0.3",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vite-plugin-checker": "0.14.5"
   },
   "vaadin": {
@@ -103,17 +103,17 @@
       "@vaadin/hilla-generator-plugin-subtypes": "25.2.15",
       "@vaadin/hilla-generator-plugin-transfertypes": "25.2.15",
       "@vaadin/hilla-generator-utils": "25.2.15",
-      "@vitejs/plugin-react": "6.3.1",
+      "@vitejs/plugin-react": "6.4.0",
       "magic-string": "0.30.21",
       "rollup-plugin-brotli": "3.1.0",
       "rollup-plugin-visualizer": "7.3.0",
       "strip-css-comments": "5.0.0",
       "transform-ast": "2.4.4",
       "typescript": "6.0.3",
-      "vite": "8.4.4",
+      "vite": "8.4.6",
       "vite-plugin-checker": "0.14.5"
     },
-    "hash": "32666f47a349635d8743c46d211d5915d2f3c2f497a3ee309d2d1ba1d4ed2779"
+    "hash": "5431003844777f9f07f3005ba5538ec241c278ef4421479366ab86fe5dd6cd34"
   },
   "overrides": {
     "@vaadin/a11y-base": "25.2.18",
