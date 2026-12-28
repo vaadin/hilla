@@ -90,6 +90,16 @@ allOpen {
     annotation("com.vaadin.hilla.EndpointExposed")
 }
 
+// Build and run in Flow's strict Content Security Policy mode, like the Maven
+// test applications. The application is built in production mode, which only
+// starts with an override that the build mode allows.
+// Pass -Pvaadin.contentSecurityPolicy=off to turn it off.
+def cspMode = project.findProperty('vaadin.contentSecurityPolicy') ?: 'strict'
+
+vaadin {
+	contentSecurityPolicy = cspMode
+}
+
 import java.util.concurrent.Executors
 import org.gradle.internal.os.OperatingSystem
 
@@ -105,10 +115,6 @@ tasks.register('bootStart') {
         if (!bootJarFile.exists()) {
             throw new GradleException("The bootJar output file not found at: ${bootJarFile.absolutePath}")
         }
-		// Run in Flow's strict Content Security Policy mode, like the Maven
-		// test applications. Pass -Pvaadin.contentSecurityPolicy=off
-		// to turn it off.
-		def cspMode = project.findProperty('vaadin.contentSecurityPolicy') ?: 'strict'
 		def processBuilder = new ProcessBuilder('java',
 				"-Dvaadin.contentSecurityPolicyOverride=${cspMode}", '-jar',
 				bootJarFile.absolutePath)
