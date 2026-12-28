@@ -14,10 +14,11 @@ import {
 } from './config.js';
 import generate from './generate.js';
 import {
+  fetchReactComponents,
   fetchSources,
   findNpmVersion,
   npmPackagesIn,
-  reactComponentsIn,
+  REACT_PACKAGES,
   updatedPackageJsonContents,
   withNpmPackages,
   withReactComponents,
@@ -33,7 +34,7 @@ const [{ version }, platformVersions, componentSources] = await Promise.all([
     .then(async (res) => await res.text())
     .then((str) => JSON.parse(str, (_, val) => (val === '{{version}}' ? undefined : val))) as Promise<Versions>,
   // and the sources in vaadin/flow-components which declare the component
-  // npm versions and the React components, which the platform no longer does
+  // npm versions, which the platform no longer does
   fetchSources(remote.componentSources),
   mkdir(local.src, { recursive: true }),
   mkdir(local.results, { recursive: true }),
@@ -44,22 +45,29 @@ if (!version) {
 }
 
 const componentNpmPackages = npmPackagesIn(componentSources);
-const reactComponents = reactComponentsIn(componentSources);
-
-const versions = withReactComponents(withNpmPackages(platformVersions, componentNpmPackages), reactComponents);
+const withComponents = withNpmPackages(platformVersions, componentNpmPackages);
 
 console.log(`Read ${[...componentNpmPackages.keys()].join(', ')} from the component annotations.`);
 
-const reactEntries = Object.entries(reactComponents);
-const reactNpmNames = reactEntries.map(([, { npmName }]) => npmName);
-const reactKept = reactEntries
-  .filter(([name, entry]) => versions.react[name] !== entry)
-  .map(([, { npmName }]) => npmName);
-console.log(
-  reactNpmNames.length === 0
-    ? 'Read no React components from the component sources.'
-    : `Read ${reactNpmNames.join(', ')} from the React components of the component sources${reactKept.length > 0 ? `, keeping the platform versions of ${reactKept.join(', ')}` : ''}.`,
-);
+// The React components are released with the web components, at the version
+// of `@vaadin/component-base`. Those the platform declares itself, as an older
+// maintenance branch does, keep the platform version and are not read.
+const reactToRead = REACT_PACKAGES.filter((npmName) => findNpmVersion(platformVersions, npmName) === undefined);
+const reactKept = REACT_PACKAGES.filter((npmName) => !reactToRead.includes(npmName));
+let reactComponents: Versions['react'] = {};
+if (reactToRead.length > 0) {
+  const componentsVersion = findNpmVersion(withComponents, '@vaadin/component-base');
+  if (!componentsVersion) {
+    throw new Error('No version found for @vaadin/component-base, which the React components are released with.');
+  }
+  reactComponents = await fetchReactComponents(reactToRead, componentsVersion, remote.npmRegistry);
+  console.log(`Read ${reactToRead.join(', ')} ${componentsVersion} from the npm registry.`);
+}
+if (reactKept.length > 0) {
+  console.log(`Kept the platform versions of ${reactKept.join(', ')}.`);
+}
+
+const versions = withReactComponents(withComponents, reactComponents);
 
 // The npm packages Hilla depends on itself, and therefore needs a version for.
 // A package no version is found for has moved somewhere this script does not
@@ -74,7 +82,7 @@ const missingNpmPackages = REQUIRED_NPM_PACKAGES.filter((npmName) => !findNpmVer
 
 if (missingNpmPackages.length > 0) {
   throw new Error(
-    `No version found for ${missingNpmPackages.join(', ')}, neither in the platform versions nor in the component annotations. Add the file that declares the package to \`componentSources\` in scripts/prepare/config.ts.`,
+    `No version found for ${missingNpmPackages.join(', ')}, neither in the platform versions nor in the component annotations. Add the file that declares the package to \`componentSources\` in scripts/prepare/config.ts, or check that the React packages are published at the version of @vaadin/component-base.`,
   );
 }
 

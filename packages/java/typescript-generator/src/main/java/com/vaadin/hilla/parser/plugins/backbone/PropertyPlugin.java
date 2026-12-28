@@ -15,15 +15,21 @@
  */
 package com.vaadin.hilla.parser.plugins.backbone;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import org.jspecify.annotations.NonNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tools.jackson.databind.BeanDescription;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
@@ -31,6 +37,7 @@ import tools.jackson.databind.SerializationConfig;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.util.IgnorePropertiesUtil;
 
+import com.vaadin.hilla.generator.model.EntityModel;
 import com.vaadin.hilla.parser.core.AbstractPlugin;
 import com.vaadin.hilla.parser.core.Node;
 import com.vaadin.hilla.parser.core.NodeDependencies;
@@ -42,6 +49,9 @@ import com.vaadin.hilla.parser.plugins.backbone.nodes.PropertyNode;
 
 public final class PropertyPlugin
         extends AbstractPlugin<BackbonePluginConfiguration> {
+    private static final Logger logger = LoggerFactory
+            .getLogger(PropertyPlugin.class);
+
     // Create a mapper with visibility configuration and get its serialization
     // config
     // Disable alphabetical sorting to preserve declaration order
@@ -53,6 +63,10 @@ public final class PropertyPlugin
                             JsonAutoDetect.Visibility.PUBLIC_ONLY))
             .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY).build();
 
+    // Writes the enum constants. Without a factory of the application's own,
+    // it is the mapper the endpoints serialize with by default, so a generated
+    // enum holds what the server sends without two mappers having to agree.
+    private ObjectMapper mapper = new JacksonObjectMapperFactory.Json().build();
     private SerializationConfig serializationConfig = MAPPER
             .serializationConfig();
 
@@ -61,6 +75,86 @@ public final class PropertyPlugin
         if (nodePath.getNode() instanceof PropertyNode) {
             var propertyNode = (PropertyNode) nodePath.getNode();
             propertyNode.setTarget(propertyNode.getSource().getName());
+        } else if (nodePath.getNode() instanceof EntityNode entityNode
+                && entityNode.getSource().isEnum()) {
+            entityNode.getTarget()
+                    .setConstants(enumConstants(entityNode.getSource()));
+        }
+    }
+
+    /**
+     * What each constant of an enum is serialized as, which is its name unless
+     * the enum says otherwise, such as with {@code @JsonProperty} on the
+     * constant. A constant written as something else than a string, or one that
+     * cannot be written at build time, keeps its name, since the generated enum
+     * holds strings.
+     */
+    private List<EntityModel.Constant> enumConstants(Class<?> cls) {
+        Object[] values;
+        try {
+            values = cls.getEnumConstants();
+        } catch (RuntimeException | LinkageError e) {
+            // Reading the constants initializes the enum, which may depend on
+            // what only exists at runtime; its fields still name them
+            logger.warn(
+                    "Could not initialize the enum {}; the generated enum "
+                            + "uses the names of its constants instead",
+                    cls.getName(), e);
+            return Arrays.stream(cls.getDeclaredFields())
+                    .filter(Field::isEnumConstant).map(Field::getName)
+                    .map(name -> new EntityModel.Constant(name, name)).toList();
+        }
+        var constants = Arrays.stream(values)
+                .map(constant -> new EntityModel.Constant(
+                        ((Enum<?>) constant).name(), serialize(constant)))
+                .toList();
+        warnAboutAmbiguousValues(cls, constants);
+        return constants;
+    }
+
+    private String serialize(Object constant) {
+        var name = ((Enum<?>) constant).name();
+        try {
+            var value = mapper.valueToTree(constant);
+            return value.isString() ? value.stringValue() : name;
+        } catch (RuntimeException | LinkageError e) {
+            // A toString() or serializer may depend on what only exists at
+            // runtime, such as a message bundle or a Spring bean
+            logger.warn(
+                    "Could not serialize the enum constant {}.{}; the generated "
+                            + "enum uses its name instead",
+                    constant.getClass().getName(), name, e);
+            return name;
+        }
+    }
+
+    /**
+     * Warns about values a client cannot tell apart: two constants sent as the
+     * same value, and a value that is another constant's name, which a filter
+     * resolves to that other constant.
+     */
+    private static void warnAboutAmbiguousValues(Class<?> cls,
+            List<EntityModel.Constant> constants) {
+        var byValue = new HashMap<String, String>();
+        var names = constants.stream().map(EntityModel.Constant::name)
+                .collect(Collectors.toSet());
+        for (var constant : constants) {
+            var other = byValue.putIfAbsent(constant.value(), constant.name());
+            if (other != null) {
+                logger.warn(
+                        "The enum constants {} and {} of {} are both "
+                                + "serialized as '{}', so a client cannot "
+                                + "tell them apart",
+                        other, constant.name(), cls.getName(),
+                        constant.value());
+            }
+            if (!constant.value().equals(constant.name())
+                    && names.contains(constant.value())) {
+                logger.warn(
+                        "The enum constant {} of {} is serialized as '{}', "
+                                + "which is the name of another constant",
+                        constant.name(), cls.getName(), constant.value());
+            }
         }
     }
 
@@ -96,6 +190,7 @@ public final class PropertyPlugin
             ObjectMapper jsonMapper = mapper.rebuild()
                     .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
                     .build();
+            this.mapper = jsonMapper;
             this.serializationConfig = jsonMapper.serializationConfig();
         }
     }

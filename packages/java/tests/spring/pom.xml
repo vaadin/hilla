@@ -171,9 +171,9 @@
                             <vaadin.devmode.vite.options>
                                 ${vaadin.devmode.vite.options}
                             </vaadin.devmode.vite.options>
-                            <vaadin.contentSecurityPolicy>
+                            <vaadin.contentSecurityPolicyOverride>
                                 ${vaadin.contentSecurityPolicy}
-                            </vaadin.contentSecurityPolicy>
+                            </vaadin.contentSecurityPolicyOverride>
                         </systemPropertyVariables>
                     </configuration>
                 </plugin>

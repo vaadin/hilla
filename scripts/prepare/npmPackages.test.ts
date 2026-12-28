@@ -4,7 +4,7 @@ import type { Versions } from './config.js';
 import {
   findNpmVersion,
   parseNpmPackages,
-  parseReactComponents,
+  reactComponentFrom,
   updatedPackageJsonContents,
   withNpmPackages,
   withReactComponents,
@@ -82,62 +82,64 @@ describe('withNpmPackages', () => {
   });
 });
 
-const TRANSITIVE = `
-@NpmPackage(value = "@vaadin/a11y-base", version = "25.4.0-alpha1")
-@NpmPackage(value = "@vaadin/component-base", version = "25.4.0-alpha1")
-final class TransitiveNpmPackages implements Serializable {
-    static final Map<String, List<String>> REACT_COMPONENTS = Map.of(
-            "@vaadin/react-components",
-            List.of("@vaadin/accordion", "@vaadin/button"),
-            "@vaadin/react-components-pro",
-            List.of("@vaadin/board", "@vaadin/charts"));
-}
-`;
+const REACT_COMPONENTS_MANIFEST = {
+  name: '@vaadin/react-components',
+  version: '25.4.1',
+  dependencies: {
+    '@lit/react': '1.0.8',
+    '@vaadin/button': '25.4.1',
+    '@vaadin/accordion': '25.4.1',
+    '@vaadin/a11y-base': '25.4.1',
+    '@vaadin/vaadin-lumo-styles': '25.4.1',
+    '@vaadin/vaadin-themable-mixin': '25.4.1',
+  },
+};
 
-describe('parseReactComponents', () => {
-  it('should read the React components at the version of the annotations of the source', () => {
-    assert.deepEqual(parseReactComponents(TRANSITIVE), {
-      'react-components': {
-        exclusions: ['@vaadin/accordion', '@vaadin/button'],
-        jsVersion: '25.4.0-alpha1',
-        mode: 'react',
-        npmName: '@vaadin/react-components',
-      },
-      'react-components-pro': {
-        exclusions: ['@vaadin/board', '@vaadin/charts'],
-        jsVersion: '25.4.0-alpha1',
-        mode: 'react',
-        npmName: '@vaadin/react-components-pro',
-      },
+const REACT_COMPONENTS_PRO_MANIFEST = {
+  name: '@vaadin/react-components-pro',
+  version: '25.4.1',
+  dependencies: {
+    '@lit/react': '1.0.8',
+    '@vaadin/board': '25.4.1',
+    '@vaadin/charts': '25.4.1',
+    '@vaadin/react-components': '25.4.1',
+  },
+};
+
+describe('reactComponentFrom', () => {
+  it('should exclude the web components the React package brings, at its version', () => {
+    assert.deepEqual(reactComponentFrom(REACT_COMPONENTS_MANIFEST), {
+      exclusions: ['@vaadin/a11y-base', '@vaadin/accordion', '@vaadin/button'],
+      jsVersion: '25.4.1',
+      mode: 'react',
+      npmName: '@vaadin/react-components',
     });
   });
 
-  it('should read nothing from a source without the map', () => {
-    assert.deepEqual(parseReactComponents(LUMO), {});
+  it('should not exclude another React package', () => {
+    assert.deepEqual(reactComponentFrom(REACT_COMPONENTS_PRO_MANIFEST).exclusions, ['@vaadin/board', '@vaadin/charts']);
   });
 
-  it('should fail where the annotations do not say one version', () => {
-    const source = TRANSITIVE.replace(
-      '"@vaadin/a11y-base", version = "25.4.0-alpha1"',
-      '"@vaadin/a11y-base", version = "25.3.0"',
-    );
-    assert.throws(() => parseReactComponents(source, 'TransitiveNpmPackages.java'), /TransitiveNpmPackages\.java/u);
+  it('should fail on a manifest without a name or version', () => {
+    assert.throws(() => reactComponentFrom({ name: '@vaadin/react-components' }), /no name or version/u);
   });
 });
 
 describe('withReactComponents', () => {
-  it('should add the React components the platform no longer declares', () => {
-    const versions = withReactComponents(versionsWith({}), parseReactComponents(TRANSITIVE));
+  const react = { 'react-components': reactComponentFrom(REACT_COMPONENTS_MANIFEST) };
 
-    assert.equal(findNpmVersion(versions, '@vaadin/react-components'), '25.4.0-alpha1');
-    assert.equal(versions.react['react-components-pro'].mode, 'react');
+  it('should add the React components the platform no longer declares', () => {
+    const versions = withReactComponents(versionsWith({}), react);
+
+    assert.equal(findNpmVersion(versions, '@vaadin/react-components'), '25.4.1');
+    assert.equal(versions.react['react-components'].mode, 'react');
   });
 
   it('should leave alone the React components the platform declares itself', () => {
     const declared = {
       'react-components': { jsVersion: '25.3.0', mode: 'react', npmName: '@vaadin/react-components' },
     };
-    const versions = withReactComponents(versionsWith({}, declared), parseReactComponents(TRANSITIVE));
+    const versions = withReactComponents(versionsWith({}, declared), react);
 
     assert.equal(versions.react['react-components'].jsVersion, '25.3.0');
   });

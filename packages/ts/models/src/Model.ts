@@ -107,8 +107,13 @@ export type Value<M extends Model> = M extends Model<infer T> ? T : never;
 
 /**
  * Extracts the list of extra properties of the model.
+ *
+ * The members every model has are removed from what is inferred. TypeScript
+ * 7.1 infers the whole model as `EX` when the model is written as an alias
+ * that takes no type arguments, such as `StringModel`, and an optional of it
+ * then lost `undefined` from its value.
  */
-export type Extensions<M extends Model> = M extends Model<unknown, infer EX> ? EX : AnyObject;
+export type Extensions<M extends Model> = M extends Model<unknown, infer EX> ? Omit<EX, keyof Model> : AnyObject;
 
 /**
  * The symbol that represents the {@link Constraint} method asserting supported model.
