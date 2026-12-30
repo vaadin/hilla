@@ -220,8 +220,10 @@ jobs:
               echo "::error::$name has no built files"
               exit 1
             fi
-            if grep -rn --include='*.js' '__REGISTER__' "$unpacked"; then
-              echo "::error::$name has a placeholder that the build should have replaced"
+            # The build has to add this function to each file that calls it
+            missing="$(grep -rl --include='*.js' '__REGISTER__' "$unpacked" | xargs -r grep -L 'function __REGISTER__(' || true)"
+            if [[ -n "$missing" ]]; then
+              echo "::error::$name calls __REGISTER__ without defining it:" $missing
               exit 1
             fi
             version="$(jq -r '.version' "$unpacked/package.json")"
