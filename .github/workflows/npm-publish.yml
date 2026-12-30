@@ -110,7 +110,7 @@ jobs:
       - name: Set up npm
         run: |
           set -euo pipefail
-          npm install -g npm@^11.5.1
+          npm install -g --ignore-scripts npm@11.21.3
           echo "node $(node --version) / npm $(npm --version)"
 
       # The newest stable version gets `latest`. A stable version of an older
