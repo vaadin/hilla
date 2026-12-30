@@ -1,1 +1,2 @@
 org.springframework.aot.hint.RuntimeHintsRegistrar=com.vaadin.hilla.springnative.HillaHintsRegistrar
+org.springframework.beans.factory.aot.BeanFactoryInitializationAotProcessor=com.vaadin.hilla.springnative.EndpointHintsAotProcessor
